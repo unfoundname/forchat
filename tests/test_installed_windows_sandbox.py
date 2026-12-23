@@ -1,7 +1,6 @@
 """Exercise the Windows Sandbox lifecycle with fake host processes and guest data."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from io import BytesIO
@@ -15,7 +14,8 @@ from test_installed_guest import _record
 from test_installed_guest import guest as guest
 
 from forchat import installed_windows_sandbox as sandbox
-from forchat.installed_guest import guest_failure_path
+from forchat.atomic_file import write_atomic_bytes
+from forchat.installed_guest import _capture, guest_failure_path
 from forchat.subproc import SandboxUnavailable
 
 _OTHER_GUEST = "12345678-1234-1234-1234-123456789abc"
@@ -168,10 +168,10 @@ class FakeSandbox:
                                                          "stage": "exercise_started"}), encoding="utf-8")
 
         def capture(_, image):
-            name = hashlib.sha256(image).hexdigest() + ".png"
-            path = result / "artifacts" / name
-            path.write_bytes(b"tampered" if self.bad_image else image)
-            return path.relative_to(result).as_posix()
+            name = _capture(result, image)
+            if self.bad_image:
+                write_atomic_bytes(result / name, b"tampered")
+            return name
 
         measurement = _record(
             result / "execution", self.request["exe"], self.request["database"],

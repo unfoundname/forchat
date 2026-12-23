@@ -41,7 +41,11 @@ jobs:
           TMP: ${{ runner.temp }}
           TMPDIR: ${{ runner.temp }}
           FORCHAT_DATA_DIR: ${{ runner.temp }}/forchat-data
-        run: python -m pytest -ra --durations=12 --cov=forchat --cov-report=term-missing --cov-fail-under=65
+        # Keep the active test visible even if it never reaches the summary.
+        # A long test prints a thread dump without cancelling the Worker.
+        run: >-
+          python -m pytest -vv -ra --durations=12 -o faulthandler_timeout=120
+          --cov=forchat --cov-report=term-missing --cov-fail-under=65
       - name: layering
         run: python tests/test_layering.py
       - name: demo

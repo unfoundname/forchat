@@ -1,5 +1,4 @@
 """Run the desktop bridge with filesystem-backed leases and fake guest callbacks."""
-import hashlib
 import json
 from pathlib import PureWindowsPath
 from threading import Event, Thread
@@ -12,6 +11,7 @@ from test_installed_guest import guest as guest
 
 from forchat import installed_desktop
 from forchat.installed_desktop import DesktopSandboxBroker, run_desktop_once
+from forchat.installed_guest import _capture
 from forchat.remote_queue import RemoteQueue
 from forchat.subproc import SandboxUnavailable
 
@@ -23,10 +23,7 @@ def _offline_guest(request_path, output, *, okay=True):
     (output / "artifacts").mkdir()
 
     def capture(_, image):
-        name = hashlib.sha256(image).hexdigest() + ".png"
-        path = output / "artifacts" / name
-        path.write_bytes(image)
-        return path.relative_to(output).as_posix()
+        return _capture(output, image)
 
     result = _record(PureWindowsPath(r"C:\Offline\execution"), request["exe"],
                      request["database"], manifest, plan, capture, okay=okay)
