@@ -2,14 +2,14 @@
 import os
 import subprocess
 
+from test_worker_workflow_contracts import ROOT, _workflow
+
 from forchat import subproc
 from forchat.isolation import LocalDevelopment, ProjectIsolation, isolation_scope, workspace_scope
 from forchat.policy import Policy
 from forchat.primitives import Replay, Runtime, RunWorkspace, WorkflowDef
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.tool_bridge import build
-from test_worker_workflow_contracts import ROOT, _workflow
-
 
 _CODER_TOOLS = {"read", "bash", "edit", "write", "rename", "report"}
 _GRAPH_TOOLS = {f"mcp__code_graph__{operation}" for operation in ("symbols", "imports", "find_symbol")}

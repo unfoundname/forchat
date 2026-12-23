@@ -5,7 +5,6 @@ import json
 import re
 import shlex
 
-
 _ALLOWED_GIT_COMMANDS = {
     "status", "diff", "log", "show", "add", "commit", "branch",
     "checkout", "switch", "worktree", "rev-parse", "ls-files", "ls-tree", "stash", "merge", "merge-base", "cat-file",

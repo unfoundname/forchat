@@ -28,7 +28,6 @@ from forchat.session_store import SessionStore
 from forchat.tool_bridge import build
 from forchat.workflow_registry import WorkflowRegistry
 
-
 PACKAGE = Path(__file__).resolve().parents[1] / "examples" / "workflows" / "project-delivery"
 
 

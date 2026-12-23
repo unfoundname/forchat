@@ -7,10 +7,15 @@ from threading import Lock
 
 from .atomic_file import ordinary_project_directory
 from .check_specs import relative_check_path
-from .installed_binding import bind_isolated_executor, load_installed_adapter, pin_registration, pinned_registration, registered
+from .installed_binding import (
+    bind_isolated_executor,
+    load_installed_adapter,
+    pin_registration,
+    pinned_registration,
+    registered,
+)
 from .installed_delivery import InstalledDelivery
 from .worktree import GitWorktreeFactory
-
 
 _REVIEWER = "installed_verify"
 _FINAL = "final_verify"

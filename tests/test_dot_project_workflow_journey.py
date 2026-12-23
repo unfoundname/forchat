@@ -5,12 +5,13 @@ import urllib.request
 from contextlib import contextmanager
 from http.server import ThreadingHTTPServer
 
+from test_project_tasks import _wait
+
 from forchat.providers import FakeProvider, tool_chunks
 from forchat.server import _make_handler
 from forchat.server_manager import RunManager
 from forchat.tool_bridge import build
 from forchat.workflow_registry import WorkflowRegistry
-from test_project_tasks import _wait
 
 
 @contextmanager

@@ -1,18 +1,18 @@
 """Previously published receipts remain readable during an isolated installation."""
+import json
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
-import json
 from threading import Event
 from types import SimpleNamespace
 
 import pytest
+from heavy_topology_fixtures import legacy_heavy, nested_heavy
+from test_worker_workflow_contracts import _workflow
 
 from forchat import heavy_native_review
 from forchat.installed_delivery import InstalledDelivery
 from forchat.primitives import EventLog, RunWorkspace
 from forchat.tool_bridge import build
-from heavy_topology_fixtures import legacy_heavy, nested_heavy
-from test_worker_workflow_contracts import _workflow
 
 
 @pytest.mark.parametrize("topology", ["legacy", "nested", "direct"])

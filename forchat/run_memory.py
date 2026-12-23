@@ -12,7 +12,6 @@ from .atomic_file import read_regular_file, write_atomic_text
 from .memory_store import MemoryStore, format_memory_index, project_scope, search_entries
 from .workflow_package_files import workflow_package_file
 
-
 _SNAPSHOT = ".forchat-run-memory.json"
 _WORKFLOW_SCOPE = "workflow"
 _MAX_ITEMS = 40

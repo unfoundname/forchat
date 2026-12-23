@@ -39,7 +39,6 @@ from .installed_guest import (
 from .secrets_runtime import redact_secrets
 from .subproc import SandboxUnavailable
 
-
 _GUEST_ROOT = PureWindowsPath(r"C:\ForChatGuest")
 _MEASUREMENT_LIMIT = 8 * 1024 * 1024
 _RESULT_LIMIT = 256 * 1024 * 1024

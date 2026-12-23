@@ -11,7 +11,7 @@ import subprocess
 import threading
 import time
 import uuid
-from contextlib import contextmanager, suppress
+from contextlib import ExitStack, contextmanager, suppress
 from contextvars import ContextVar
 from functools import wraps
 from pathlib import Path
@@ -112,16 +112,10 @@ class _Reply:
         read_fd, write_fd = os.pipe()
         try:
             self.operator_input = os.fdopen(write_fd, "w", encoding="utf-8", newline="\n")
-            pid = processes.terminal_pid(proc)
-            if not pid:
-                raise ValueError("终端尚未就绪。")
-            handle = _winapi.OpenProcess(_winapi.PROCESS_DUP_HANDLE, False, pid)
-            try:
-                if proc.poll() is not None or pid != proc.pid and pid not in processes.owned_process_ids(proc):
+            with processes.terminal_handle(proc, _winapi.PROCESS_DUP_HANDLE) as handle:
+                if proc.poll() is not None:
                     raise ValueError("原终端已经结束。")
                 return str(duplicate(msvcrt.get_osfhandle(read_fd), handle, inheritable=True))
-            finally:
-                _winapi.CloseHandle(handle)
         finally:
             os.close(read_fd)
 
@@ -159,6 +153,7 @@ class PowerShellSession:
         self._readers: list[threading.Thread] = []
         self._eof: set[str] = set()
         self._stdin_busy = threading.Lock()
+        self._lifetime = ExitStack()
         self._hello = None
 
     def on_attach(self, terminal):
@@ -263,9 +258,8 @@ class PowerShellSession:
                         self._hello = None
                         proc = self._proc
                         pid = int(value) if value.isdecimal() and len(value) <= 10 else None
-                        if proc and pid and (pid == proc.pid or pid in processes.owned_process_ids(proc)):
-                            proc._forchat_terminal_pid = pid
-                        elif self._reply:
+                        bound = proc and pid and processes.bind_terminal(proc, pid, self._lifetime)
+                        if not bound and self._reply:
                             self._reply.write_error = RuntimeError("无法核对本机终端所属的进程。")
                         self._changed.notify()
                         continue
@@ -452,15 +446,16 @@ class PowerShellSession:
                     reply.operator_input.close()
 
     def close(self) -> None:
-        proc, self._proc = self._proc, None
-        self.cwd = None
+        with self._changed:
+            proc, self._proc = self._proc, None
+            lifetime = self._lifetime.pop_all()
+            self.cwd = None
         if proc is None:
+            lifetime.close()
             return
         try:
-            with suppress(OSError):
-                processes.kill_tree(proc)
-            with suppress(OSError, subprocess.TimeoutExpired):
-                proc.wait(timeout=2)
+            with lifetime:
+                processes.stop_terminal(proc, timeout=2)
         finally:
             processes.release(proc)
             for reader in self._readers:

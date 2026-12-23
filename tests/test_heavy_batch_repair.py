@@ -3,11 +3,13 @@ import hashlib
 import json
 from threading import Barrier
 
+from test_required_review import follow, report, spawn
+from test_required_review import scoped_review as scoped_review
+from test_worker_workflow_contracts import _workflow
+
 from forchat.primitives import Runtime, RunWorkspace
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.tool_bridge import build
-from test_required_review import follow, report, scoped_review, spawn
-from test_worker_workflow_contracts import _workflow
 
 
 def test_heavy_batches_review_findings_and_continues_only_affected_owners(tmp_path):

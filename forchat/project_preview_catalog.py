@@ -15,7 +15,6 @@ from .project_versions import accepted_artifact, is_version_run, version_record
 from .run_batch import RunBatch
 from .worktree import git_at
 
-
 COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?\Z")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 

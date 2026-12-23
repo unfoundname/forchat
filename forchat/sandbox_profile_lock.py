@@ -1,6 +1,6 @@
 """Serialize Windows AppContainer setup for the same profile, not child execution."""
-from contextlib import contextmanager
 import ctypes
+from contextlib import contextmanager
 from ctypes import wintypes as w
 
 

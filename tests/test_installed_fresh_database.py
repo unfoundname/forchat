@@ -1,9 +1,9 @@
-from contextlib import closing
 import hashlib
 import json
-from pathlib import Path
 import sqlite3
 import sys
+from contextlib import closing
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest

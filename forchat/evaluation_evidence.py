@@ -6,7 +6,7 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from .tool_aliases import current_tool_name, current_tool_limits
+from .tool_aliases import current_tool_limits, current_tool_name
 
 
 def accepted_report(events: list[dict], worker_id: str) -> bool:

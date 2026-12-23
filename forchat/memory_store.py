@@ -16,7 +16,6 @@ from uuid import uuid4
 from .atomic_file import read_regular_file, write_atomic_text
 from .primitives.store import execution_lock
 
-
 _PROJECT_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}\Z")
 _MEMORY_ID = re.compile(r"[0-9a-f]{32}\Z")
 _HEADER = "<!-- forchat-memory-v1 "

@@ -9,7 +9,6 @@ from .atomic_file import open_resolved_file
 from .memory_payload import memory_page_length
 from .project_input import ordinary_project_file, relative_project_file
 
-
 _ENTRIES = ("AGENTS.md", "MEMORY.md", "CONTEXT.md", "docs/index.md", "docs/README.md", "README.md")
 _MAX_DOC_BYTES = 16_000
 

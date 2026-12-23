@@ -6,9 +6,9 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 from ..atomic_file import ordinary_project_file
-from ..preview_assets import asset_mime, preview_asset
 from ..check_specs import relative_check_path
 from ..isolation import workspace
+from ..preview_assets import asset_mime, preview_asset
 from ..workspace_scan import protected_path_problem
 
 strict = ContextVar("forchat_verify_browser_candidate", default=False)
@@ -39,6 +39,7 @@ def static_preview(path, *, viewport=None, hide_scrollbars=False, interactive=Fa
                    rendered=None):
     """Render an authorized static HTML file and its colocated assets offline."""
     from playwright.sync_api import sync_playwright
+
     from .page_layout import _launch
 
     root = workspace().resolve()
@@ -124,6 +125,7 @@ def navigate(page, url, **options):
 
 def document(url, *, text=False):
     from playwright.sync_api import sync_playwright
+
     from .page_layout import _launch
 
     with sync_playwright() as pw:

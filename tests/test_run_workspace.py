@@ -5,13 +5,12 @@ import sys
 import pytest
 
 from forchat import run_workspace
+from forchat.cli_status import resolve_run, run_status
 from forchat.primitives.replay import Replay
 from forchat.primitives.store import EventLog, execution_lock
 from forchat.primitives.worker_events import project_worker_events
-from forchat.cli_status import resolve_run
-from forchat.cli_status import run_status
-from forchat.run_scheduler import RunTicket
 from forchat.run_history import worker_history
+from forchat.run_scheduler import RunTicket
 from forchat.run_worker_trace import worker_trace_index
 from forchat.run_workspace import RunWorkspaceIndex
 from forchat.server_manager import RunManager

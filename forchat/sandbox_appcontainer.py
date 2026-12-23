@@ -7,8 +7,8 @@ existing subprocess contract still works.
 from __future__ import annotations
 
 import ctypes
-import hashlib
 import ctypes.wintypes as w
+import hashlib
 import json
 import os
 import subprocess

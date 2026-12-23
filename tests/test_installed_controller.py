@@ -11,7 +11,6 @@ import pytest
 from forchat import installed_controller as controller
 from forchat.installed_delivery import installed_plan_digest, isolated_case_identity
 
-
 _PNG = b"\x89PNG\r\n\x1a\n" + b"test"
 _SHOT = "artifacts/" + hashlib.sha256(_PNG).hexdigest() + ".png"
 

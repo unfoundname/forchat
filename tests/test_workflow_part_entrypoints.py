@@ -7,13 +7,13 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pytest
+from test_dot_memory_runtime import _local_server
+from test_server import _wait_done
 
 from forchat import __main__ as cli
 from forchat.primitives import EventLog
 from forchat.providers import FakeProvider, tool_chunks
 from forchat.server_manager import RunManager
-from test_dot_memory_runtime import _local_server
-from test_server import _wait_done
 
 
 def _fixture(root: Path) -> Path:

@@ -3,7 +3,12 @@ import hashlib
 
 from .atomic_file import read_regular_file
 from .frontend_candidate import project_path
-from .tools._candidate_browser import FROZEN_CANDIDATE_HOST, candidate_evidence, navigate, route_assets
+from .tools._candidate_browser import (
+    FROZEN_CANDIDATE_HOST,
+    candidate_evidence,
+    navigate,
+    route_assets,
+)
 from .tools.page_interact import _perform_action, _prepare_actions
 from .tools.page_layout import _launch
 
@@ -109,7 +114,8 @@ def _pointer_evidence(page, bound_url, *, released=False):
 
 
 def verify_pages(dist, cases, output, rows, *, keep_route=False, init_scripts=None):
-    from playwright.sync_api import Error as PlaywrightError, sync_playwright
+    from playwright.sync_api import Error as PlaywrightError
+    from playwright.sync_api import sync_playwright
 
     def read_asset(name):
         return read_regular_file(project_path(dist, name), 64 * 1024 * 1024)

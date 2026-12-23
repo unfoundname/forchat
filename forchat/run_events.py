@@ -11,7 +11,8 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from .primitives.event_bus import wait
-from .primitives.store import EventLog, appended_events, journal_manifest
+from .primitives.store import EventLog, appended_events
+from .primitives.store import journal_manifest as journal_manifest
 from .runs import run_finish_is_current
 
 

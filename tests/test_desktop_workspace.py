@@ -1,16 +1,17 @@
 """Desktop navigation uses the same persistent session and run identities as the API."""
 import json
-import pytest
 import threading
 from http.server import ThreadingHTTPServer
-from urllib.request import Request, urlopen
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.request import Request, urlopen
+
+import pytest
+from test_server import _manager
 
 from forchat.desktop_workspace import workspace_snapshot
 from forchat.server import _make_handler
 from forchat.session_store import SessionStore
-from test_server import _manager
 
 
 @pytest.mark.parametrize(("reason", "verdict", "reported", "outcome"), [

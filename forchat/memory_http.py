@@ -4,7 +4,14 @@ from __future__ import annotations
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from .memory_payload import startup_references
-from .memory_store import MAX_RESULTS, MemoryConflict, MemoryStore, MemoryUnavailable, project_scope, search_entries
+from .memory_store import (
+    MAX_RESULTS,
+    MemoryConflict,
+    MemoryStore,
+    MemoryUnavailable,
+    project_scope,
+    search_entries,
+)
 from .run_memory import project_references
 from .session_request import preference_request
 from .trigger_rule_http import local_trigger_client

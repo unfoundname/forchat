@@ -9,7 +9,9 @@ from forchat.tools.read import read
 def test_project_head_explains_reftable_pointer_without_changing_file_content(tmp_path):
     import json
     import shutil
+
     import pytest
+
     from forchat.worktree import GitWorktreeFactory, initialize_snapshot_repository
 
     if not shutil.which("git"):

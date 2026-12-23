@@ -337,5 +337,5 @@ tests/test_layering.py              通过
 
 ## 原则
 
-> 不能把“声明了 isolation policy”当成“已经隔离”。  
+> 不能把“声明了 isolation policy”当成“已经隔离”。
 > 不支持的隔离维度必须 fail closed，不能静默放行。

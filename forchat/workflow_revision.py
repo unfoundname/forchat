@@ -10,15 +10,18 @@ import uuid
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .atomic_file import read_regular_file
 from .primitives.authoring import WorkflowChangeSet
 from .run_definition import load_definition
+from .secrets_runtime import redact_secrets
 from .skills import available_skills, parse_skill
 from .template_inventory import workflow_worker_detail
 from .workflow_package import PACKAGE_FILENAME, SAFE_ID, load_from_dir
-from .workflow_package_files import protected_workflow_file_part, workflow_file_stat
-from .workflow_package_files import workflow_package_file
-from .atomic_file import read_regular_file
-from .secrets_runtime import redact_secrets
+from .workflow_package_files import (
+    protected_workflow_file_part,
+    workflow_file_stat,
+    workflow_package_file,
+)
 
 _PROTECTED_FIELDS = {"use", "specialize", "role_file", "scope", "command_scope", "check_scope", "check_scope_source"}
 _MAX_PACKAGE_BYTES = 32 * 1024 * 1024

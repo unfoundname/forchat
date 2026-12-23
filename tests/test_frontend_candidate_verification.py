@@ -5,8 +5,13 @@ from types import SimpleNamespace
 import pytest
 
 from forchat.frontend_candidate import (
-    check_recovery_workspaces, project_path, read_saved_receipt, require_verified_candidate,
-    reusable_failure, supplemental_plan, validate_plan,
+    check_recovery_workspaces,
+    project_path,
+    read_saved_receipt,
+    require_verified_candidate,
+    reusable_failure,
+    supplemental_plan,
+    validate_plan,
 )
 from forchat.tools.verify_frontend_candidate import candidate_runner, verify_frontend_candidate
 
@@ -332,6 +337,7 @@ def test_candidate_asset_cannot_escape_build_directory(tmp_path):
 
 def test_screenshot_open_uses_frozen_receipt_digest(tmp_path):
     from hashlib import sha256
+
     from forchat.frontend_candidate import open_receipt_screenshot
 
     run = tmp_path / "run"

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .. import exec as exec_mod
 from ..registry import tool
-from ._candidate_browser import strict, document, static_preview
+from ._candidate_browser import document, static_preview, strict
 from ._page_dom import document_from_dump
 from .page_layout import _check_url
 from .page_screenshot import _browser, _navigation_error

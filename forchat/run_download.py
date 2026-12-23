@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import re
 from contextlib import ExitStack
+from functools import partial
 from tempfile import SpooledTemporaryFile
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
@@ -25,17 +26,18 @@ def run_download(handler, manager, parts) -> None:
         root = manager.runs_root.resolve() / run_id
         if not run_id.startswith(".") and root.resolve() == root and root.is_dir():
             if parts[3] == "artifacts":
-                resolve = lambda: manager.artifact_path(run_id, name)
+                resolve = partial(manager.artifact_path, run_id, name)
             else:
                 graph = manager.graph(run_id, timeline=True) or {}
                 delivery = graph.get("delivery") or {}
                 declared = {item["location"]: item.get("sha256") for item in delivery.get("files", [])}
                 if name == delivery.get("report_file") and (expected := delivery.get("report_sha256")):
                     report_source = delivery.get("report_source") or name
-                    resolve = lambda: delivery_file(root, report_source)
+                    resolve = partial(delivery_file, root, report_source)
                     filename = name
                 elif name in declared:
-                    resolve, expected = lambda: delivery_file(root, name), declared.get(name)
+                    resolve = partial(delivery_file, root, name)
+                    expected = declared.get(name)
     path = getattr(handler, "path", None)
     if resolve is not None and parts[3] == "delivery-files" and isinstance(path, str):
         pins = parse_qs(urlsplit(path).query, keep_blank_values=True).get("sha256", [])

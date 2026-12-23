@@ -4,13 +4,11 @@ python -m forchat.integration_recheck PROJECT REVISION SOURCE_RUN OUTPUT [--scaf
 """
 import argparse
 import json
-from pathlib import Path
-import shutil
 import sys
+from pathlib import Path
 
 from .node_check_environment import prepare_windows_pnpm
 from .worktree import GitWorktree, GitWorktreeFactory, git_at
-
 
 SCAFFOLD = ("package.json", "pnpm-lock.yaml", "tsconfig.json", "tsconfig.main.json",
             "vitest.config.ts", "scripts/vitest.setup.ts")

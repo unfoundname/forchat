@@ -10,9 +10,15 @@ from tempfile import TemporaryDirectory
 from .atomic_file import read_regular_file
 from .input_snapshot import freeze_input_tree
 from .secrets_runtime import redact_secrets
+from .session_attachments import (
+    ATTACHMENT_ID,
+    MAX_TEXT_CHARS,
+    MAX_TOTAL_MEDIA_BYTES,
+    MEDIA_SUFFIX,
+    attachment_display_name,
+    attachment_path,
+)
 from .session_store import DOT_SESSION
-from .session_attachments import ATTACHMENT_ID, MAX_TEXT_CHARS, MAX_TOTAL_MEDIA_BYTES, MEDIA_SUFFIX, attachment_display_name, attachment_path
-
 
 _MESSAGE_ID = re.compile(r"m-[0-9a-f]{12}")
 

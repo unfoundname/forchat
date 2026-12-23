@@ -10,14 +10,14 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from ..memory_payload import memory_page_length, memory_payload as _payload, startup_references
+from ..memory_payload import memory_page_length, startup_references
+from ..memory_payload import memory_payload as _payload
 from ..memory_store import MemoryStore, project_scope
 from ..registry import tool
 from ..secrets_runtime import redact_secrets
 from ..session_recall import read_history, search_history
 from ..session_store import DOT_SESSION
 from ..tool_bridge import ExternalTools, bind_tool_context
-
 
 _PERSONAL = "personal"
 _PROJECT_WORD = re.compile(r"项目|\bprojects?\b", re.IGNORECASE)

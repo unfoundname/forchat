@@ -43,7 +43,7 @@ Additional training       2.8 GB
 Evaluation dataset        0.56 GB
 ```
 
-Development 包含 7 类机器，例如 fan、gearbox、bearing、slide rail、valve、ToyCar、ToyTrain。  
+Development 包含 7 类机器，例如 fan、gearbox、bearing、slide rail、valve、ToyCar、ToyTrain。
 每类通常：
 
 ```text

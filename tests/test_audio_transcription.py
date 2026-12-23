@@ -10,7 +10,6 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pytest
-
 from test_session_attachments import _isolated_manager, _request, _serve
 
 

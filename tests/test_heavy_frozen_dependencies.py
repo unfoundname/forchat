@@ -1,17 +1,21 @@
 import json
 import os
-from pathlib import Path
 import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 from _support import git
+
 from forchat import frontend_candidate
 from forchat.heavy_browser import bind_candidate_browser
-from forchat.heavy_node_commands import bind_heavy_commands, fingerprint, managed_install, reuse_workbench_dependency_cache
+from forchat.heavy_node_commands import (
+    bind_heavy_commands,
+    fingerprint,
+    managed_install,
+    reuse_workbench_dependency_cache,
+)
 from forchat.isolation import ProjectIsolation, isolation_scope, workspace_scope
-
 
 pytestmark = pytest.mark.skipif(os.name != "nt" or os.environ.get("PROCESSOR_ARCHITECTURE", "").upper() != "AMD64",
                                 reason="Managed dependency cache applies to Windows x64")

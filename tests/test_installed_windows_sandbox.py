@@ -11,12 +11,12 @@ from uuid import UUID
 from xml.etree.ElementTree import fromstring
 
 import pytest
-from test_installed_guest import _record, guest
+from test_installed_guest import _record
+from test_installed_guest import guest as guest
 
 from forchat import installed_windows_sandbox as sandbox
 from forchat.installed_guest import guest_failure_path
 from forchat.subproc import SandboxUnavailable
-
 
 _OTHER_GUEST = "12345678-1234-1234-1234-123456789abc"
 

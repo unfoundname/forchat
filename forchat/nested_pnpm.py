@@ -1,17 +1,17 @@
 """Route PATH-based pnpm inside PowerShell, Node and Python to the same Heavy installation."""
-from contextlib import contextmanager
-from contextvars import copy_context
 import json
 import os
-from pathlib import Path
 import shutil
 import threading
 import time
+from contextlib import contextmanager
+from contextvars import copy_context
+from pathlib import Path
 from uuid import uuid4
 
 from .atomic_file import read_regular_file, write_atomic_text
-from .isolation import current
 from .heavy_node_commands import install_arguments
+from .isolation import current
 from .tools.run_command import _resolve_executable
 from .workspace_pnpm import workspace_project_root
 

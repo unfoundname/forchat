@@ -8,7 +8,6 @@ from ..dot_dispatch import DotDispatch, DotInputError
 from ..registry import tool
 from ..tool_bridge import bind_tool_context
 
-
 _context: ContextVar[DotDispatch | None] = ContextVar("dot_project_dispatch", default=None)
 
 

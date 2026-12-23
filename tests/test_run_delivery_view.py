@@ -12,15 +12,15 @@ import pytest
 
 from forchat import project_versions
 from forchat.cli_status import show_run_report
-from forchat.project_versions import freeze_version_evidence
-from forchat.primitives.store import EventLog
 from forchat.primitives.run_delivery import RunDeliveryProjection, delivery_file
+from forchat.primitives.store import EventLog
 from forchat.primitives.worker_events import project_worker_events
+from forchat.project_versions import freeze_version_evidence
 from forchat.providers import FakeProvider, tool_chunks
 from forchat.run_download import run_download
 from forchat.run_report import write_run_report
-from forchat.server_manager import RunManager
 from forchat.run_workspace import RunWorkspaceIndex
+from forchat.server_manager import RunManager
 
 
 def test_live_delivery_uses_the_configured_reviewer_before_run_finishes(tmp_path):
@@ -470,5 +470,3 @@ def test_bound_workspace_artifact_only_serves_archived_bytes(tmp_path):
     locations = {row["path"]: row["location"] for row in rows}
     assert locations == {"manual.md": "workspace/manual.md", "late.md": None}
     assert delivery_file(run, locations["manual.md"]).read_text(encoding="utf-8") == "at delivery"
-
-

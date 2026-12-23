@@ -8,7 +8,7 @@ import pytest
 from forchat.command_result import observe_command, record_command_observations
 from forchat.isolation import workspace_scope
 from forchat.policy import Policy
-from forchat.primitives import RunWorkspace, Runtime, WorkflowDef
+from forchat.primitives import Runtime, RunWorkspace, WorkflowDef
 from forchat.providers import FakeProvider
 from forchat.tool_bridge import build
 

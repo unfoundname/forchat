@@ -24,7 +24,6 @@ from .secrets_runtime import redact_secrets
 from .subproc import SandboxUnavailable
 from .workflow_package import SAFE_ID
 
-
 _QUEUE_DIRS = ("tasks", "leases", "results", "cancels", "suspects", "dead", "locks", "work")
 _BROKER_LOCK = "desktop-broker.lock"
 _DESKTOP_LOCK = "desktop-worker.lock"

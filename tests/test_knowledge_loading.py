@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from test_requirement_plan import _specs, _workflow
 
 from forchat.memory_store import MemoryConflict, MemoryStore, project_scope
 from forchat.primitives import Runtime, RunWorkspace, WorkerInstance
@@ -13,7 +14,6 @@ from forchat.server_manager import RunManager
 from forchat.session_store import DOT_SESSION
 from forchat.tool_bridge import build
 from forchat.tools.memory import bind_session_memory
-from test_requirement_plan import _specs, _workflow
 
 
 def test_loading_mode_survives_reopen_and_concurrent_changes(tmp_path):
@@ -37,6 +37,7 @@ def test_loading_mode_survives_reopen_and_concurrent_changes(tmp_path):
 def test_latest_startup_note_survives_equal_clock_ticks_and_reopening(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from uuid import UUID
+
     from forchat import memory_store
 
     identifiers = iter([UUID(int=2), UUID(int=1)])
@@ -56,9 +57,10 @@ def test_loading_preview_follows_full_scope_even_when_search_hides_the_newest_no
     from urllib.error import HTTPError
     from urllib.request import Request, urlopen
 
-    from forchat.session_store import SessionStore
     from test_dot_memory_runtime import _local_server
     from test_server import _manager
+
+    from forchat.session_store import SessionStore
 
     profile = tmp_path / ".sessions"
     SessionStore(profile).ensure_projects([{"id": "p1", "name": "示例"}])

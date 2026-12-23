@@ -153,7 +153,7 @@ workflows/<id>/
 
 ## 结构化编辑而非手画布
 
-运行时编排画布继续只读。  
+运行时编排画布继续只读。
 Workflow Authoring 是独立的编辑面：
 
 ```text

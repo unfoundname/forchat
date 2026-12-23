@@ -1,8 +1,8 @@
 """Provision the Windows resource editor for managed Electron builds."""
 import hashlib
 import json
-from pathlib import Path
 import shutil
+from pathlib import Path
 from uuid import uuid4
 
 from . import subproc

@@ -4,15 +4,16 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from pathlib import Path
-from queue import Empty, Queue
 import re
 import subprocess
 import tempfile
-from threading import Thread
 import time
+from pathlib import Path
+from queue import Empty, Queue
+from threading import Thread
 
-from . import exec as processes, subproc
+from . import exec as processes
+from . import subproc
 from .atomic_file import read_regular_file
 from .env_scrub import clean_environ
 from .isolation import ProjectIsolation, exec_env, isolation_scope, workspace_scope
@@ -66,7 +67,7 @@ def case_names(profile):
 
 
 def _lines(path):
-    return [json.loads(l) for l in path.read_text("utf8").splitlines() if l] if path.is_file() else []
+    return [json.loads(line) for line in path.read_text("utf8").splitlines() if line] if path.is_file() else []
 
 
 def _pump(backend, broker, directory, deadline):
@@ -74,7 +75,8 @@ def _pump(backend, broker, directory, deadline):
     def read_backend():
         try:
             while line:=backend.stdout.readline(131073):
-                if len(line)>131072: raise ValueError("IPC 回执超过上限")
+                if len(line) > 131072:
+                    raise ValueError("IPC 回执超过上限")
                 messages.put(json.loads(line))
         except (OSError,ValueError) as exc:
             messages.put({"transport_error":str(exc)})
@@ -86,14 +88,19 @@ def _pump(backend, broker, directory, deadline):
             while True:
                 offset=source.tell()
                 line=source.readline(131073)
-                if not line:break
-                if len(line)>131072:raise ValueError("IPC 请求超过上限")
+                if not line:
+                    break
+                if len(line) > 131072:
+                    raise ValueError("IPC 请求超过上限")
                 if not line.endswith(b"\n"):
-                    source.seek(offset);break
-                backend.stdin.write(line);backend.stdin.flush()
+                    source.seek(offset)
+                    break
+                backend.stdin.write(line)
+                backend.stdin.flush()
             try:
                 message=messages.get(timeout=.01)
-                if not isinstance(message,dict) or "transport_error" in message:raise ValueError("后台 IPC 帧不可读")
+                if not isinstance(message, dict) or "transport_error" in message:
+                    raise ValueError("后台 IPC 帧不可读")
                 sink.write(json.dumps(message,ensure_ascii=True).encode()+b"\n")
             except Empty:
                 if backend.poll() not in (None,0):
@@ -126,7 +133,8 @@ def native_checks(src, node, plan, output, receipt, host_profile):
     if proc.returncode:
         raise RuntimeError("编译候选 preload 失败："+proc.stderr[-1000:])
     blob=read_regular_file(built,4*1024*1024)
-    if blob is None:raise ValueError("候选 preload 不是普通文件")
+    if blob is None:
+        raise ValueError("候选 preload 不是普通文件")
     receipt["preload_sha256"]=hashlib.sha256(blob).hexdigest()
     with tempfile.TemporaryDirectory(prefix="fc-native-broker-") as tmp:
         directory=Path(tmp)
@@ -135,8 +143,10 @@ def native_checks(src, node, plan, output, receipt, host_profile):
         (directory/"contract.json").write_text(json.dumps(profile,ensure_ascii=False),"utf8")
         (directory/"preload.cjs").write_bytes(blob)
         (directory/"index.html").write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'"><title>IPC</title>')
-        for name in ("requests.jsonl","replies.jsonl"):(directory/name).touch()
-        job=create_owned_job();backend=broker=None
+        for name in ("requests.jsonl", "replies.jsonl"):
+            (directory / name).touch()
+        job = create_owned_job()
+        backend = broker = None
         try:
             with (output/"backend.log").open("wb") as bl,(output/"electron.log").open("wb") as el:
                 env=exec_env(ProjectIsolation(network="none"),clean_environ())
@@ -156,9 +166,11 @@ def native_checks(src, node, plan, output, receipt, host_profile):
             close(job)
             for child in (backend,broker):
                 if child:
-                    child.wait(timeout=10);processes.release(child)
+                    child.wait(timeout=10)
+                    processes.release(child)
                     for pipe in (child.stdin,child.stdout):
-                        if pipe:pipe.close()
+                        if pipe:
+                            pipe.close()
             receipt["phases"]=_lines(directory/"phases.jsonl")
             receipt["checks"]=_lines(directory/"rows.jsonl")
             receipt["broker_exit"]=None if broker is None else broker.returncode

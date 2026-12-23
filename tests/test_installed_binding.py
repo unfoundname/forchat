@@ -1,7 +1,6 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 from types import SimpleNamespace
 
@@ -9,8 +8,12 @@ import pytest
 
 from forchat.command_result import WORKBENCH_PACKAGE_BINDING
 from forchat.installed_binding import (
-    bind_runtime, pin_workbench_registration, pinned_workbench_registration, read_workbench_registration,
-    register, registered,
+    bind_runtime,
+    pin_workbench_registration,
+    pinned_workbench_registration,
+    read_workbench_registration,
+    register,
+    registered,
 )
 
 

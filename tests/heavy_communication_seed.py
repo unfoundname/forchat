@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 from textwrap import dedent
 
-
 FEATURES = ["chat-page", "migration-v1", "communications"]
 CONTRACT = """# Chat contract v1
 

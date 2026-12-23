@@ -8,11 +8,11 @@ from pathlib import Path
 from urllib.error import HTTPError
 
 import pytest
+from test_session_attachments import _isolated_manager, _request, _serve
 
 from forchat.project_task_input import freeze_task_input
 from forchat.providers import tool_chunks
 from forchat.session_store import SessionStore
-from test_session_attachments import _isolated_manager, _request, _serve
 
 
 def test_session_recording_reopens_and_hands_off_original(tmp_path, monkeypatch):

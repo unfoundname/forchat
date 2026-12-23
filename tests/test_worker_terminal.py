@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import sys
+from contextlib import ExitStack
 from functools import partial
 from types import SimpleNamespace
 
@@ -14,6 +15,7 @@ from test_desktop_authority import service
 from test_project_services import eventually as poll
 from test_requirement_driven import FLOW, _responder, _scenario
 
+from forchat import exec as processes
 from forchat.isolation import LocalDevelopment, isolation_scope, workspace_scope
 from forchat.powershell_session import worker_shell_scope
 from forchat.providers import FakeProvider
@@ -22,6 +24,38 @@ from forchat.tools.run_command import run_command
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="Windows PowerShell")
 eventually = partial(poll, interval=.45)
+
+
+@pytest.mark.parametrize("owned", [True, False])
+def test_wrapped_shell_exit_is_observed_on_the_original_handle(monkeypatch, owned):
+    calls = []
+    proc = SimpleNamespace(pid=11, _forchat_terminal_pid=None,
+                           wait=lambda timeout: calls.append("launcher exited"))
+
+    def open_process(access, inherit, pid):
+        assert (access, inherit, pid) == (123, False, 12)
+        calls.append("opened")
+        return 99
+
+    def wait_driver(handle, milliseconds):
+        assert handle == 99 and 0 <= milliseconds <= 2000
+        calls.append("driver exited")
+        return 0
+
+    api = SimpleNamespace(SYNCHRONIZE=123, OpenProcess=open_process, WaitForSingleObject=wait_driver,
+                          CloseHandle=lambda handle: calls.append(("close", handle)))
+    monkeypatch.setitem(sys.modules, "_winapi", api)
+    monkeypatch.setattr(processes, "owned_process_ids", lambda _: {11, 12} if owned else {11})
+    monkeypatch.setattr(processes, "kill_tree", lambda _: calls.append("stop"))
+    with ExitStack() as lifetime:
+        assert processes.bind_terminal(proc, 12, lifetime) is owned
+        # Simulate cancellation before close. The job no longer lists the exiting driver.
+        monkeypatch.setattr(processes, "owned_process_ids", lambda _: set())
+        processes.stop_terminal(proc, timeout=2)
+    if owned:
+        assert calls == ["opened", "stop", "launcher exited", "driver exited", ("close", 99)]
+    else:
+        assert calls == ["opened", ("close", 99), "stop", "launcher exited"]
 
 
 @pytest.fixture

@@ -1,10 +1,10 @@
 """Recover runs that were interrupted before writing run_finished."""
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
-import json
 from pathlib import Path
 
 from .app_paths import app_runs_dir

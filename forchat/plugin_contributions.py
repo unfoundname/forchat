@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import re
 
-
 _ID = re.compile(r"[a-z][a-z0-9-]{0,39}\Z")
 _FIELDS = {
     "pages": {"id", "title"},

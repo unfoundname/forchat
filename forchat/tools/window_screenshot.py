@@ -10,9 +10,9 @@ from __future__ import annotations
 import ctypes
 import ctypes.wintypes as w
 import os
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 from ..registry import tool
 from ..windows_process_image import windows_process_image

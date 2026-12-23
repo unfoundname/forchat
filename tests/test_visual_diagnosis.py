@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 
-
 CASE = Path(__file__).resolve().parents[1] / "examples/worker-evals/visual-critic-reservations"
 
 

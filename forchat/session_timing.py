@@ -7,7 +7,6 @@ from pathlib import Path
 
 from .primitives.store import EventLog
 
-
 _INTERACTION = re.compile(r"interaction-[0-9a-f]{32}")
 _MAX_ESTIMATED_WAIT_SECONDS = 150
 

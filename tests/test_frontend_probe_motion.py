@@ -1,9 +1,9 @@
 """Frozen media preference and release evidence use bounded, real browser input."""
 import pytest
+from test_frontend_candidate_verification import frozen_browser as frozen_browser
 
 from forchat.frontend_candidate import supplemental_plan
 from forchat.frontend_probe import validate_probe
-from test_frontend_candidate_verification import frozen_browser  # noqa: F401 - pytest fixture
 
 
 @pytest.mark.parametrize("fields", [

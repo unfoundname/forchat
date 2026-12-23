@@ -5,13 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 
 import pytest
+from test_dot_memory_runtime import _local_server, _post_message, _reply_to
 
 from forchat.memory_store import MemoryStore
 from forchat.providers import FakeProvider, tool_chunks
 from forchat.server_manager import RunManager
 from forchat.session_store import DOT_SESSION, SessionStore
 from forchat.tool_bridge import build
-from test_dot_memory_runtime import _local_server, _post_message, _reply_to
 
 
 @pytest.mark.parametrize("change_during_reply", [False, True])

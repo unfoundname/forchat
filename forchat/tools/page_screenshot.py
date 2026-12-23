@@ -15,8 +15,8 @@ from pathlib import Path
 
 from .. import exec as exec_mod
 from ..atomic_file import write_atomic_bytes
-from ._candidate_browser import navigate, static_preview, strict
 from ..registry import tool
+from ._candidate_browser import navigate, static_preview, strict
 from ._images import image_output, image_result
 from .page_layout import _check_url, _launch
 

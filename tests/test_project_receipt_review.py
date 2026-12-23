@@ -5,12 +5,11 @@ from pathlib import Path
 
 import pytest
 
+from forchat.frontend_candidate import plan_fingerprint
 from forchat.heavy_browser import bind_candidate_browser
 from forchat.heavy_browser_binding import review_location, review_page_scope
-from forchat.frontend_candidate import plan_fingerprint
 from forchat.isolation import workspace_scope
 from forchat.project_receipt_review import original_reviewer
-from forchat.tools.verify_frontend_candidate import verify_frontend_candidate
 
 
 def test_heavy_browser_tools_redirect_the_archive_address_before_navigation():

@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from ..atomic_file import ordinary_project_file
 from ..isolation import bound_workspace, host_paths_allowed, resolve_path
-from ..registry import tool
 from ..primitives.runtime_images import IMAGE_TYPES
+from ..registry import tool
 from ._files import file_target
 
 

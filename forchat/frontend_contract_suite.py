@@ -1,9 +1,9 @@
 """Run frozen checks and inventoried suites on the verifier's snapshot."""
-from collections import Counter
 import hashlib
 import json
-from pathlib import Path
 import subprocess
+from collections import Counter
+from pathlib import Path
 
 from . import subproc
 from .atomic_file import read_regular_file

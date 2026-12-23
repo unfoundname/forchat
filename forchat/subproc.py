@@ -241,7 +241,7 @@ def _start(cmd, cwd, timeout, memory_mb, env, isolation, *, exclude_env_prefixes
                 "npm_config_cache", "electron_cache", "electron_config_cache", "electron_builder_cache",
                 "pnpm_home", "pip_cache_dir", "xdg_cache_home"
             }:
-                if not Path(value).resolve().is_relative_to(project_root):
+                if project_root is None or not Path(value).resolve().is_relative_to(project_root):
                     raise SandboxUnavailable("project cache must stay inside the bound workspace")
                 envv[key] = value
             else:

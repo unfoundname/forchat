@@ -1,17 +1,16 @@
 """Read a fresh installed application's SQLite evidence without altering its profile."""
-from contextlib import closing
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import re
 import sqlite3
+from contextlib import closing
+from pathlib import Path
 
 from .atomic_file import read_regular_file
 from .check_specs import relative_check_path
 from .project_input import ordinary_project_directory, ordinary_project_file
-
 
 _MAX_DATABASE_BYTES = 64 * 1024 * 1024
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")

@@ -1,2 +1,3 @@
 repro-checker-rerun/seed/data/signals.json text eol=lf
 code-reviewer-stale-candidate/seed/formatter.py text eol=lf
+visual-critic-reservations/source.html text eol=lf

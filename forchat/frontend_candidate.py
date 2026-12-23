@@ -3,10 +3,10 @@ import hashlib
 import io
 import json
 import re
+import sys
 import tempfile
 import uuid
 import zipfile
-import sys
 from pathlib import Path
 
 from . import subproc
@@ -16,8 +16,8 @@ from .frontend_init_script import archived_case_init_scripts, validate_case_init
 from .frontend_probe import RECEIPT_PATH, validate_probe, validate_viewport
 from .heavy_node_commands import managed_install
 from .isolation import ProjectIsolation, current, isolation_scope, workspace_scope
-from .worktree import git_at
 from .workspace_pnpm import workspace_project_root
+from .worktree import git_at
 
 
 class CandidateHostError(RuntimeError):

@@ -10,11 +10,11 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 import pytest
+from test_server import _manager
 
 from forchat.memory_store import MemoryStore, MemoryUnavailable, project_scope
 from forchat.server import _make_handler
 from forchat.session_store import SessionStore
-from test_server import _manager
 
 
 def test_markdown_memory_survives_removed_conversation_and_keeps_scope(tmp_path):

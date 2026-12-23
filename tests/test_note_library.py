@@ -13,13 +13,18 @@ from urllib.request import Request, urlopen
 
 import pytest
 from PIL import Image
-
-from forchat import note_library
-from forchat.note_library import LIBRARY_DIR, LibraryUnavailable, NoteChanged, NoteLibrary, recent_notes
-from forchat.providers import FakeProvider
-from forchat.server import _make_handler
 from test_server import _manager
 
+from forchat import note_library
+from forchat.note_library import (
+    LIBRARY_DIR,
+    LibraryUnavailable,
+    NoteChanged,
+    NoteLibrary,
+    recent_notes,
+)
+from forchat.providers import FakeProvider
+from forchat.server import _make_handler
 
 QUOTE = "  保留原句\r\n\r\n### Markdown 和空行\r\n最后一行  \n\n"
 SOURCE = "https://example.org/story?q=note#excerpt"

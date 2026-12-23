@@ -12,8 +12,9 @@ from forchat.tools import _candidate_browser
 def test_static_preview_uses_local_html_and_css_without_running_scripts(tmp_path):
     pytest.importorskip("playwright.sync_api")
     from PIL import Image
-    from forchat.tools.page_layout import _launch
     from playwright.sync_api import Error, sync_playwright
+
+    from forchat.tools.page_layout import _launch
 
     with sync_playwright() as pw:
         try:

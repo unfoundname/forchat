@@ -9,7 +9,6 @@ from .session_request import reject_mutation_request
 from .template_inventory import portable_workflow_definition, workflow_worker_detail
 from .workflow_revision import WorkflowRevisionConflict, revise_workflow_node, revision_history
 
-
 _MAX_REQUEST_BYTES = 65_536
 
 

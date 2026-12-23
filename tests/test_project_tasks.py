@@ -421,4 +421,3 @@ def test_failed_session_run_link_does_not_survive_in_memory(tmp_path, monkeypatc
     durable = SessionStore(sessions.root).get(session["id"])
     assert durable["run_ids"] == ["prepared-run"]
     assert [brief["run_id"] for brief in durable["briefs"]] == ["prepared-run"]
-

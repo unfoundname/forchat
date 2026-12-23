@@ -2,7 +2,11 @@
 import hashlib
 import json
 
-from forchat.tools.visual_reuse import read_reusable_visual_result, visual_case_key, visual_pass_record
+from forchat.tools.visual_reuse import (
+    read_reusable_visual_result,
+    visual_case_key,
+    visual_pass_record,
+)
 
 
 def _key(root, *, environment=None, candidate_files=None, scene=None):

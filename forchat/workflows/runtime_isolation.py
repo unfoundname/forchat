@@ -116,6 +116,7 @@ class IsolationMixin:
                                 factory(worker) if factory else nullcontext()
                             ) as desk:
                                 owner = previews.scope(worker, stopped, desk.id if desk else None) if previews else nullcontext()
-                                with worker_shell_scope(stopped, bind=desk.bind if desk else None,
-                                                        provider=services_for(self,worker).terminal), owner:
+                                # The terminal reaps its driver before the preview scope sweeps leftovers.
+                                with owner, worker_shell_scope(stopped, bind=desk.bind if desk else None,
+                                                               provider=services_for(self,worker).terminal):
                                     self._run_worker_inner(worker, resume=resume, run_hooks=run_hooks)

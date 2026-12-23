@@ -2,7 +2,6 @@ from importlib import import_module
 
 from PIL import Image
 
-
 capture = import_module("forchat.tools.window_screenshot")
 
 

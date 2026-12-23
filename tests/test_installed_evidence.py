@@ -11,7 +11,6 @@ from forchat.installed_delivery import installer_digest
 from forchat.installed_evidence import in_run_installed_evidence_problem, installed_evidence_problem
 from forchat.primitives import EventLog
 
-
 _COMMIT = "a" * 40
 _CASE = "launch"
 
@@ -406,7 +405,11 @@ def test_database_after_step_is_not_inferred_from_a_nearby_click(isolated_case):
 
 
 def test_legacy_reason_cannot_mask_changed_or_unverified_install_plan():
-    from forchat.installed_checks import canonical_installed_plan, historical_installed_plan_matches, installed_plan_digest
+    from forchat.installed_checks import (
+        canonical_installed_plan,
+        historical_installed_plan_matches,
+        installed_plan_digest,
+    )
 
     current = {"case": "settings", "steps": [{"op": "click", "selector": "button"}]}
     old = {**current, "revision_reason": "同一用例的历史说明"}

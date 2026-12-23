@@ -6,18 +6,17 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import tarfile
 import time
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 from . import subproc
 from .command_result import EnvironmentPrerequisite
 from .isolation import current
 from .workspace_pnpm import validate_dependency
-
 
 _NODE_VERSION = "22.15.0"
 _PNPM_VERSION = "9.15.9"

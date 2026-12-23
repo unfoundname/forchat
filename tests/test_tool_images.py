@@ -307,9 +307,11 @@ if __name__ == "__main__":
 
 
 def test_worker_preview_resizes_large_dimensions_even_when_png_compresses_well(tmp_path, monkeypatch):
-    from PIL import Image
     import base64
     import io
+
+    from PIL import Image
+
     from forchat.primitives.runtime_images import image_message
 
     path = tmp_path / "wide.png"

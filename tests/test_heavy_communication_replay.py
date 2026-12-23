@@ -5,6 +5,9 @@ from hashlib import sha256
 from textwrap import dedent
 from threading import Event
 
+from heavy_communication_seed import CONTRACT, FEATURES, seed_communication_project
+from test_worker_workflow_contracts import _workflow
+
 from forchat.heavy_check_scope import refresh_scope
 from forchat.policy import Policy
 from forchat.primitives import Runtime, RunWorkspace
@@ -13,9 +16,6 @@ from forchat.project_task_workflow import verification_only
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.tool_bridge import build
 from forchat.worktree import GitWorktreeFactory, initialize_snapshot_repository
-from heavy_communication_seed import CONTRACT, FEATURES, seed_communication_project
-from test_worker_workflow_contracts import _workflow
-
 
 CHAT = """
 from html import escape

@@ -11,7 +11,6 @@ from uuid import uuid4
 from ..atomic_file import write_atomic_bytes, write_atomic_text
 from .image_montage import compose_montage
 
-
 _NUMERIC = {"x", "y", "width", "height", "opacity", "border_width", "border_top_width",
             "border_right_width", "border_bottom_width", "border_left_width", "outline_width"}
 _STROKE_APPEARANCE = {

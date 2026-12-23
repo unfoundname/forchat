@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+
 def serve_metrics(handler: Any, manager: Any, triggers: Any = None) -> None:
     body = manager.metrics_text()
     if triggers is not None:

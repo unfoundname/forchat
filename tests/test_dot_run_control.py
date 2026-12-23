@@ -1,11 +1,12 @@
 """Dot can toggle one project's live runs without reopening finished work."""
 import json
 
+from test_run_scheduler import ROOT, HoldingPool
+
 from forchat.providers import FakeProvider, tool_chunks
 from forchat.server_manager import RunManager
 from forchat.session_http import personal_dispatch_tools
 from forchat.session_store import DOT_SESSION, SessionStore
-from test_run_scheduler import HoldingPool, ROOT
 
 
 def test_dot_toggles_selected_project_run_without_duplicate_delivery(tmp_path):

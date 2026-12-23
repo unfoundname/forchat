@@ -8,7 +8,11 @@ import pytest
 from forchat import subproc
 from forchat.primitives import EventLog
 from forchat.project_development_http import _git_history
-from forchat.project_git_history import capture_project_git_end, capture_project_git_start, project_git_history
+from forchat.project_git_history import (
+    capture_project_git_end,
+    capture_project_git_start,
+    project_git_history,
+)
 from forchat.project_tasks import ProjectTasks
 from forchat.session_store import SessionStore
 from forchat.worktree import initialize_snapshot_repository
@@ -265,6 +269,7 @@ def test_project_graph_across_branches_and_changed_paths(tmp_path):
 @pytest.mark.skipif(not shutil.which("git"), reason="Git is required to read local history")
 def test_runtime_worktree_file_patch_is_scoped_to_the_exact_project_and_commit(tmp_path):
     from urllib.parse import urlencode
+
     from forchat.project_working_directory import prepare_project_snapshot
 
     manager, sessions = _store(tmp_path)

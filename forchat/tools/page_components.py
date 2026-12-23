@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import json
 
-from ._candidate_browser import navigate
 from ..registry import tool
 from ..text import clip_text
+from ._candidate_browser import navigate
 from .page_layout import _check_url, _launch
 
 EXTRACT_JS = """

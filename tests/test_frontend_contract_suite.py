@@ -4,7 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from forchat.frontend_contract_suite import run_contracts, select_contracts, validate_vitest_page_scopes
+from forchat.frontend_contract_suite import (
+    run_contracts,
+    select_contracts,
+    validate_vitest_page_scopes,
+)
 
 
 def test_page_vitest_runs_only_the_frozen_owned_files_and_preserves_the_integration_inventory():
@@ -83,7 +87,8 @@ def test_vitest_allows_additional_passing_tests_in_pinned_files(tmp_path, monkey
 
 
 def test_ipc_requires_the_actual_probe_and_every_declared_receipt(tmp_path,monkeypatch):
-    probe=tmp_path/"probe.cjs";probe.write_text("/* fixture */")
+    probe = tmp_path / "probe.cjs"
+    probe.write_text("/* fixture */", encoding="utf8")
     plan={"ipc_probe":{"script":probe.name,"sha256":hashlib.sha256(probe.read_bytes()).hexdigest(),
                        "names":["invoke","unsubscribe"]}}
     monkeypatch.setattr("forchat.frontend_contract_suite.subproc.run",lambda *a: SimpleNamespace(

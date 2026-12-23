@@ -33,10 +33,12 @@ def test_deeper_followup_cannot_overtake_an_older_ready_sibling():
 
 
 def test_default_requirement_pool_can_start_the_observed_ready_burst_without_starving_the_queue(tmp_path):
+    from threading import Barrier
+
+    from test_requirement_plan import _workflow
+
     from forchat.primitives import Runtime
     from forchat.providers import FakeProvider
-    from test_requirement_plan import _workflow
-    from threading import Barrier
 
     shared = WorkerLimiter(16)
     runtime = Runtime(_workflow(), FakeProvider([]), tmp_path, worker_limiter=shared)

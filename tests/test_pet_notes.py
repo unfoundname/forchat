@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 import threading
 from base64 import b64encode
-from io import BytesIO
 from http.server import ThreadingHTTPServer
+from io import BytesIO
 from urllib.request import Request, urlopen
 
 from PIL import Image

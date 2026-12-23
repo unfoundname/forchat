@@ -2,12 +2,13 @@
 import json
 from threading import Barrier
 
+from test_worker_workflow_contracts import _workflow
+
 from forchat.policy import Policy
 from forchat.primitives import Runtime, RunWorkspace
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.tool_bridge import build
 from forchat.worktree import GitWorktreeFactory, initialize_snapshot_repository
-from test_worker_workflow_contracts import _workflow
 
 
 def test_heavy_leads_launch_from_frozen_contract_then_bind_own_scopes(tmp_path):

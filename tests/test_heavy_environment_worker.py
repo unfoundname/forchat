@@ -1,10 +1,10 @@
+from test_worker_workflow_contracts import _workflow
+
 from forchat.policy import Policy
 from forchat.primitives import Runtime, RunWorkspace
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.tool_bridge import build
 from forchat.worktree import GitWorktreeFactory, initialize_snapshot_repository
-
-from test_worker_workflow_contracts import _workflow
 
 
 def test_environment_readiness_requires_a_real_authorized_frozen_probe_on_one_owner(tmp_path):

@@ -5,8 +5,8 @@ import hashlib
 import json
 import re
 import uuid
-from contextlib import contextmanager
 from collections.abc import Callable
+from contextlib import contextmanager
 from pathlib import Path
 
 from .atomic_file import write_atomic_bytes, write_atomic_text
@@ -18,7 +18,6 @@ from .run_definition import load_definition
 from .run_skills import capture_skills, read_skill_snapshot, write_skill_snapshot
 from .skills import package_skill_loader
 from .tool_bridge import build_skill_loader
-
 
 _PROJECT_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}\Z")
 _BATCH_ID = re.compile(r"[0-9a-f]{12}\Z")

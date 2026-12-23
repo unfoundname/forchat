@@ -3,18 +3,23 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 
 from .atomic_file import read_regular_file
 from .installed_binding import pinned_registration, read_config, registered
 from .installed_delivery import (
-    frozen_renderer_entry, installed_case_matches, installed_plan_digest, installed_startup_processes_match,
-    installer_digest, isolated_assertions_match, isolated_case_identity, isolated_case_matches,
+    frozen_renderer_entry,
+    installed_case_matches,
+    installed_plan_digest,
+    installed_startup_processes_match,
+    installer_digest,
+    isolated_assertions_match,
+    isolated_case_identity,
+    isolated_case_matches,
 )
 from .primitives import EventLog
 from .workflow_package import SAFE_ID
-
 
 _SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 _DIGEST = re.compile(r"[0-9a-f]{64}")

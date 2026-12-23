@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import suppress
 import hashlib
 import json
 import math
 import os
 import re
 import sys
+from contextlib import suppress
 from pathlib import Path, PureWindowsPath
 from sys import platform
 from tempfile import TemporaryDirectory
@@ -35,7 +35,6 @@ from .installed_delivery import (
 from .secrets_runtime import redact_secrets, secret_scope
 from .subproc import SandboxUnavailable
 from .workflow_package import SAFE_ID
-
 
 _REQUEST_FIELDS = {"identity", "manifest", "plan", "exe", "database", "env"}
 _MANIFEST_FIELDS = {"candidate", "source_commit", "installer", "installer_sha256", "payload"}

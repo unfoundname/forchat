@@ -16,7 +16,13 @@ from .app_paths import app_data_dir, app_runs_dir
 from .primitives import EventLog
 from .primitives.worker_events import observe_stopped_workers, project_worker_events
 from .run_guard import disk_free_mb
-from .runs import detached_executor_status, is_run_directory, prune, run_directories, run_finish_is_current
+from .runs import (
+    detached_executor_status,
+    is_run_directory,
+    prune,
+    run_directories,
+    run_finish_is_current,
+)
 
 USAGE = """用法:
   python -m forchat [目标]

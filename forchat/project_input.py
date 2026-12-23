@@ -5,7 +5,8 @@ import os
 import subprocess
 from pathlib import Path, PureWindowsPath
 
-from .atomic_file import ordinary_project_directory, ordinary_project_file
+from .atomic_file import ordinary_project_directory as ordinary_project_directory
+from .atomic_file import ordinary_project_file as ordinary_project_file
 from .input_snapshot import freeze_input_tree
 from .policy import DENY_PARTS, DENY_SUFFIXES
 from .workspace_scan import IGNORED_PARTS

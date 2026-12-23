@@ -9,7 +9,6 @@ from ..check_evidence import _digest, candidate_fingerprints, check_baseline
 from ..check_specs import check_key, relative_check_path
 from ..primitives.workspace import load_pinned_json
 
-
 _VERSION = 1
 _ENV_TEXT = (
     "browser", "browser_version", "platform", "locale", "color_scheme",

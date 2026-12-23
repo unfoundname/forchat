@@ -1,6 +1,6 @@
 """Test the inbox Sandbox lifecycle without starting a host or guest application."""
-from contextlib import contextmanager
 import json
+from contextlib import contextmanager
 from types import SimpleNamespace
 from uuid import UUID
 
@@ -9,7 +9,6 @@ import pytest
 from forchat import installed_windows_legacy as legacy
 from forchat.installed_guest import guest_failure_path
 from forchat.subproc import SandboxUnavailable
-
 
 _LAUNCHER_PID, _CLIENT_PID, _MAIN, _DIALOG = 100, 200, 300, 400
 _CONFIG = "<Configuration><Networking>Disable</Networking></Configuration>"

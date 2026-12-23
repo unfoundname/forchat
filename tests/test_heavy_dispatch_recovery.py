@@ -1,16 +1,16 @@
-from hashlib import sha256
 import json
 import os
 import tarfile
+from hashlib import sha256
 
 import pytest
+from test_project_worktree_delivery import git, init_repo
 
 from forchat.heavy_node_commands import bind_heavy_commands
 from forchat.isolation import ProjectIsolation, isolation_scope
 from forchat.node_check_environment import _install_script_npm, _respect_copy_import
 from forchat.process_environment import launch_environment
 from forchat.worktree import GitWorktreeFactory
-from test_project_worktree_delivery import git, init_repo
 
 
 def test_managed_importer_honors_copy_for_build_script_packages(tmp_path):

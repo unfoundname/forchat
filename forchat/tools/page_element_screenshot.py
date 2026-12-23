@@ -1,9 +1,10 @@
 """page_element_screenshot：按 CSS selector 截取页面元素，保留元素区域的真实渲染。"""
 from __future__ import annotations
+
 import json
 
-from ._candidate_browser import navigate
 from ..registry import tool
+from ._candidate_browser import navigate
 from ._images import image_output, image_result
 from .page_layout import _check_url, _launch, _platform_fonts
 

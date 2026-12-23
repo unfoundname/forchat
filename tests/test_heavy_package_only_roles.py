@@ -2,11 +2,11 @@
 from types import SimpleNamespace
 
 import pytest
+from heavy_topology_fixtures import legacy_heavy
+from test_worker_workflow_contracts import _workflow
 
 from forchat import heavy_native_review
 from forchat.tool_bridge import build
-from heavy_topology_fixtures import legacy_heavy
-from test_worker_workflow_contracts import _workflow
 
 
 @pytest.mark.parametrize("part", ["full", "delivery", "legacy"])

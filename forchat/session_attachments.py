@@ -16,7 +16,6 @@ from .project_input import excluded_input_name
 from .secrets_runtime import redact_secrets
 from .session_audio import verify_recording
 
-
 MAX_ATTACHMENTS = 10
 MAX_TEXT_CHARS = 2_000_000
 MAX_MEDIA_MIB = 10

@@ -20,7 +20,6 @@ from .run_download import download_headers, office_preview_response, office_requ
 from .trigger_http import _read_json
 from .trigger_rule_http import local_trigger_client
 
-
 AUDIT_PLUGIN = "forchat-code-audit"
 _JOB_ID = re.compile(r"job-[a-f0-9]{32}\Z")
 _ARTIFACT_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}\Z")

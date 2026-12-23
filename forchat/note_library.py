@@ -15,10 +15,16 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from .app_paths import app_data_dir
-from .atomic_file import read_regular_file as _read_regular_file, write_atomic_bytes, write_atomic_text
-from .note_images import NOTE_IMAGE_MAX_BYTES, image_digest, image_info, image_path, parse_note_image
+from .atomic_file import read_regular_file as _read_regular_file
+from .atomic_file import write_atomic_bytes, write_atomic_text
+from .note_images import (
+    NOTE_IMAGE_MAX_BYTES,
+    image_digest,
+    image_info,
+    image_path,
+    parse_note_image,
+)
 from .session_attachments import verify_image
-
 
 LIBRARY_DIR = "ForChat Notes"
 COLLECTIONS = {"journal": "日记", "prompt": "提示词", "clip": "摘录"}

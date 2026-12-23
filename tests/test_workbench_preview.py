@@ -1,6 +1,7 @@
 """Exercise the preview API with a verified offline project and no desktop privileges."""
 from urllib.error import HTTPError
 from urllib.request import urlopen
+
 import pytest
 
 from forchat.input_snapshot import tree_sha256

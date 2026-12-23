@@ -4,6 +4,10 @@ import shutil
 from pathlib import Path
 
 import pytest
+from _support import git
+from test_project_task_input import _image
+from test_project_tasks import _wait
+from test_slice_merge import child_of, deliver, wait
 
 from forchat import __main__ as cli
 from forchat.cli_resume import execution_paths
@@ -17,11 +21,6 @@ from forchat.session_store import SessionStore
 from forchat.tool_bridge import build
 from forchat.tools._files import backup_existing
 from forchat.worktree import GitWorktreeFactory, git_at, initialize_snapshot_repository
-from test_project_task_input import _image
-from test_project_tasks import _wait
-from _support import git
-from test_slice_merge import child_of, deliver, wait
-
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="Worktrees need Git")
 

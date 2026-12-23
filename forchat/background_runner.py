@@ -16,7 +16,6 @@ from uuid import uuid4
 from .background_jobs import BackgroundJobs, JobStep
 from .primitives.store import execution_lock
 
-
 Step = Callable[[dict, dict], JobStep]
 
 

@@ -9,11 +9,11 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 import pytest
+from test_server import _manager
 
 from forchat import subproc
 from forchat.server import _make_handler
 from forchat.session_store import SessionStore
-from test_server import _manager
 
 
 @pytest.mark.skipif(not shutil.which("git"), reason="Git is required for tracked source previews")

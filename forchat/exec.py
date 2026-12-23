@@ -17,6 +17,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from pathlib import Path
@@ -113,6 +114,8 @@ def windows_child_flags(creationflags: int) -> int:
 
 
 def windows_sandbox_flags(program: str, flags: int, startup) -> int:
+    if sys.platform != "win32":
+        return flags
     if os.environ.pop("FORCHAT_WORKER_SHOW_CONSOLE", None) == "1":
         return flags | subprocess.CREATE_NEW_CONSOLE
     if Path(program).stem.lower() in {"powershell", "pwsh", "cmd"}:
@@ -178,6 +181,9 @@ def spawn(
     if windows_job:
         resume_child = not (creationflags & CREATE_SUSPENDED)
         creationflags |= CREATE_SUSPENDED
+    startupinfo = None
+    if sys.platform == "win32" and input_handle is not None:
+        startupinfo = subprocess.STARTUPINFO(lpAttributeList={"handle_list": [input_handle]})
     proc = subprocess.Popen(
         cmd,
         cwd=cwd,
@@ -185,8 +191,7 @@ def spawn(
         stdin=stdin,
         stdout=stdout,
         stderr=stderr,
-        startupinfo=(subprocess.STARTUPINFO(lpAttributeList={"handle_list": [input_handle]})
-                     if input_handle is not None else None),
+        startupinfo=startupinfo,
         text=text,
         encoding=encoding,
         errors=errors,
@@ -260,7 +265,7 @@ def kill_tree(proc: subprocess.Popen) -> None:
             if terminate_memory_job(job):
                 return
     elif group := getattr(proc, "_forchat_group", None):
-        proc._forchat_group = None
+        setattr(proc, "_forchat_group", None)
         with suppress(ProcessLookupError):
             os.killpg(group, signal.SIGKILL)
         return
@@ -289,6 +294,57 @@ def owned_process_ids(proc) -> set[int]:
 def terminal_pid(proc):
     """The PowerShell driver can live below a supervised Windows launcher."""
     return getattr(proc, "_forchat_terminal_pid", proc.pid)
+
+
+@contextmanager
+def terminal_handle(proc, access, *, pid=None):
+    """Pin the driver before checking ownership so PID reuse cannot change the target."""
+    if sys.platform != "win32":
+        raise OSError("Native terminal handles require Windows")
+    import _winapi
+
+    if pid is None:
+        pid = terminal_pid(proc)
+    if not pid:
+        raise ValueError("终端尚未就绪。")
+    handle = _winapi.OpenProcess(access, False, pid)
+    try:
+        if pid != proc.pid and pid not in owned_process_ids(proc):
+            raise ValueError("原终端已经结束。")
+        yield handle
+    finally:
+        _winapi.CloseHandle(handle)
+
+
+def bind_terminal(proc, pid, lifetime) -> bool:
+    """Pin the verified shell at startup. A stop can empty the job before the shell exits."""
+    if pid != proc.pid:
+        if sys.platform != "win32":
+            return False
+        import _winapi
+
+        try:
+            proc._forchat_driver_exit = lifetime.enter_context(
+                terminal_handle(proc, _winapi.SYNCHRONIZE, pid=pid)
+            )
+        except (OSError, ValueError, MemoryJobError):
+            return False
+    proc._forchat_terminal_pid = pid
+    return True
+
+
+def stop_terminal(proc, timeout: float) -> None:
+    """Reap both the launcher and the actual shell within one shutdown budget."""
+    deadline = time.monotonic() + timeout
+    with suppress(OSError):
+        kill_tree(proc)
+    with suppress(OSError, subprocess.TimeoutExpired):
+        proc.wait(timeout=max(0, deadline - time.monotonic()))
+    if sys.platform == "win32" and (driver := getattr(proc, "_forchat_driver_exit", None)) is not None:
+        import _winapi
+
+        with suppress(OSError):
+            _winapi.WaitForSingleObject(driver, max(0, int((deadline - time.monotonic()) * 1000)))
 
 
 def child_branch(pid: int, parents: dict[int, int]) -> int:

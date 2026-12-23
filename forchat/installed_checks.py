@@ -1,19 +1,22 @@
 """Run reviewer-authored, declarative checks against a locally installed Electron app."""
 from __future__ import annotations
 
-from contextlib import closing, suppress
 import hashlib
 import json
 import re
 import sqlite3
 import subprocess
 import time
+from contextlib import closing, suppress
 from pathlib import Path
 
 from . import exec as process
 from .env_scrub import clean_environ
 from .installed_database import (
-    fresh_database_assertion, fresh_database_plan, fresh_profile_database, sample_fresh_database,
+    fresh_database_assertion,
+    fresh_database_plan,
+    fresh_profile_database,
+    sample_fresh_database,
     snapshot_profile_database,
 )
 from .isolation import bound_workspace, current, exec_env, run_job

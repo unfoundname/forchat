@@ -1,17 +1,16 @@
 """Stage pnpm workspace manifests and publish dependencies within one worktree."""
 
-from dataclasses import dataclass
 import hashlib
 import json
 import os
-from pathlib import Path, PureWindowsPath
 import re
 import shutil
 import stat
+from dataclasses import dataclass
+from pathlib import Path, PureWindowsPath
 from uuid import uuid4
 
 from .atomic_file import native_path, read_regular_file
-
 
 WORKSPACE_CONFIG = "pnpm-workspace.yaml"
 _GROUPS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")

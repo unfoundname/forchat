@@ -49,7 +49,7 @@ ui_acceptance: page verdict
 examples/workflows/heavy/
 ```
 
-Run `heavy` with this benchmark as the goal.  
+Run `heavy` with this benchmark as the goal.
 The old `bilibili-core` workflow was removed because it duplicated `heavy`; benchmark-specific requirements belong in the goal/prompt, not in a second workflow.
 
 Requirements for a Bilibili replication run:
@@ -65,6 +65,5 @@ all backend/API/browser/layout/UI/server checks
 
 ## Rule
 
-No PASS without evidence. A page that looks right but uses mock data is not done.  
+No PASS without evidence. A page that looks right but uses mock data is not done.
 A page that works but does not visually match Bilibili is also not a replication.
-

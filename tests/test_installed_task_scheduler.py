@@ -4,7 +4,6 @@ import pytest
 from forchat import installed_task_scheduler as scheduler
 from forchat.subproc import SandboxUnavailable
 
-
 _SID = "S-1-5-21-10-20-30-1001"
 
 

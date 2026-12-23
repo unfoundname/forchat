@@ -3,6 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from test_dot_memory_runtime import _local_server, _reply
 
 from forchat.project_memory_docs import project_cards, read_project_markdown
 from forchat.project_tasks import ProjectTasks
@@ -10,7 +11,6 @@ from forchat.providers import FakeProvider, tool_chunks
 from forchat.server_manager import RunManager
 from forchat.session_store import DOT_SESSION, SessionStore
 from forchat.tool_bridge import build
-from test_dot_memory_runtime import _local_server, _reply
 
 
 def test_project_markdown_is_scoped_and_uses_the_accepted_tree(tmp_path):

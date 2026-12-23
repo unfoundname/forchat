@@ -1,6 +1,6 @@
 # Contributing
 
-ForChat 的核心是 workflow 引擎、worker 运行时、插件运行时和桌面端。  
+ForChat 的核心是 workflow 引擎、worker 运行时、插件运行时和桌面端。
 提交之前请先读 `AGENTS.md` 和 `CONTEXT.md`，尤其是：
 
 ```text

@@ -10,6 +10,9 @@ from hashlib import sha256
 from http.server import ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
+from test_project_task_input import _image
+from test_project_tasks import _report, _wait
+
 from forchat.memory_store import MemoryStore, project_scope
 from forchat.project_tasks import ProjectTasks
 from forchat.providers import FakeProvider, tool_chunks
@@ -19,8 +22,6 @@ from forchat.server_manager import RunManager
 from forchat.session_store import DOT_SESSION, SessionStore
 from forchat.tool_bridge import build
 from forchat.tools.memory import bind_session_memory
-from test_project_task_input import _image
-from test_project_tasks import _report, _wait
 
 
 @contextmanager

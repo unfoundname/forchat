@@ -12,8 +12,9 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pytest
-
 from _support import git
+from test_server import ROOT, _manager
+
 from forchat.background_jobs import BackgroundJobs, JobArtifact, JobStep
 from forchat.code_audit import step as audit_step
 from forchat.plugin_registry import PluginRegistry, PluginValidationError
@@ -21,8 +22,6 @@ from forchat.primitives.store import execution_lock
 from forchat.server import _make_handler
 from forchat.session_store import SessionStore
 from forchat.session_stream import _input
-from test_server import ROOT, _manager
-
 
 PLUGIN = "forchat-code-audit"
 PROJECT = "local-audit"

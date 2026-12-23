@@ -1,15 +1,14 @@
 """The Windows renderer verifier selects the declared backend before Vite imports Rollup."""
 
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from forchat import frontend_candidate
-
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows renderer backend selection")
 

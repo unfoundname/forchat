@@ -4,13 +4,14 @@ from __future__ import annotations
 import json
 
 import pytest
+from test_heavy_installed_release import _script, _workbench_package
+from test_heavy_installed_release import setup_heavy as setup_heavy
+from test_worker_workflow_contracts import _workflow
 
 from forchat import heavy_installed_release
 from forchat.primitives import Runtime, RunWorkspace
 from forchat.providers import FakeProvider
 from forchat.tool_bridge import build
-from test_heavy_installed_release import _script, _workbench_package, setup_heavy
-from test_worker_workflow_contracts import _workflow
 
 
 def _pin_package_only(fixture):

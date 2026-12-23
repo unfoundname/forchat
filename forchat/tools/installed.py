@@ -1,6 +1,6 @@
 """Installed-app capabilities bound to the trusted project adapter of one run."""
-from contextvars import ContextVar
 import json
+from contextvars import ContextVar
 
 from ..installed_checks import ASSERTIONS, REQUIRED_STEP_OPERANDS
 from ..registry import tool

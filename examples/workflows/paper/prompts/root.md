@@ -44,7 +44,7 @@ cnki_scout：外部文献候选
 file_scout：本地文件检索
 ```
 
-`file_scout` 是重点：先找用户本地目录中的 md/txt/docx/pdf，生成 source cards。  
+`file_scout` 是重点：先找用户本地目录中的 md/txt/docx/pdf，生成 source cards。
 `cnki_scout` 优先使用已配置的 CNKI MCP；没有 MCP 才用公开网页，并标明核验状态。
 
 ### 3. insight_synth
@@ -113,7 +113,7 @@ blocking issues
 required fixes
 ```
 
-FAIL 就派 doc_editor 修指定段落，再重新审稿。  
+FAIL 就派 doc_editor 修指定段落，再重新审稿。
 没有真实 PASS 证据，不许写 PASS。
 
 ## 结束报告

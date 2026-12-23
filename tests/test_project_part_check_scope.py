@@ -1,9 +1,10 @@
 """The normal project submit path freezes only the selected part's checks."""
-from hashlib import sha256
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from test_project_tasks import _report, _wait
 
 from forchat.primitives import EventLog
 from forchat.project_tasks import ProjectTasks
@@ -11,7 +12,6 @@ from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.server_manager import RunManager
 from forchat.session_store import SessionStore
 from forchat.tool_bridge import build
-from test_project_tasks import _report, _wait
 
 
 def manifest(part):

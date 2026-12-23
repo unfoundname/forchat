@@ -6,7 +6,6 @@ from pathlib import Path
 
 from ..input_snapshot import tree_sha256
 
-
 _MAX_ENTRIES = 20_000
 _MAX_BYTES = 256 * 1024 * 1024
 _SCOPE_NEEDED = "错误：无法核验未声明范围的工作区验收。请设置 check_scope 固定检查脚本和文件，再重新验收。"

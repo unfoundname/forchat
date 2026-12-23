@@ -45,6 +45,7 @@ def test_default_access_applies_only_to_new_sessions(tmp_path, monkeypatch) -> N
 
 def test_desktop_runtime_preferences_survive_restart_and_redact_inputs(tmp_path, monkeypatch):
     import os
+
     from test_desktop_authority import service
     for name in ("FORCHAT_VISION","FORCHAT_MODEL","DEEPSEEK_API_KEY"):
         monkeypatch.delenv(name, raising=False)

@@ -1,10 +1,10 @@
 """Integration verification always uses the requested Git revision and its frozen inputs."""
 import pytest
+from test_project_worktree_delivery import git, init_repo
 
 from forchat import integration_recheck as integration
 from forchat.integration_workers import original_team
 from forchat.primitives import EventLog
-from test_project_worktree_delivery import git, init_repo
 
 
 def test_stage_preserves_live_files_and_restores_only_missing_scaffold(tmp_path, monkeypatch):

@@ -8,7 +8,6 @@ from .isolation import ProjectIsolation, bound_workspace, current, host_paths_al
 from .node_check_environment import MANAGED_NODE_TOOLCHAIN
 from .worktree import git_at
 
-
 _FILES = ("package.json", "pnpm-lock.yaml")
 # Change when the accepted registry/lock policy or the published layout changes.
 _CACHE_POLICY = b"heavy-frozen-node-v1:win-x64:private-registry-only:ignore-scripts:hoisted-copy"

@@ -112,10 +112,11 @@ def test_webhook_binding_is_secret_scoped_durable_and_deduplicated(tmp_path):
 
 
 def test_automation_http_browser_webhook_preview_and_origin(tmp_path, monkeypatch):
+    from test_server import _manager
+
     from forchat.providers import FakeProvider, tool_chunks
     from forchat.server import _make_handler
     from forchat.tool_bridge import build
-    from test_server import _manager
 
     monkeypatch.setenv("FORCHAT_TRIGGERS_PATH", str(tmp_path / "http.db"))
     manager = _manager(tmp_path)

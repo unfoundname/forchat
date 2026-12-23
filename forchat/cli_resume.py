@@ -22,8 +22,14 @@ def execution_paths(workflow, run_dir):
     from .primitives import EventLog, RunWorkspace
     from .project_candidate import freeze_project_candidate
     from .project_working_directory import (
-        live_worktree_factory, project_worktrees_root, read_workspace_binding, require_worktree_origin,
-        resolve_snapshot_workspace, resolve_working_directory, snapshot_worktree_factory, worktree_mode,
+        live_worktree_factory,
+        project_worktrees_root,
+        read_workspace_binding,
+        require_worktree_origin,
+        resolve_snapshot_workspace,
+        resolve_working_directory,
+        snapshot_worktree_factory,
+        worktree_mode,
     )
 
     run_dir = run_dir.resolve()

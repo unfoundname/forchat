@@ -1,8 +1,9 @@
 """Heavy component delivery and assembly at the page owner."""
+from test_worker_workflow_contracts import _workflow
+
 from forchat.primitives import Runtime, RunWorkspace
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.tool_bridge import build
-from test_worker_workflow_contracts import _workflow
 
 
 def test_page_owner_handles_local_components_and_team_owns_shared_components():

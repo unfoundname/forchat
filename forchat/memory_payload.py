@@ -5,7 +5,6 @@ import json
 
 from .text import TOOL_RESULT_CONTEXT_CHARS
 
-
 # Bound every reader's first turn independently of the size of a library.
 STARTUP_CHARS = 9000
 

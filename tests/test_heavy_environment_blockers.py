@@ -11,7 +11,6 @@ from forchat.command_result import observe_command
 from forchat.heavy_node_commands import bind_heavy_commands, fingerprint
 from forchat.isolation import workspace_scope
 
-
 COMMAND = importlib.import_module("forchat.tools.run_command")
 
 

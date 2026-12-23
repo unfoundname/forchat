@@ -10,14 +10,13 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pytest
+from test_server import _manager
 
 from forchat import subproc
 from forchat.project_preview import ProjectPreviews
 from forchat.project_tasks import ProjectTasks
 from forchat.server import _make_handler
 from forchat.session_store import SessionStore
-from test_server import _manager
-
 
 PROGRAM = """
 import json

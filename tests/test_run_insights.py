@@ -5,14 +5,15 @@ import threading
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+
 import pytest
 
 from forchat import run_insights
 from forchat.insight_projection import empty_projection, project_event, run_view
 from forchat.pricing import Price, Pricing
 from forchat.primitives.runtime_resources import record_round_usage
-from forchat.primitives.types import Budget
 from forchat.primitives.store import EventLog, execution_lock
+from forchat.primitives.types import Budget
 from forchat.run_insights import RunInsights
 from forchat.server_manager import RunManager
 

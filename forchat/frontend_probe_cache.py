@@ -9,7 +9,6 @@ from zipfile import BadZipFile, ZipFile
 from .atomic_file import read_regular_file, write_atomic_text
 from .input_snapshot import freeze_input_tree, tree_sha256
 
-
 _TREE_LIMITS = {"max_entries": 4096, "max_bytes": 64 * 1024 * 1024}
 _MAX_PREVIEWS = 32
 

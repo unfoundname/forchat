@@ -14,7 +14,6 @@ from forchat.primitives import Runtime, RunWorkspace, WorkflowDef
 from forchat.providers import FakeProvider, tool_chunks
 from forchat.tool_bridge import build
 
-
 pytestmark = pytest.mark.skipif(sys.platform != "win32" or not shutil.which("node"),
                                 reason="requires Windows AppContainer and Node")
 
@@ -155,6 +154,7 @@ def test_failed_capture_and_packaging_witness(tmp_path):
 
 def test_concurrent_jobs_share_only_their_own_temporary_drive(tmp_path):
     from pathlib import Path
+
     from forchat.sandbox_project_drive import project_drive
 
     left, right = tmp_path / "left", tmp_path / "right"

@@ -1,8 +1,7 @@
 """Windows executable image lookup shared by installed checks and window capture."""
 import ctypes
-from ctypes import wintypes
 import sys
-
+from ctypes import wintypes
 
 if sys.platform == "win32":
     _kernel32 = ctypes.windll.kernel32

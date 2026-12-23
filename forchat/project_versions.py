@@ -20,7 +20,6 @@ from .project_input import excluded_input_name, input_filter, is_build_output_na
 from .run_batch import RunBatch
 from .run_report import write_run_report
 
-
 MAINTENANCE_RUN = re.compile(r"project-maintenance-[0-9a-f]{16}\Z")
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 _IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".avif", ".ico"}

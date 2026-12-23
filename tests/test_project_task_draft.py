@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pytest
+from test_project_task_input import _image
 
 from forchat.project_task_draft import project_task_draft
 from forchat.project_tasks import ProjectTasks
@@ -17,7 +18,6 @@ from forchat.server import _make_handler
 from forchat.server_manager import RunManager
 from forchat.session_attachments import AttachmentInput
 from forchat.session_store import DOT_SESSION, SessionStore
-from test_project_task_input import _image
 
 
 def _provider(result, inspect):

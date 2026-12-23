@@ -11,7 +11,6 @@ import time
 import uuid
 from contextlib import contextmanager
 
-
 _DEFAULTS = {
     "name": "", "source": "browser", "action": "inbox", "workflow": "",
     "instruction": "", "time": "09:00", "weekdays_only": False, "enabled": True,

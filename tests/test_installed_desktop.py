@@ -7,7 +7,8 @@ from time import time
 from uuid import uuid4
 
 import pytest
-from test_installed_guest import _record, guest
+from test_installed_guest import _record
+from test_installed_guest import guest as guest
 
 from forchat import installed_desktop
 from forchat.installed_desktop import DesktopSandboxBroker, run_desktop_once
@@ -70,14 +71,17 @@ def test_broker_uses_same_request_and_approved_result_only(spool, guest, okay):
     assert len(list((spool / "work").glob("*/result/measurement.json"))) == 1
 
 
+def _unexpected_callback(*_):
+    pytest.fail("A desktop callback ran for a request that must not be started")
+
+
 def test_expired_or_cancelled_pending_task_is_not_run(spool):
     queue = RemoteQueue(spool)
     expired, cancelled = uuid4().hex, uuid4().hex
     assert queue.submit(expired, {"kind": "ready", "deadline": time() - 1})
     assert queue.submit(cancelled, {"kind": "ready", "deadline": time() + 100})
     queue.cancel(cancelled)
-    no_callback = lambda *_: pytest.fail("expired request reached a desktop callback")
-    assert run_desktop_once(spool, launch=no_callback, ready=no_callback) is False
+    assert run_desktop_once(spool, launch=_unexpected_callback, ready=_unexpected_callback) is False
     assert queue.result(expired)["error"] == queue.result(cancelled)["error"] == "请求取消或已过期"
     assert not list((spool / "leases").glob("*.json"))
 
@@ -86,8 +90,7 @@ def test_active_or_unrelated_pending_work_is_preserved(spool):
     queue = RemoteQueue(spool)
     task = uuid4().hex
     assert queue.submit(task, {"kind": "ready", "deadline": time() + 100})
-    no_start = lambda: pytest.fail("unrelated work must not be started by a new broker")
-    broker = DesktopSandboxBroker(spool, no_start, timeout=5)
+    broker = DesktopSandboxBroker(spool, _unexpected_callback, timeout=5)
     with pytest.raises(SandboxUnavailable, match="等待领取"):
         broker.ready()
     assert queue.lease("prior-agent")[0] == task
@@ -95,7 +98,7 @@ def test_active_or_unrelated_pending_work_is_preserved(spool):
         broker.ready()
     assert not queue.cancelled(task)
     with pytest.raises(SandboxUnavailable, match="尚未结清"):
-        run_desktop_once(spool, launch=no_start, ready=no_start)
+        run_desktop_once(spool, launch=_unexpected_callback, ready=_unexpected_callback)
 
 
 def test_timeout_cancels_pending_work_only(spool):
@@ -104,8 +107,7 @@ def test_timeout_cancels_pending_work_only(spool):
         broker.ready()
     task, = (spool / "tasks").glob("*.json")
     assert broker.queue.cancelled(task.stem)
-    no_callback = lambda *_: pytest.fail("timed-out request reached a desktop callback")
-    assert not run_desktop_once(spool, launch=no_callback, ready=no_callback)
+    assert not run_desktop_once(spool, launch=_unexpected_callback, ready=_unexpected_callback)
 
 
 def test_waiter_timeout_keeps_the_live_worker_and_its_result(spool, guest, monkeypatch):

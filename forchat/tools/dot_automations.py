@@ -7,7 +7,6 @@ from contextvars import ContextVar
 from ..registry import tool
 from ..tool_bridge import bind_tool_context
 
-
 _service = ContextVar("dot_automations_service", default=None)
 
 

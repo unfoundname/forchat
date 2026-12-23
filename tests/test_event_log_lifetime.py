@@ -28,6 +28,12 @@ def test_publish_does_not_retain_a_runs_notification_with_no_waiter(tmp_path):
 
 def test_two_waiters_share_a_notification_and_release_it_after_use(tmp_path, monkeypatch):
     key = str(tmp_path.resolve())
+    _notify_waiters(tmp_path, monkeypatch)
+    assert key not in event_bus._CONDITIONS
+
+
+def _notify_waiters(tmp_path, monkeypatch):
+    """Keep the condition and its bound wait method alive only while observing notifications."""
     condition = event_bus._condition(tmp_path)
     wait = condition.wait
     listening = Semaphore(0)
@@ -44,5 +50,3 @@ def test_two_waiters_share_a_notification_and_release_it_after_use(tmp_path, mon
             event_bus.publish(tmp_path)
             for future in futures:
                 future.result(timeout=1)
-    del wait, condition
-    assert key not in event_bus._CONDITIONS

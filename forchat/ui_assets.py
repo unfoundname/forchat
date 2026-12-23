@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-
 WORKBENCH = Path(__file__).resolve().parents[2] / "front" / "workbench"
 
 

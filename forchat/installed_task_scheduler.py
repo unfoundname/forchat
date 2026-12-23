@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import ctypes
-from ctypes import wintypes
 import math
 import os
 import re
+from ctypes import wintypes
 from pathlib import Path, PureWindowsPath
 from subprocess import DEVNULL, PIPE, TimeoutExpired, list2cmdline
 from sys import platform
@@ -15,7 +15,6 @@ from . import exec as processes
 from .installed_guest import isolated_python_command
 from .secrets_runtime import redact_secrets
 from .subproc import SandboxUnavailable
-
 
 _NAMESPACE = "http://schemas.microsoft.com/windows/2004/02/mit/task"
 _NS = {"t": _NAMESPACE}

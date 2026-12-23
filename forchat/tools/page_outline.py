@@ -7,9 +7,9 @@ import tempfile
 from html.parser import HTMLParser
 
 from .. import exec as exec_mod
-from ._candidate_browser import navigate, strict, document
-from ._page_dom import document_from_dump
 from ..registry import tool
+from ._candidate_browser import document, navigate, strict
+from ._page_dom import document_from_dump
 from .page_layout import _check_url, _launch
 from .page_screenshot import _browser, _navigation_error
 

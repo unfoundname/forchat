@@ -2,27 +2,35 @@
 import hashlib
 import json
 import os
-from contextlib import contextmanager, nullcontext
-from pathlib import Path
 import re
 import shutil
-from subprocess import SubprocessError
-from tarfile import TarError
 import tempfile
 import time
+from contextlib import contextmanager, nullcontext
+from pathlib import Path
+from subprocess import SubprocessError
+from tarfile import TarError
 from uuid import uuid4
 
 from .atomic_file import ordinary_project_file, read_regular_file, write_atomic_text
 from .check_specs import relative_check_path
-from .command_result import EnvironmentPrerequisite, normalize_run_command, record_environment_blocker
+from .command_result import (
+    EnvironmentPrerequisite,
+    normalize_run_command,
+    record_environment_blocker,
+)
 from .heavy_dependency_cache import frozen_dependency_entry
 from .isolation import ProjectIsolation, current, exec_env, workspace_scope
 from .node_check_environment import prepare_windows_pnpm
 from .primitives.store import execution_lock
 from .tools._command_witness import CommandWitness
 from .tools.run_command import _allowlist
-from .workspace_pnpm import WORKSPACE_CONFIG, WorkspaceDependencies, copy_dependency_tree, workspace_project_root
-
+from .workspace_pnpm import (
+    WORKSPACE_CONFIG,
+    WorkspaceDependencies,
+    copy_dependency_tree,
+    workspace_project_root,
+)
 
 _LOCAL_NODE_TOOLS = {
     "node_modules/typescript/bin/tsc",

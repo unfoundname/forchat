@@ -2,8 +2,8 @@
 import hashlib
 import importlib.util
 import json
-from pathlib import Path, PureWindowsPath
 import re
+from pathlib import Path, PureWindowsPath
 
 from .atomic_file import open_resolved_file, read_regular_file, write_atomic_text
 from .check_specs import relative_check_path
@@ -11,7 +11,6 @@ from .command_result import WORKBENCH_PACKAGE_BINDING
 from .installed_delivery import InstalledDelivery, digest
 from .project_input import ordinary_project_file
 from .workflow_package import SAFE_ID
-
 
 _HELPER_HASHES = "adapter_helper_sha256"
 _REGISTRATION_LIMIT = 32768
@@ -297,12 +296,18 @@ def bind_isolated_executor(cfg, host, checked_call, registration, workspace):
 def bind_runtime(rt, config, *, registration=None):
     workspace = rt.workspace.root.resolve()
     cfg, source, host, checked_call = load_installed_adapter(config, workspace, registration=registration)
-    if hasattr(host,"freeze_for") and hasattr(host,"typecheck_for"):
-        builder=lambda:checked_call(host.freeze_for,workspace,rt.dir.name)
-        checker=lambda:checked_call(host.typecheck_for,workspace)
-    elif workspace==source:
-        builder=lambda:checked_call(host.freeze)
-        checker=lambda:checked_call(host.typecheck)
+    if hasattr(host, "freeze_for") and hasattr(host, "typecheck_for"):
+        def builder():
+            return checked_call(host.freeze_for, workspace, rt.dir.name)
+
+        def checker():
+            return checked_call(host.typecheck_for, workspace)
+    elif workspace == source:
+        def builder():
+            return checked_call(host.freeze)
+
+        def checker():
+            return checked_call(host.typecheck)
     else:
         raise ValueError("适配器未提供 freeze_for/typecheck_for，不能将另一份工作区构建成当前候选")
     isolated = bind_isolated_executor(cfg, host, checked_call, registration, workspace)

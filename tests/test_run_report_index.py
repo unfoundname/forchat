@@ -6,12 +6,12 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import pytest
+from test_server import _manager
+from test_workflow_desktop import request, serving
 
 from forchat.primitives.store import EventLog
 from forchat.run_report import write_run_report
 from forchat.session_store import SessionStore
-from test_server import _manager
-from test_workflow_desktop import request, serving
 
 
 def test_report_menu_preserves_each_delivery_and_published_final(tmp_path):

@@ -174,4 +174,3 @@ def test_first_batch_uses_the_contract_while_background_setup_is_outstanding(tmp
         assert owner.report.verdict == rt.workers["n004-reviewer"].report.verdict == "PASS"
     finally:
         _close(rt)
-

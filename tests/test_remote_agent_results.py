@@ -1,6 +1,6 @@
 """Remote lease attempts must collect only their own worker process output."""
-from io import StringIO
 import json
+from io import StringIO
 from pathlib import Path
 
 import pytest

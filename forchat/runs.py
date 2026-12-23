@@ -10,7 +10,6 @@ from pathlib import Path
 
 from .primitives.store import EventLog, execution_lock_held
 
-
 _RUN_MARKERS = {
     "run_started", "run_resumed", "run_finished", "worker_created", "worker_started", "worker_done",
 }

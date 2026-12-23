@@ -2,22 +2,30 @@
 from __future__ import annotations
 
 import json
+import re
 from hashlib import sha256
 from pathlib import Path
-import re
 from subprocess import SubprocessError
 
-from .atomic_file import ordinary_project_directory, ordinary_project_file, read_regular_file, write_atomic_text
+from .atomic_file import (
+    ordinary_project_directory,
+    ordinary_project_file,
+    read_regular_file,
+    write_atomic_text,
+)
 from .check_evidence import candidate_fingerprints
-from .heavy_native_review import (attach_native_review, is_native_reviewer, native_final_parent,
-                                  require_same_native_candidate)
+from .heavy_native_review import (
+    attach_native_review,
+    is_native_reviewer,
+    native_final_parent,
+    require_same_native_candidate,
+)
 from .installed_binding import read_config, read_workbench_registration, registered
 from .installed_evidence import in_run_installed_evidence_problem, installed_evidence_problem
 from .primitives import EventLog
 from .session_store import SessionStore
 from .workflow_package import SAFE_ID
 from .worktree import GitWorktreeFactory, git_at, tracked_file_backup
-
 
 _REQUIREMENT = "installed-release-requirement.json"
 _SIGNED = "installed_release_verified"

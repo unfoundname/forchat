@@ -8,7 +8,6 @@ import pytest
 from forchat.tools.page_interact import capture_motion
 from forchat.tools.page_layout import _launch
 
-
 _SCENARIO = {
     "id": "slide",
     "selector": "#track",

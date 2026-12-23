@@ -3,13 +3,11 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 import threading
 import time
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _support import run, tmpdir
 
@@ -102,7 +100,7 @@ def test_one_repair_from_a_completed_delivery_is_admitted_once():
     runtime._dispatch_followup = lambda target, future: reserved.append((target, future))
     try:
         args = {"worker_id": child.id, "after_delivery": 1, "message": "Recheck original issue A"}
-        send = lambda: runtime._tool_send_worker(root, runtime.wf.workers[root.template], args)
+        send = partial(runtime._tool_send_worker, root, runtime.wf.workers[root.template], args)
         assert "已发送" in send()
         assert "未续派" in send()
         assert len(reserved) == 1

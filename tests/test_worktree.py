@@ -292,7 +292,7 @@ def test_evidence_excludes_only_own_git_metadata_and_registered_slices(tmp_path)
 
 
 def test_fork_uses_parents_dispatch_commit_after_queue_and_recovery(tmp_path, monkeypatch):
-    from forchat.primitives import RunWorkspace, Runtime, WorkflowDef
+    from forchat.primitives import Runtime, RunWorkspace, WorkflowDef
     from forchat.worktree import GitWorktreeFactory
 
     repo = tmp_path / "repo"

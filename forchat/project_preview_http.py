@@ -7,7 +7,6 @@ from .project_preview_catalog import COMMIT
 from .project_versions import is_version_run
 from .run_download import download_file
 
-
 _IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
                 ".webp": "image/webp", ".gif": "image/gif"}
 _TEXT_SUFFIXES = {".md", ".txt", ".json", ".log", ".csv"}

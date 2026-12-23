@@ -1,8 +1,9 @@
 """The Heavy frontend part routes only to the selected implementation and review."""
+from test_worker_workflow_contracts import _workflow
+
 from forchat.primitives import Runtime, RunWorkspace
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.tool_bridge import build
-from test_worker_workflow_contracts import _workflow
 
 
 def test_heavy_frontend_part_keeps_its_independent_review():

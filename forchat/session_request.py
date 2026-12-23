@@ -5,7 +5,6 @@ import json
 from time import monotonic
 from typing import Any
 
-
 _MAX_PREFERENCE_BODY = 1024
 
 

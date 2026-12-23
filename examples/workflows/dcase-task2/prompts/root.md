@@ -38,12 +38,12 @@ Additional training dataset
 Evaluation dataset
 ```
 
-生成 `artifacts/data-manifest.json`、`artifacts/data-audit.md`。  
+生成 `artifacts/data-manifest.json`、`artifacts/data-audit.md`。
 数据审计 FAIL 时停止训练。
 
 ### 2. baseline_runner
 
-先在一个 machine type/section 跑 smoke，再跑完整 development。  
+先在一个 machine type/section 跑 smoke，再跑完整 development。
 产出官方格式 `anomaly_score_*.csv`、`decision_result_*.csv`。
 
 ### 3. metric_auditor
@@ -69,7 +69,7 @@ near channel only
 near + far two-channel
 ```
 
-可选 attribute / 轻量 domain generalization。  
+可选 attribute / 轻量 domain generalization。
 每个实验独立 id、config、seed、分数。
 
 ### 5. repro_checker

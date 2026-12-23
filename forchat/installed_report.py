@@ -3,8 +3,8 @@ import html
 import json
 import os
 import shutil
-from tempfile import NamedTemporaryFile
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.parse import quote
 
 from .atomic_file import write_atomic_text

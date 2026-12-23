@@ -1,11 +1,10 @@
 """Read case initialization scripts only from the exact candidate archive."""
-from dataclasses import dataclass
 import hashlib
-from io import BytesIO
 import re
 import stat
+from dataclasses import dataclass
+from io import BytesIO
 from zipfile import BadZipFile, ZipFile
-
 
 _LIMIT = 64 * 1024
 

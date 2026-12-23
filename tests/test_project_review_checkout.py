@@ -2,6 +2,8 @@
 import json
 
 import pytest
+from test_project_worktree_delivery import git, init_repo
+from test_worker_workflow_contracts import _workflow
 
 from forchat.primitives import Runtime, RunWorkspace, WorkflowDef
 from forchat.project_candidate import freeze_project_candidate
@@ -10,8 +12,6 @@ from forchat.project_versions import prepare_version_record
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 from forchat.tool_bridge import build
 from forchat.worktree import GitWorktreeFactory, initialize_snapshot_repository
-from test_project_worktree_delivery import git, init_repo
-from test_worker_workflow_contracts import _workflow
 
 
 @pytest.mark.parametrize("live", [True, False])

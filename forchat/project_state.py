@@ -1,7 +1,7 @@
 """Serialize only the file access, independently of longer project operations."""
-from collections import defaultdict
 import json
 import os
+from collections import defaultdict
 from pathlib import Path
 from threading import Lock
 from time import sleep

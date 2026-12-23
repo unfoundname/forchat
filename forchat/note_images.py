@@ -8,7 +8,6 @@ from pathlib import Path
 from .event_schema import MAX_PAYLOAD_BYTES
 from .session_attachments import decode_image
 
-
 NOTE_IMAGE_MAX_MIB = 6
 NOTE_IMAGE_MAX_BYTES = NOTE_IMAGE_MAX_MIB * 1024 * 1024
 NOTE_CAPTURE_MAX_BYTES = ((NOTE_IMAGE_MAX_BYTES + 2) // 3) * 4 + MAX_PAYLOAD_BYTES

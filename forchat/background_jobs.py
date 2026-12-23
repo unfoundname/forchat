@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-
 _NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}\Z")
 _MEDIA_TYPE = re.compile(r"[a-z0-9.+-]+/[a-z0-9.+-]+\Z")
 _JSON_LIMIT = 8 * 1024 * 1024

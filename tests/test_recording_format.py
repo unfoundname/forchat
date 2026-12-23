@@ -5,7 +5,6 @@ import pytest
 
 from forchat.session_audio import verify_recording
 
-
 _MEDIA = (Path(__file__).parent / "fixtures" / "recording-opus.webm").read_bytes()
 _SEGMENT = bytes.fromhex("18538067")
 _CLUSTER = bytes.fromhex("1f43b675")

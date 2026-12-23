@@ -1,7 +1,7 @@
 import hashlib
-from io import BytesIO
 import json
 import stat
+from io import BytesIO
 from types import SimpleNamespace
 from zipfile import ZipFile, ZipInfo
 
@@ -12,7 +12,6 @@ from forchat.frontend_candidate import supplemental_plan, validate_plan, verify
 from forchat.frontend_init_script import archived_case_init_scripts
 from forchat.isolation import ProjectIsolation, isolation_scope, workspace_scope
 from forchat.worktree import GitWorktreeFactory, initialize_snapshot_repository
-
 
 _PATH = "checks/browser-fixtures/state.js"
 _FIXTURE = b"window.__fixtureState = 'original-fixture-marker';\n"

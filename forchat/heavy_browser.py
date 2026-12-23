@@ -28,8 +28,15 @@ def bind_candidate_browser(tools, root=None, run_dir=None, *, receipt_only=None,
     if root and run_dir and "verify_frontend_candidate" in result:
         from .atomic_file import write_atomic_text
         from .frontend_candidate import (
-            RECEIPT_PATH, CandidateHostError, bound_receipt_identity, open_receipt_screenshot, read_bound_receipt,
-            read_saved_receipt, supplemental_plan, verifier_build, verify,
+            RECEIPT_PATH,
+            CandidateHostError,
+            bound_receipt_identity,
+            open_receipt_screenshot,
+            read_bound_receipt,
+            read_saved_receipt,
+            supplemental_plan,
+            verifier_build,
+            verify,
         )
         from .isolation import workspace
         from .tool_bridge import bind_tool_context
@@ -42,7 +49,12 @@ def bind_candidate_browser(tools, root=None, run_dir=None, *, receipt_only=None,
             fault = run_dir / "frontend-host-failure.json"
             def run_candidate(saved="", *, rerun_reason="", native_ipc=False, screenshot_case="", readback=False,
                               probe=None):
-                from .heavy_browser_binding import candidate_binding, review_dispatch, review_location, review_page_scope
+                from .heavy_browser_binding import (
+                    candidate_binding,
+                    review_dispatch,
+                    review_location,
+                    review_page_scope,
+                )
                 page_scope = review_page_scope.get()
                 if receipt_only is not None and (
                         saved != receipt_only or native_ipc or rerun_reason or screenshot_case or readback

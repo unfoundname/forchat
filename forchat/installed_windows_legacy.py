@@ -21,7 +21,6 @@ from .installed_guest import guest_diagnostic_stage, guest_timeout_detail
 from .subproc import SandboxUnavailable
 from .windows_process_image import windows_process_image
 
-
 _LAUNCHER = "WindowsSandbox.exe"
 _CLIENT = "WindowsSandboxClient.exe"
 _STOP_SECONDS = 30

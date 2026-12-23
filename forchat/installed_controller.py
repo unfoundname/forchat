@@ -13,12 +13,20 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from threading import Event, Timer
 
 from . import exec as processes
-from .atomic_file import open_resolved_file, ordinary_project_file, read_regular_file, write_atomic_text
-from .installed_delivery import installed_measurement_matches, installer_digest, read_installed_screenshot
+from .atomic_file import (
+    open_resolved_file,
+    ordinary_project_file,
+    read_regular_file,
+    write_atomic_text,
+)
+from .installed_delivery import (
+    installed_measurement_matches,
+    installer_digest,
+    read_installed_screenshot,
+)
 from .installed_guest import validate_guest_request
 from .project_deploy_transport import pinned_ssh_argv
 from .secrets_runtime import redact_secrets
-
 
 _JSON_LIMIT = 8 * 1024**2
 _INSTALLER_LIMIT = 2 * 1024**3

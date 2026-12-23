@@ -1,6 +1,8 @@
 """Dot's directory actions use the project registry and a durable, personal selection."""
 import json
 
+from test_project_tasks import _report
+
 from forchat.project_tasks import ProjectTasks
 from forchat.providers import FakeProvider
 from forchat.server_manager import RunManager
@@ -8,7 +10,6 @@ from forchat.session_http import personal_dispatch_tools
 from forchat.session_store import DOT_SESSION, SessionStore
 from forchat.tools.memory import bind_session_memory
 from forchat.workflow_registry import WorkflowRegistry
-from test_project_tasks import _report
 
 
 def test_create_project_and_read_docs_in_the_same_turn_then_reopen(tmp_path):

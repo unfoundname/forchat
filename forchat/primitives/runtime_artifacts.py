@@ -1,13 +1,12 @@
 """Authorize a single immutable text attachment for the ordinary read tool."""
+import re
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from hashlib import sha256
 from pathlib import Path
-import re
 
 from ..atomic_file import read_regular_file
 from ..check_evidence import file_fingerprints
-
 
 _ARTIFACT_REFERENCE = re.compile(r"artifacts/(?:versions/[0-9a-f]{16}/)?[^/\\:\x00-\x1f]+")
 _READBACK_LIMIT = 8 * 1024 * 1024

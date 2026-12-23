@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 
 import pytest
+from test_dot_memory_runtime import _reply_to
+from test_project_task_input import _image
+from test_workflow_desktop import request, serving
 
 from forchat.providers import FakeProvider, tool_chunks
 from forchat.server_manager import RunManager
@@ -13,9 +16,6 @@ from forchat.session_store import DOT_SESSION, SessionStore
 from forchat.template_inventory import workflow_worker_detail
 from forchat.tool_bridge import build
 from forchat.workflow_registry import WorkflowRegistry
-from test_dot_memory_runtime import _reply_to
-from test_project_task_input import _image
-from test_workflow_desktop import request, serving
 
 
 def _skill_text(required_tool):

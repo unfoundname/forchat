@@ -483,4 +483,3 @@ class SessionStore(DraftMixin):
                         changed = True
             if changed:
                 self._save()
-

@@ -154,7 +154,9 @@ def test_project_shell_reads_its_brief_and_denies_host_and_sibling(tmp_path):
 
 def test_project_node_can_import_a_file_without_ancestor_access(tmp_path, monkeypatch):
     import shutil
+
     import pytest
+
     from forchat.isolation import ProjectIsolation, isolation_scope, workspace_scope
     from forchat.tools.run_command import run_command
 

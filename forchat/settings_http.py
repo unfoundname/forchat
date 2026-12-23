@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .settings_store import SettingsStore
 from .session_request import reject_mutation_request, session_browser_request
+from .settings_store import SettingsStore
 
 
 def settings_get(handler: Any, store: SettingsStore) -> None:

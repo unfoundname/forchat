@@ -7,7 +7,11 @@ import subprocess
 import pytest
 
 from forchat import installed_guest
-from forchat.installed_delivery import installed_plan_digest, installer_digest, isolated_case_identity
+from forchat.installed_delivery import (
+    installed_plan_digest,
+    installer_digest,
+    isolated_case_identity,
+)
 
 
 @pytest.fixture

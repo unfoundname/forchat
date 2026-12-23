@@ -2,6 +2,8 @@ import json
 from types import SimpleNamespace as N
 
 import pytest
+from test_project_worktree_delivery import git, init_repo
+from test_worker_followup import _close, _report
 
 from forchat import heavy_browser_binding as browser
 from forchat import heavy_check_scope as scope
@@ -10,9 +12,6 @@ from forchat.primitives.check_receipt import scope_baseline
 from forchat.primitives.workspace import RunWorkspace
 from forchat.providers import FakeProvider, TemplateResponder
 from forchat.worktree import GitWorktreeFactory
-from test_project_worktree_delivery import git, init_repo
-from test_worker_followup import _close, _report
-
 
 MANIFEST = "checks/frontend-acceptance.json"
 OWNER = "owner:page-details"
@@ -89,7 +88,9 @@ def test_approved_browser_check_revision_rebinds_original_worker(project, tmp_pa
         revision = _commit(checkout, "Correct browser entry wait and add a details check")
         arguments = {"worker_id": child.id, "message": "Replay the approved details browser steps",
                      "check_revision": revision, "after_delivery": 1}
-        send = lambda: runtime._tool_send_worker(parent, definition.workers[parent.template], arguments)
+        def send():
+            return runtime._tool_send_worker(parent, definition.workers[parent.template], arguments)
+
         assert "批准提交必须已进入直属父 Worker" in send()
         git(project, "merge", "--ff-only", revision)
         (checkout / MANIFEST).write_text("{}", encoding="utf8")
