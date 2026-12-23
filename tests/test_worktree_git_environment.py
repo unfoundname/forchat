@@ -1,4 +1,6 @@
 """Git reads and staging use the project's index under the final execution policy."""
+import os
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 
 import pytest
@@ -7,7 +9,34 @@ from forchat import subproc
 from forchat.isolation import IsolationPolicy, isolation_scope, workspace_scope
 from forchat.project_input import freeze_project, git_entries, is_tracked_file
 from forchat.secrets_runtime import secret_scope
-from forchat.worktree import git_at
+from forchat.worktree import git_at, initialize_snapshot_repository
+
+
+@pytest.mark.skipif(os.name != "nt", reason="ForChat uses reftable for Windows snapshots")
+def test_sibling_commit_waits_for_shared_reftable_writer(tmp_path):
+    repo = tmp_path / "snapshot"
+    repo.mkdir()
+    initialize_snapshot_repository(repo, empty=True)
+    tree = repo / ".worktrees" / "writer"
+    added = git_at(repo, "worktree", "add", "-q", "-b", "writer", str(tree), "HEAD", timeout=10)
+    assert added.returncode == 0, added.stderr
+    (tree / "entry.txt").write_text("worker change", encoding="utf8")
+    assert git_at(tree, "add", "--", "entry.txt", timeout=10).returncode == 0
+    # A sibling temporarily owns the shared reference update. A single
+    # commit must succeed once it leaves, without restarting the command.
+    lock = repo / ".git" / "reftable" / "tables.list.lock"
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        lock.open("xb").close()
+        try:
+            pending = pool.submit(git_at, tree, "commit", "-m", "writer", timeout=10)
+            finished, _ = wait([pending], timeout=0.6)
+            assert not finished, pending.result().stderr
+        finally:
+            lock.unlink()
+        result = pending.result(timeout=10)
+    assert result.returncode == 0, result.stderr
+    assert git_at(tree, "log", "-1", "--format=%s", timeout=10).stdout.strip() == "writer"
+    assert git_at(repo, "rev-list", "--count", "HEAD..writer", timeout=10).stdout.strip() == "1"
 
 
 @pytest.mark.parametrize("policy", [None, IsolationPolicy(env="clean")])

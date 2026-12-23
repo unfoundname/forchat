@@ -117,6 +117,9 @@ def initialize_snapshot_repository(workspace: Path, *, empty: bool = False) -> N
     git("init", *ref_format, "--quiet", "--template=", "--initial-branch=integration")
     if os.name == "nt":
         git("config", "--local", "core.longpaths", "true")
+        # Independent worktrees still share a single reftable writer lock.
+        # Let Git wait on contention without replaying commits or their hooks.
+        git("config", "--local", "reftable.lockTimeout", "5000")
     for key, value in DEFAULT_PROJECT_GIT_IDENTITY:
         git("config", "--local", key, value)
     git("config", "--local", "core.autocrlf", "false")
