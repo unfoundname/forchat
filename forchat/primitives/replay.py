@@ -61,7 +61,7 @@ class Replay:
         statuses: dict[str, int] = {}
         for wid, row in workers.items():
             budget = row["budget"]
-            tokens = _worker_tokens(row)
+            tokens: int | str | None = _worker_tokens(row)
             if tokens is None:
                 tokens = "-"
             seconds = (budget.get("seconds") or ["-"])[0]
@@ -180,7 +180,7 @@ class Replay:
             )
             if row["parent"]:
                 edges.append({"from": row["parent"], "to": wid})
-        graph = {"nodes": nodes, "edges": edges}
+        graph: dict = {"nodes": nodes, "edges": edges}
         if view.board.cards:
             graph["board"]=view.board.rows(view.workers)
         if view.jobs:

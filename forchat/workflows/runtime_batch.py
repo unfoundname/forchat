@@ -35,11 +35,12 @@ from .dispatch_paths import assign_paths
 from .dispatch_plan import dispatch_batch, preview_dispatch, publish_shared, resolve_assignment
 from .page_check_routing import browser_owner_problem, route_page_checks
 from .requirement_recheck import recheck_binding, recheck_key, recheck_request
+from .runtime_host import WorkflowHost
 from .slice_delivery import slice_binding
 from .workflow_gates import deferred_acceptance, file_write_operations
 
 
-class BatchMixin:
+class BatchMixin(WorkflowHost):
     additional_dispatch_check = None
 
     def _tool_spawn_batch(self, worker: WorkerInstance, tpl: WorkerTemplate, args: dict, *, collect=False) -> str:
@@ -129,7 +130,7 @@ class BatchMixin:
         if work_id or seat or (child_tpl.owner_stages and dedupe_key in child_tpl.owner_stages):
             with self._lock:
                 existing_id = self._spawn_keys.get(dedupe_key)
-                existing = self.workers.get(existing_id)
+                existing = self.workers.get(existing_id) if existing_id else None
                 if (existing and existing.parent_id == worker.id and existing.status not in ("killed", "interrupted")
                         and (existing.template == template or
                              work_id and (existing.dispatch_preflight or {}).get("work_id") == work_id)):
@@ -149,7 +150,7 @@ class BatchMixin:
         try:
             prepare_browser = getattr(self, "prepare_browser_dispatch", None)
             browser_dispatch = prepare_browser(worker, child_tpl, args, project) if prepare_browser else {}
-            retained = []
+            retained: list = []
             if preview and explicit_tree:
                 slice_binding(self, child_tpl, project, args["paths"], args,
                               (worker.dispatch_preflight or {}).get("slice_checkout"), worker.check_scope, layout_only=True)
@@ -214,7 +215,7 @@ class BatchMixin:
                     expected_baseline=fixed_baseline, expected_scope=fixed_scope,
                     followup_pending=source is not None and source.id in self._followups,
                 )
-                if handoff:
+                if handoff and source and source.check_receipt:
                     handoff_state = source.check_receipt.state()
             if problem:
                 self.log.append("spawn_rejected", worker_id=worker.id, reason="check_receipt_unavailable",
@@ -265,21 +266,22 @@ class BatchMixin:
                     self.log.append("spawn_rejected", worker_id=worker.id, reason="invalid_check_scope",
                                     template=template, detail=problem)
                     return f"错误：{problem}", None
-                if requested_keys is not None:
+                if requested_keys is not None and isinstance(required_checks, list):
                     # The scoped request already authorizes these operations with its dependencies.
                     required_checks = [item for item, key in zip(required_checks, requested_keys)
                                        if key not in scoped_keys]
                     extra_checks = bool(required_checks)
             check_groups.append((scoped_checks, check_scope))
-            inputs = args.get("required_inputs", [])
-            if isinstance(inputs, list):
-                args = {**args, "required_inputs": [*inputs, *check_scope.get("baseline_files", [])]}
+            declared_inputs = args.get("required_inputs", [])
+            if isinstance(declared_inputs, list):
+                args = {**args, "required_inputs": [*declared_inputs, *check_scope.get("baseline_files", [])]}
         if extra_checks:
             check_groups.append((required_checks, None))
         write_tools = tuple(name for name in file_write_operations(
             child_tpl.tools, require_check_receipt=child_tpl.require_check_receipt,
         ) if name in self.external)
-        inputs, outputs = {}, {}
+        inputs: dict = {}
+        outputs: dict = {}
         for field, reason, title, tools in (
             ("required_inputs", "input_unavailable", "必需输入未就绪", None),
             ("required_outputs", "output_not_writable", "必需输出不可写", write_tools),
@@ -444,7 +446,7 @@ class BatchMixin:
                                 existing=existing.id, key=dedupe_key)
                 return (f"错误：重复派发 {template}；已有活跃 worker {existing.id} "
                         f"在做同一个 dedupe_key。用 wait_workers 接收结果；有新信息时向原负责人 send_worker。"), None
-            inherited = copy.deepcopy(self._live_messages.get(worker.id, [])) if fork_context else None
+            history = copy.deepcopy(self._live_messages.get(worker.id, [])) if fork_context else None
             if parent_plan and (work_id or seat) and (tpl.coordination_only or not file_write_operations(
                     tpl.tools, require_check_receipt=tpl.require_check_receipt)):
                 parent_plan = {**parent_plan, "integration_base": checkout["slice_base"]}
@@ -453,7 +455,7 @@ class BatchMixin:
                     return problem, None
             child = self._create_worker(template, task, parent=worker, depth=worker.depth + 1,
                                         scope=granted, dedupe_key=dedupe_key, check_scope=declared_scope,
-                                        dispatch_preflight=preflight, inherited_messages=inherited,
+                                        dispatch_preflight=preflight, inherited_messages=history,
                                         dispatch_sha256=signature, worktree_ref=worktree_ref,
                                         parent_plan=parent_plan if (work_id or seat) else None)
             if child is not None:

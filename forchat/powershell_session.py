@@ -8,6 +8,7 @@ import ctypes
 import json
 import os
 import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -30,7 +31,13 @@ _CAPTURE_LIMIT = 2_000_000
 class _StopSignal:
     """A Ctrl+C request interrupts the current runspace pipeline, not the whole shell."""
 
+    name: str
+    dll: Any
+    handle: int | None
+
     def __init__(self):
+        if sys.platform != "win32":
+            raise OSError("PowerShell interruption requires Windows")
         from ctypes import wintypes as w
 
         self.name = "Local\\ForChat-" + uuid.uuid4().hex
@@ -105,9 +112,11 @@ class _Reply:
 
     def input_handle(self, proc):
         """Give just one manual command a pipe. Unattended programs still inherit EOF."""
+        if sys.platform != "win32":
+            raise OSError("Terminal input handles require Windows")
         import _winapi
         import msvcrt
-        from multiprocessing.reduction import duplicate
+        from multiprocessing import reduction
 
         read_fd, write_fd = os.pipe()
         try:
@@ -115,7 +124,7 @@ class _Reply:
             with processes.terminal_handle(proc, _winapi.PROCESS_DUP_HANDLE) as handle:
                 if proc.poll() is not None:
                     raise ValueError("原终端已经结束。")
-                return str(duplicate(msvcrt.get_osfhandle(read_fd), handle, inheritable=True))
+                return str(reduction.duplicate(msvcrt.get_osfhandle(read_fd), handle, inheritable=True))
         finally:
             os.close(read_fd)
 
@@ -154,7 +163,7 @@ class PowerShellSession:
         self._eof: set[str] = set()
         self._stdin_busy = threading.Lock()
         self._lifetime = ExitStack()
-        self._hello = None
+        self._hello: str | None = None
 
     def on_attach(self, terminal):
         self.terminal = terminal
@@ -310,7 +319,7 @@ class PowerShellSession:
                 interactive=interactive and self.terminal is None,
             )
 
-        if isinstance(current(), LocalDevelopment):
+        if sys.platform == "win32" and isinstance(current(), LocalDevelopment):
             import msvcrt
 
             # A child like an interactive interpreter can otherwise consume the next
@@ -349,7 +358,8 @@ class PowerShellSession:
         # The outer watchdog still reaps the entire job if the shell itself is stuck.
         deadline = time.monotonic() + timeout + (3 if isinstance(current(), LocalDevelopment) else 0)
         self._check_cancelled()
-        attached = self.terminal is not None and worker_shell() is not None and worker_shell().driver is self
+        session = worker_shell()
+        attached = self.terminal is not None and session is not None and session.driver is self
         stoppable = self._output is not None and (self.terminal is None or self.terminal.local)
         reply = self._reply = _Reply(stoppable)
         try:

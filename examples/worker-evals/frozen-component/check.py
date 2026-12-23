@@ -1,12 +1,11 @@
 """Verify a frozen static component contract, including its HTML structure."""
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
-import sys
 
 CASE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(CASE.parent))
-from check_support import css_rules, preserve_seed, read_json, read_text, run_check
 
 
 class Fragment(HTMLParser):
@@ -31,6 +30,8 @@ class Fragment(HTMLParser):
 
 
 def check() -> None:
+    from check_support import css_rules, preserve_seed, read_json, read_text
+
     preserve_seed(CASE, {"component.html", "component.css"})
     spec = read_json("spec.json")
     fragment = Fragment()
@@ -58,4 +59,6 @@ def check() -> None:
 
 
 if __name__ == "__main__":
+    from check_support import run_check
+
     run_check(check)

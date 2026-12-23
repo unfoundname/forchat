@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+from .definition import WorkflowDef
 from .report_guard import fanout_nudge, report_round_mode
 from .runtime_tool_effects import _invalidate_workspace_checks
 from .runtime_updates import append_updates, checkpoint_context, pending_context, restart_messages
@@ -13,6 +14,7 @@ from .workflow_gates import manages_project_commands
 class WorkflowBehavior:
     """Application-side decisions, kept out of the reusable execution protocol."""
 
+    wf: WorkflowDef
     _round_mode = report_round_mode
     _before_step = fanout_nudge
     _resume_pending = recover_wait

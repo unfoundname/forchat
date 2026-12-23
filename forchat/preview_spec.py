@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 
 HEALTH_PATH = re.compile(r"/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]*\Z")
 _NAME = re.compile(r"[\w-]{1,48}\Z")
-PREVIEW_SCHEMA = {
+PREVIEW_SCHEMA: dict = {
     "type": "object", "additionalProperties": False, "required": ["name"],
     "description": "仅用于本机 HTTP 预览。command 传项目脚本参数数组。宿主为每个实例分配独立目录和端口，"
                    "替换 {host}、{port}、{data}、{index}，同时设置 HOST、PORT、DATA_DIR。"

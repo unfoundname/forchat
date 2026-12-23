@@ -90,7 +90,9 @@ def _history(runtime, worker, owners):
     # checkout. It still has to pass at that exact commit before it is offered.
     commit = worker.dispatch_preflight["integration_base"]
     merged = {commit}
-    reports, accepted, results = {}, {}, {}
+    reports: dict[tuple[str, int, str], list[dict]] = {}
+    accepted: dict[str, list[dict]] = {}
+    results: dict = {}
     generation, started = 0, {}
     for event in runtime.log.iter_events():
         if event["type"] == "report" and event.get("worker_id") in owners:

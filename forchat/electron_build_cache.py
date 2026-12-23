@@ -45,7 +45,7 @@ def prepare_resource_editor(work: Path, cache: Path, argv):
                     data = blob
                     break
         if data is None:
-            if current().network != "egress":
+            if (policy := current()) is None or policy.network != "egress":
                 raise ValueError("离线缓存缺少已经校验的 Windows 资源工具")
             data = download(_URL)
             if hashlib.sha256(data).hexdigest() != _SHA256:

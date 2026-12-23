@@ -121,8 +121,8 @@ def prepare_cases(args, mode, parent, scope, root, guard, child_scope, owner_sta
         "command", "inputs", "outputs", "after", "timeout_seconds", "expected_exit", "expected_diagnostic",
     }
     names = set()
-    images = set()
-    produced = {}
+    images: set[str] = set()
+    produced: dict[str, set[str]] = {}
     commands = set()
     for index, case in enumerate(cases, 1):
         if mode == "milestones" and isinstance(case, dict) and {"command", "inputs", "outputs", "after"} & case.keys():
@@ -132,8 +132,8 @@ def prepare_cases(args, mode, parent, scope, root, guard, child_scope, owner_sta
             raise ValueError(f"验收第 {index} 项应填写 name、setup 和可检验的 expected。")
         if extra := set(case) - allowed:
             raise ValueError(f"验收第 {index} 项不支持字段 {'、'.join(sorted(extra))}，补充说明请写入任务正文。")
-        if missing := [k for k in sorted(fields) if not isinstance(case.get(k), str) or not case[k].strip()]:
-            raise ValueError(f"验收第 {index} 项须补充非空文本 {'、'.join(missing)}。")
+        if absent_text := [k for k in sorted(fields) if not isinstance(case.get(k), str) or not case[k].strip()]:
+            raise ValueError(f"验收第 {index} 项须补充非空文本 {'、'.join(absent_text)}。")
         name = case["name"]
         if "required_image" in case:
             validate_image_path(case["required_image"], seen=images)
@@ -181,7 +181,7 @@ def prepare_cases(args, mode, parent, scope, root, guard, child_scope, owner_sta
                     if guard and (problem := guard("read", json.dumps({"path": path}), granted)):
                         raise ValueError(problem)
         names.add(name)
-    plan = {"acceptance_cases": copy.deepcopy(cases)}
+    plan: dict = {"acceptance_cases": copy.deepcopy(cases)}
     if owner_stages:
         owner = args.get("dedupe_key")
         if not isinstance(owner, str) or not owner.startswith("owner:") or not owner[6:].strip():
@@ -236,7 +236,7 @@ def _valid_cases(cases, worker, root, target=None, source_commit=None):
         if case["name"] in needed:
             needed.update(case.get("after", []))
     hashes = {}
-    valid = set()
+    valid: set[str] = set()
     for case in cases:
         name = case["name"]
         receipt = worker.acceptance_receipts.get(name, {})
@@ -286,8 +286,8 @@ def before_command(runtime, worker, args, *, command_scope=None, allow_unplanned
     if absent:
         return None, "前置文件尚未就绪：" + "、".join(absent)
     command = ScopedCommand(tuple(case["command"]), tuple((p, None) for p in case.get("outputs", [])))
-    if problem := command_output_problem(root, command, runtime.guard, worker.scope):
-        return None, problem[1]
+    if output_problem := command_output_problem(root, command, runtime.guard, worker.scope):
+        return None, output_problem[1]
     current_commit = opted_workbench_head(runtime, worker, root)
     if (approved := (worker.dispatch_preflight or {}).get("acceptance_commit")) and approved != current_commit:
         return None, "命令计划绑定的候选提交已变化，请由原派发方确认新提交和命令清单后续派。"
@@ -384,7 +384,7 @@ def finish_command(runtime, worker, pending, result, call_event, execution=None)
         record_failure(failures[0][0])
         return result + "\n签收未通过：" + "。".join(detail for _, detail in failures)
     provenance = {}
-    if accepted:
+    if accepted and outputs is not None:
         try:
             if clean_workbench_head(runtime.worktree_factory, accepted.checkout) == accepted.source_commit:
                 provenance = {"source_commit": accepted.source_commit, "created": {

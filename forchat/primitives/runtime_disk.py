@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from ..run_guard import ResourceBlocked, ensure_workspace_budget
+from .runtime_host import ExecutionHost
 
 
-class DiskGuardMixin:
+class DiskGuardMixin(ExecutionHost):
     def _enforce_disk_budget(self) -> str | None:
         limit = getattr(self, "disk_limit_mb", 0)
         root = getattr(getattr(self, "workspace", None), "root", None)

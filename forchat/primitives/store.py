@@ -79,7 +79,7 @@ def appended_events(
                 offset = offsets.get(key, 0)
                 if offset > end:
                     offset = 0
-            if identity != key or offset >= end:
+            if end is None or identity != key or offset >= end:
                 return
             handle.seek(offset)
             # Bound both the snapshot and the amount kept open at a time on Windows.
@@ -196,7 +196,8 @@ class EventLog:
         self._async_fsync_seconds = max(0.05, float(os.environ.get("FORCHAT_EVENT_ASYNC_FSYNC", "1.0")))
         self._writer: threading.Thread | None = None
         if self._write_queue is not None:
-            self._writer = threading.Thread(target=self._writer_loop, name="event-writer", daemon=True)
+            self._writer = threading.Thread(target=self._writer_loop, args=(self._write_queue,),
+                                            name="event-writer", daemon=True)
             self._writer.start()
             atexit.register(self._close)
 
@@ -231,20 +232,20 @@ class EventLog:
             publish(self.root)
         return event
 
-    def _writer_loop(self) -> None:
+    def _writer_loop(self, pending: queue.Queue[dict[str, Any] | None]) -> None:
         while True:
-            item = self._write_queue.get()
+            item = pending.get()
             if item is None:
-                self._write_queue.task_done()
+                pending.task_done()
                 return
             batch = [item]
             while True:
                 try:
-                    nxt = self._write_queue.get_nowait()
+                    nxt = pending.get_nowait()
                 except queue.Empty:
                     break
                 if nxt is None:
-                    self._write_queue.task_done()
+                    pending.task_done()
                     continue
                 batch.append(nxt)
             try:
@@ -268,7 +269,7 @@ class EventLog:
                 self._writer_error = exc
             finally:
                 for _ in batch:
-                    self._write_queue.task_done()
+                    pending.task_done()
 
     def _flush_queue(self) -> None:
         if self._write_queue is not None:

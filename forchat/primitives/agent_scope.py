@@ -54,7 +54,7 @@ class Instance:
         ref = self.binding
         try:
             ref.check()
-            if self._released:
+            if self._released or not callable(self._handler):
                 raise ValueError("作用域已释放")
             invoke = getattr(self._handler, "invoke_with_cancel", None)
             data = _copy(event)
@@ -92,7 +92,7 @@ class AgentScope(ExitStack):
             self.parallelism = 4
         self._announced = False
         self.bindings = services_for(runtime, worker)
-        self.info = {
+        self.info: dict = {
             "scope_id": uuid4().hex,
             "run_id": runtime.dir.name,
             "workflow": runtime.wf.name,

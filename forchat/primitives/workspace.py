@@ -206,6 +206,7 @@ def dispatch_start_problem(worker, root: Path, guard, log, *, resumed=False,
     pins = [{"path": path, "sha256": digest} for path, digest in pinned.items() if verified.get(path) != digest]
     if not pins:
         return None
+    problem: tuple[str, str] | None
     if str(root) != preflight.get("workspace"):
         problem = pins[0]["path"], "当前工作区与派发时不一致"
     else:
@@ -229,7 +230,7 @@ def delivery_output_fields(worker) -> dict:
 
 
 def _output_baseline(root: Path, outputs: list[str]) -> dict[str, str | None] | None:
-    baseline = {}
+    baseline: dict[str, str | None] = {}
     for path in outputs:
         try:
             target = native_child(root, path)

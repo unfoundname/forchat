@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import sys
 import threading
 import time
 import uuid
@@ -38,7 +39,7 @@ def _dedupe_key(payload: dict[str, Any]) -> str:
 
 
 def _process_exists(pid: int) -> bool:
-    if os.name == "nt":
+    if sys.platform == "win32":
         import _winapi
         try:
             handle = _winapi.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE

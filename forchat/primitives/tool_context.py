@@ -16,7 +16,7 @@ def _numbered_read(text):
     if len(text) < 600 or not re.match(r"^ *\d+ \| ", text):
         return text
     output = []
-    group = []
+    group: list[tuple[str, str]] = []
     start = 0
 
     def flush():

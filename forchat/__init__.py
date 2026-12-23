@@ -15,4 +15,4 @@ def _legacy_workflow_export(name):
 
 
 # Expose the previous names only on demand. Loading primitives never starts a workflow.
-primitives.__getattr__ = _legacy_workflow_export
+setattr(primitives, "__getattr__", _legacy_workflow_export)

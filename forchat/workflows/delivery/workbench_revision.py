@@ -114,7 +114,7 @@ def apply_workbench_revision(worker, update):
     removed = old.keys() - {case["name"] for case in update["acceptance_cases"]}
     for name in removed:
         worker.acceptance_receipts.pop(name, None)
-    changed = set()
+    changed: set[str] = set()
     for case in update["acceptance_cases"]:
         name = case["name"]
         if (name not in old or _stage_contract(case) != _stage_contract(old[name])

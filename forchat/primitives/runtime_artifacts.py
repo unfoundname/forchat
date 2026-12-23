@@ -10,7 +10,7 @@ from ..check_evidence import file_fingerprints
 
 _ARTIFACT_REFERENCE = re.compile(r"artifacts/(?:versions/[0-9a-f]{16}/)?[^/\\:\x00-\x1f]+")
 _READBACK_LIMIT = 8 * 1024 * 1024
-artifact_readback = ContextVar("forchat_artifact_readback", default=None)
+artifact_readback: ContextVar[tuple[str, str | None] | None] = ContextVar("forchat_artifact_readback", default=None)
 
 
 def write_worker_artifact(runtime, worker, args):

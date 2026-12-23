@@ -91,7 +91,8 @@ def retired_indices(messages, layout):
 
 def sanitize_tool_messages(messages: list[dict], layout=None) -> int:
     """Discard malformed groups locally, never a valid earlier call with a reused ID."""
-    skip, loose = set(), 0
+    skip: set[int] = set()
+    loose = 0
     positions = {i for i, m in enumerate(messages) if m.get("role") == "tool"}
     groups = list(exchanges(messages, layout or {}))
     for group in groups:
@@ -144,7 +145,7 @@ def exchange_volume(messages, group, measure):
 def range_menu(messages, layout, measure):
     """Expose short, stable range hints only on demand or at a growth milestone."""
     rows = []
-    batch = []
+    batch: list[Exchange] = []
     volume = 0
     for g in exchanges(messages, layout):
         if g.start < 2 or not g.complete:
@@ -164,8 +165,8 @@ def range_menu(messages, layout, measure):
 
 
 def _describe(groups, volume):
-    names = {}
-    anchors = []
+    names: dict[str, int] = {}
+    anchors: list[str] = []
     for g in groups:
         for c in g.calls:
             fn = c.get("function", {})

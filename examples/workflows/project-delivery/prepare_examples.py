@@ -9,7 +9,6 @@ from pathlib import Path
 from forchat.check_evidence import candidate_fingerprints, check_baseline, file_fingerprints
 from forchat.check_specs import check_scope_problem
 
-
 PACKAGE = Path(__file__).resolve().parent
 STATIC_CHECK = PACKAGE.parent / "frontend-reconstruction" / "cases" / "team" / "seed" / "browser_acceptance.py"
 GUIDE_SPEC = "guide-spec.md"

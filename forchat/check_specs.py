@@ -173,7 +173,7 @@ def grouped_scope(scope, *, named_goals=False):
             return scope
         if not named_goals and (not original.get("covers") or not item.get("covers")):
             return scope
-        goals = []
+        goals: list[str] = []
         for part in (original, item):
             goals.extend(part.get("covers") or [part.get("name") or part["script"]])
         grouped[key] = {**original, "covers": list(dict.fromkeys(goals))}

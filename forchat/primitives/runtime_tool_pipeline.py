@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import Future
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
 from time import perf_counter
@@ -12,14 +13,14 @@ from ..secrets_runtime import redact_secrets
 from ..text import clip_text
 from ..tool_outcomes import outcome_fields
 from ..tool_output import ToolOutput
-from .agent_scope import ExtensionError
+from .agent_scope import AgentScope, ExtensionError
 from .file_versions import file_context
 from .runtime_images import append_image_evidence, image_markers, read_operation
 from .runtime_pause import wait_for_control
 from .tool_context import prune_current, tool_context
 from .tool_program import ProgramError, ToolProgram
 
-_receipt = ContextVar("current_tool_receipt", default=None)
+_receipt: ContextVar[_Invocation | None] = ContextVar("current_tool_receipt", default=None)
 
 
 def capture_outcome(worker, call_id, status):
@@ -127,13 +128,13 @@ def _invoke(agent, tpl, call, messages, data, receipt, report_only, recovery):
 
 @dataclass
 class _Invocation:
-    agent: object
+    agent: AgentScope
     call: dict
     data: dict
     parallel: bool = False
     projected: bool = False
     receipt: dict = field(default_factory=dict)
-    future: object = None
+    future: Future | None = None
     settle: object = None
     result: str = ""
 
@@ -175,7 +176,7 @@ def _same_delivery_job(item, worker):
 def run_operation(worker, implementation, perform, settle, *, background=False):
     """Only the actual external call leaves the Worker thread, never its policy or effect commit."""
     item = _receipt.get()
-    if job_id := _same_delivery_job(item, worker):
+    if item is not None and (job_id := _same_delivery_job(item, worker)):
         from .tool_receipt import record_tool_result
 
         return record_tool_result(
@@ -205,7 +206,7 @@ def run_operation(worker, implementation, perform, settle, *, background=False):
 
 
 def _groups(agent, tpl, calls, source):
-    group = []
+    group: list[_Invocation] = []
     for call in calls:
         try:
             args = json.loads(call["arguments"] or "{}")
@@ -319,7 +320,8 @@ def _complete(item, messages, images, replies):
 
 def execute_batch(agent, tpl, calls, messages, *, source, report_only, recovery):
     """Dispatch contiguous safe calls together. Commit and publish in model order."""
-    images, replies = [], []
+    images: list[dict] = []
+    replies: list[dict] = []
     for group in _groups(agent, tpl, calls, source):
         began = perf_counter()
         for item in group:
@@ -401,7 +403,7 @@ def run_program(worker, tpl, args):
 
     def invoke(requests):
         nonlocal count, volume
-        calls = []
+        calls: list[dict] = []
         for name, params in requests:
             if name not in allowed or (name == "read" and read_operation(tpl, params) != "read"):
                 raise ProgramError("只能调用本 Worker 已允许的文本查询工具")

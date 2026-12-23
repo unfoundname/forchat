@@ -329,7 +329,7 @@ def unchanged_parallel_slice(runtime, parent, reviewer, review, child, row, end)
 
 def delivery_proof(runtime, worker):
     try:
-        verified = {}
+        verified: dict[str, tuple[str, str]] = {}
         if getattr(runtime, "log", None) and (problem := before_integration(runtime, worker, verified=verified)):
             return "", problem
         tree = (worker.dispatch_preflight or {}).get("slice_checkout")

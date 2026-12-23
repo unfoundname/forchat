@@ -10,8 +10,14 @@ import json
 import os
 
 from forchat.atomic_file import write_atomic_bytes
-from forchat.note_library import LibraryUnavailable, NoteChanged, NoteLibrary, pet_notes_state, recent_notes
 from forchat.note_images import EXTENSIONS
+from forchat.note_library import (
+    LibraryUnavailable,
+    NoteChanged,
+    NoteLibrary,
+    pet_notes_state,
+    recent_notes,
+)
 from forchat.registry import tool
 from forchat.tools._images import image_output
 from forchat.trigger_store import TriggerStore

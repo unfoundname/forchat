@@ -32,7 +32,7 @@ def _workspace_digest(workspace: Path, run_dir: Path, factory) -> str | None:
             if container is not None and container.is_dir() and all(child in managed for child in container.iterdir()):
                 ignored.add(container)
 
-        by_folder = {}
+        by_folder: dict[Path, set[str]] = {}
         for path in ignored:
             by_folder.setdefault(path.parent, set()).add(path.name)
 

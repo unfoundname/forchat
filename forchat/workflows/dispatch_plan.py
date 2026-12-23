@@ -33,7 +33,7 @@ def dispatch_preflight_view(worker, workspace, *, show_checks: bool = True) -> d
     root = worker_root(worker, workspace)
     if str(root) != preflight.get("workspace"):
         return None
-    view = {}
+    view: dict = {}
     if preflight.get("slice_checkout"):
         view.update(slice_checkout=preflight["slice_checkout"], slice_base=preflight["slice_base"])
     if "review_candidate" in preflight:
@@ -128,7 +128,8 @@ def resolve_assignment(args, worker, plan, *, deferred=False):
     if not isinstance(cases, list) or not cases:
         raise ValueError("请给每项子需求填写 acceptance_cases，可引用本层的验收项名称")
     known = {item["name"]: item for item in (plan or worker.dispatch_preflight or {}).get("acceptance_cases", [])}
-    result, inherited = [], set()
+    result: list[dict] = []
+    inherited: set[int] = set()
     for case in cases:
         if isinstance(case, str):
             if case not in known:
@@ -227,7 +228,7 @@ def _assignment(item, implementations, known, *, public, workers):
 
 
 def _combined_goals(items):
-    goals = {}
+    goals: dict[str, dict] = {}
     for item in items:
         cases = item.get("acceptance_cases")
         if not isinstance(cases, list):

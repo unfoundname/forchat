@@ -56,7 +56,7 @@ def pending_product_checks(runtime, worker, plan):
 
 def _producer_goals(runtime, worker, argv):
     """Tie an observation to the exact command previously tested by a direct owner."""
-    targets = {}
+    targets: dict[str, dict[str, int]] = {}
     for child in list(runtime.workers.values()):
         report = child.report
         if child.parent_id != worker.id or not report or report.verdict != "PASS":

@@ -79,7 +79,7 @@ _NODES = (
 )
 
 
-PROGRAM_SPEC = {
+PROGRAM_SPEC: dict = {
     "type": "function",
     "function": {
         "name": "run_code",
@@ -271,8 +271,8 @@ def check_program(tree, allowed):
                     raise ProgramError(f"当前程序无权调用 {query_name(node)}。run_code 只接受已授权的并行查询，"
                                        f"本次可用工具为 {names}。其他已提供的工具请在程序外单独调用。")
             elif isinstance(fn, ast.Attribute):
-                native = isinstance(fn.value, ast.Name) and fn.value.id in NAMESPACES
-                if fn.attr not in (NAMESPACES[fn.value.id] if native else METHODS):
+                namespace = fn.value.id if isinstance(fn.value, ast.Name) else None
+                if fn.attr not in (NAMESPACES[namespace] if namespace in NAMESPACES else METHODS):
                     raise ProgramError(f"未开放的方法 {fn.attr}")
             elif not isinstance(fn, ast.Name) or fn.id not in {
                 *FUNCTIONS,

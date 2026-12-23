@@ -58,7 +58,7 @@ _REQUIRED_CHECK_RECEIPT = {
     },
     "required": ["worker_id", "delivery", "baseline", "candidate_files"],
 }
-DISPATCH_PROPERTIES = {
+DISPATCH_PROPERTIES: dict[str, dict] = {
     "template": {"type": "string", "description": "worker 模板名"},
     "task": {"type": "string", "description": "交给它的完整任务描述"},
     "required_inputs": _REQUIRED_INPUTS,

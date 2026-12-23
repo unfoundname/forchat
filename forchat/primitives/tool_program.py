@@ -140,10 +140,10 @@ class ToolProgram:
                     raise ProgramError("return 只能用于辅助函数")
                 return node
             elif isinstance(node, (ast.For, ast.While)) and not node.orelse:
-                iterator = iter(self._expr(node.iter)) if isinstance(node, ast.For) else None
+                iterator = iter(self._expr(node.iter)) if isinstance(node, ast.For) else iter(())
                 while True:
                     self._tick()
-                    if iterator is None:
+                    if isinstance(node, ast.While):
                         if not self._expr(node.test):
                             break
                     else:
@@ -186,7 +186,7 @@ class ToolProgram:
                 yield nodes if isinstance(nodes, ast.DictComp) else nodes.elt
 
     def _gather(self, nodes, read, limit=MAX_ITEMS, reduce=None):
-        entries = []
+        entries: list = []
         used = 0
         outer = self.env
         if not isinstance(nodes, (ast.List, ast.Tuple)):
@@ -226,7 +226,7 @@ class ToolProgram:
         return query_name(node), args
 
     def _keywords(self, keywords):
-        fields = {}
+        fields: dict[str, object] = {}
         for k in keywords:
             value = self._expr(k.value)
             part = {k.arg: value} if k.arg is not None else value

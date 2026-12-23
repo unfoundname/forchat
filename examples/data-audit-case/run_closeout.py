@@ -8,8 +8,15 @@ import shutil
 from pathlib import Path
 
 from run_case import (
-    CASES, LOADER_CASES, WORKFLOW_AUTHOR_CASE, accepted_dispatch, check_blocker_handoff, evaluate_closure,
-    make_provider, read_dispatch, write_json,
+    CASES,
+    LOADER_CASES,
+    WORKFLOW_AUTHOR_CASE,
+    accepted_dispatch,
+    check_blocker_handoff,
+    evaluate_closure,
+    make_provider,
+    read_dispatch,
+    write_json,
 )
 
 from examples.closeout_evidence import bind_closeout_report  # noqa: E402

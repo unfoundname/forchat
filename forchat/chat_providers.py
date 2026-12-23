@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from .provider_selection import catalogue, model_binding
 
 
-def get_chat_provider(data: dict, provider_id: str, directory=None) -> dict:
+def get_chat_provider(data: dict, provider_id: object, directory=None) -> dict:
     if not isinstance(provider_id, str):
         raise ValueError("未知的模型供应商")
     ref = (directory or catalogue()).resolve("model", provider_id)
@@ -57,7 +57,7 @@ def _selection(data: dict, selection, directory=None) -> tuple[dict, str]:
         raise ValueError("请选择供应商和模型")
     provider = get_chat_provider(data, selection.get("provider_id"), directory)
     model = selection.get("model")
-    if model not in provider["models"]:
+    if not isinstance(model, str) or model not in provider["models"]:
         raise ValueError("模型不在该供应商的设置中，请重新选择")
     return provider, model
 

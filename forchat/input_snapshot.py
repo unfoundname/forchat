@@ -36,8 +36,8 @@ def tree_manifest(directory: Path | str, *, ignore=None, max_entries=None, max_b
     """Return the sorted regular tree and each file's digest."""
     root, ignore = _native_source(directory, ignore)
     _plain_kind(root, stat.S_ISDIR)
-    manifest = []
-    file_paths = []
+    manifest: list[tuple[str, str | None]] = []
+    file_paths: list[str] = []
 
     def raise_walk_error(error):
         raise error

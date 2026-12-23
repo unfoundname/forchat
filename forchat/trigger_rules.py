@@ -7,9 +7,13 @@ import hmac
 import json
 import re
 import secrets
+import sqlite3
+import threading
 import time
 import uuid
+from abc import abstractmethod
 from contextlib import contextmanager
+from typing import Any
 
 _DEFAULTS = {
     "name": "", "source": "browser", "action": "inbox", "workflow": "",
@@ -103,6 +107,12 @@ def rule_preview(rule, sample=None):
 
 class TriggerRules:
     """Rule operations on the TriggerStore connection. Due-time advancement and enqueue commit together."""
+    _conn: sqlite3.Connection
+    _lock: threading.RLock
+
+    @abstractmethod
+    def ingest(self, plugin_id: str, payload: dict[str, Any], *, binding=None, limit=None) -> tuple[dict, bool]: ...
+
     def _ensure_rules(self):
         self._conn.execute("""CREATE TABLE IF NOT EXISTS trigger_rules (
             id TEXT PRIMARY KEY, config TEXT NOT NULL, updated_at REAL NOT NULL,
@@ -155,7 +165,7 @@ class TriggerRules:
             due = None
             if rule["source"] == "schedule" and rule["enabled"]:
                 timer_changed = not previous or any(previous[k] != rule[k] for k in ("enabled", "time", "weekdays_only"))
-                due = scheduled_slot(rule, now, future=True) if timer_changed else previous["next_at"]
+                due = scheduled_slot(rule, now, future=True) if previous is None or timer_changed else previous["next_at"]
             key = secrets.token_urlsafe(32) if not previous and rule["source"] == "webhook" else ""
             self._conn.execute("""INSERT INTO trigger_rules(id, config, updated_at, next_at, hook_key) VALUES(?,?,?,?,?)
                 ON CONFLICT(id) DO UPDATE SET config=excluded.config, updated_at=excluded.updated_at, next_at=excluded.next_at""",

@@ -22,5 +22,5 @@ def process_environment(hook):
 @contextmanager
 def launch_environment(cwd, timeout):
     hook = _hook.get()
-    with process_environment(None), (hook(cwd, timeout) if hook else nullcontext({})) as values:
+    with process_environment(None), (hook(cwd, timeout) if hook else nullcontext(dict[str, str]())) as values:
         yield values

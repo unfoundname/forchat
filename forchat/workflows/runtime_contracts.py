@@ -11,9 +11,10 @@ from ..primitives.types import WorkerInstance
 from ..primitives.workspace import worker_root
 from .definition import WorkerTemplate
 from .dispatch_paths import bind_worker_checks
+from .runtime_host import WorkflowHost
 
 
-class ContractMixin:
+class ContractMixin(WorkflowHost):
 
     def _notify_contract_owner(self, sender, target_id, text):
         if not self.wf.workers[self.wf.entry].coordination_only or sender.id == target_id:

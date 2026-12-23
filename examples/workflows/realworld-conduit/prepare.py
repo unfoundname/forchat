@@ -8,7 +8,6 @@ from pathlib import Path
 
 from forchat.check_evidence import file_fingerprints
 
-
 PACKAGE = Path(__file__).resolve().parent
 JOBS = {
     "data": (["schema.sql", "seed.sql"], "实现 SQLite 表结构、索引与三篇原创种子文章。"),

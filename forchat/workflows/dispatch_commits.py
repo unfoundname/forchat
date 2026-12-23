@@ -93,7 +93,7 @@ class CommitWatch:
         self.runtime = runtime
         self.parent = parent
         self.hints = {}
-        self.next_check = 0
+        self.next_check = 0.0
         self.seen = {(e["owner"], e["head"]) for e in
                      runtime.log.query(type="slice_checkpoint", worker_id=parent.id)}
 

@@ -31,14 +31,14 @@ class PluginHost:
         self.hooks = hooks
         self.defaults = tuple(defaults)
         self.started_at = None
-        self.process = None
-        self.channel = None
-        self.ctx = None
+        self.process: subprocess.Popen | None = None
+        self.channel: Channel | None = None
+        self.ctx: PluginContext | None = None
         self.dependencies = {}
         self.registrations = {}
-        self.events = deque(maxlen=32)
+        self.events: deque[dict] = deque(maxlen=32)
         self._calls = ServiceCalls()
-        self._stderr = deque(maxlen=3)
+        self._stderr: deque[str] = deque(maxlen=3)
         self._guard = threading.RLock()
         self.sandbox = False
 
@@ -49,7 +49,7 @@ class PluginHost:
     def status(self):
         if self.started_at is None:
             return "stopped"
-        if self.channel and (self.channel.closed.is_set() or self.process.poll() is not None):
+        if self.channel and (self.channel.closed.is_set() or self.process is None or self.process.poll() is not None):
             return "exited"
         return "running"
 
@@ -94,6 +94,8 @@ class PluginHost:
                 on_exit(self, channel)
 
         def stderr():
+            if child.stderr is None:
+                return
             try:
                 for line in child.stderr:
                     self._stderr.append(line[:300].strip())
@@ -125,6 +127,8 @@ class PluginHost:
 
     def _connect(self, ctx):
         channel = self.channel
+        if channel is None:
+            raise RuntimeError("插件服务连接已关闭")
         info = {alias: dict(ref.public(), service=ref.service) for alias, ref in self.dependencies.items()}
         try:
             ready = channel.request("activate", {"manifest": self.manifest, "dependencies": info}, 60)

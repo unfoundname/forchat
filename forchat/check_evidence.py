@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import TypeGuard
 
 from .atomic_file import native_child
 from .secrets_runtime import redact_secrets
@@ -20,12 +21,12 @@ def check_scope_arguments(scope: dict) -> dict:
     return {"baseline_files": [], "timeout_seconds": DEFAULT_CHECK_TIMEOUT, **scope}
 
 
-def relative_check_path(path) -> bool:
+def relative_check_path(path) -> TypeGuard[str]:
     return (isinstance(path, str) and bool(path.strip())
             and not Path(path).anchor and ".." not in Path(path).parts)
 
 
-def check_key(spec: dict) -> tuple | None:
+def check_key(spec: dict) -> tuple[str, str, tuple[str, ...]] | None:
     """Identity of the operation; the display name is not part of the check."""
     if not isinstance(spec, dict) or not relative_check_path(spec.get("script")):
         return None
@@ -38,6 +39,13 @@ def check_key(spec: dict) -> tuple | None:
     if not relative_check_path(cwd) or not isinstance(args, list) or any(not isinstance(arg, str) for arg in args):
         return None
     return Path(spec["script"]).as_posix(), Path(cwd).as_posix(), tuple(args)
+
+
+def required_check_key(spec: dict) -> tuple[str, str, tuple[str, ...]]:
+    key = check_key(spec)
+    if key is None:
+        raise ValueError("检查项需要工作区内的脚本、目录和字符串参数列表")
+    return key
 
 
 def unique_keys(pairs):
@@ -72,7 +80,9 @@ def integration_observations(row, targets):
     output = row.get("stdout") or ""
     if INTEGRATION_PREFIX not in output:
         return {}
-    found, ambiguous, seen = {}, set(), {}
+    found: dict[str, dict[str, str]] = {}
+    ambiguous: set[str] = set()
+    seen: dict[str, tuple[str, str]] = {}
     for line in output.splitlines():
         line = line.strip().removeprefix("# ")  # Node's TAP runner prefixes stdout.
         if not line.startswith(INTEGRATION_PREFIX):
@@ -164,7 +174,7 @@ def check_evidence_line(baseline: str | None, outcome: dict, candidate: dict[str
         return ""
     measurements = [{key: row[key] for key in ("name", "returncode", "stdout", "stderr")}
                     for row in checks]
-    evidence = {"baseline": baseline, "result": _digest(measurements),
+    evidence: dict = {"baseline": baseline, "result": _digest(measurements),
                 "failed": [row["name"] for row in checks if row["status"] != "pass"]}
     if candidate:
         evidence["candidate_files"] = candidate

@@ -4,15 +4,17 @@ import os
 import sys
 from pathlib import Path
 
-extensions = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(extensions), str(extensions.parent)]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from _common import ok, serve
-from forchat import registry, tools
+
+from forchat import registry
 from forchat.isolation import visual_worktree_scope, workspace_scope
 from forchat.model_actions import ACTIONS, VISUAL_MCP, action_call, action_spec
 from forchat.policy import Policy
 
+registry.load_tools()
 OPERATIONS = {k: registry.REGISTRY[k].to_spec()["function"] for k in ACTIONS[VISUAL_MCP].values()}
 SCHEMA = action_spec(VISUAL_MCP, OPERATIONS)["function"]
 TOOLS = [{"name": "analyze", "description": SCHEMA["description"], "inputSchema": SCHEMA["parameters"]}]

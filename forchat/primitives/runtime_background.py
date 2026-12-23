@@ -6,6 +6,7 @@ import threading
 import time
 from contextvars import copy_context
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from .. import subproc
@@ -14,12 +15,22 @@ from ..text import clip_text
 from ..tool_output import ToolOutput
 from .worker_events import project_worker_events
 
+if TYPE_CHECKING:
+    from .runtime_tool_pipeline import _Invocation
+
 
 @dataclass
 class Job:
-    item: object
+    item: _Invocation
     stop: threading.Event
     started: float
+
+    @property
+    def future(self):
+        job = self.item.future
+        if job is None:
+            raise RuntimeError("后台任务尚未提交")
+        return job
 
 
 class WorkerJobs:
@@ -102,7 +113,7 @@ class WorkerJobs:
         return job_id
 
     def finished(self):
-        return any(job.item.future.done() for job in self.active.values())
+        return any(job.future.done() for job in self.active.values())
 
     def _collect(self, job_id):
         from .runtime_tool_pipeline import settle_output
@@ -142,15 +153,15 @@ class WorkerJobs:
     def deliver(self):
         """Only the owning driver commits evidence, then journals result mail before model input."""
         for job_id, job in list(self.active.items()):
-            if job.item.future.done():
+            if job.future.done():
                 row = self._collect(job_id)
                 self.runtime._queue_input(self.worker, self._display(row), kind="progress", sender="后台任务")
 
     def close(self):
         for job in self.active.values():
-            if not job.item.future.done():
+            if not job.future.done():
                 job.stop.set()
-                job.item.future.cancel()
+                job.future.cancel()
         for job_id in list(self.active):
             self._collect(job_id)
 
@@ -191,17 +202,17 @@ class WorkerJobs:
             if any(self.history.get(key, {}).get("historical") for key in targets):
                 return "错误：已结束的历史任务只能查询，不能取消。"
             for key in targets:
-                if (job := self.active.get(key)) and not job.item.future.done():
+                if (job := self.active.get(key)) and not job.future.done():
                     job.item.data["cancel_requested"] = True
                     job.stop.set()
-                    job.item.future.cancel()
+                    job.future.cancel()
         start = time.monotonic()
         box = self.mailbox
         with self.runtime._waiting_for_children(self.worker):
             while True:
                 cursor = box.cursor()
                 self.runtime._beat(self.worker.id)
-                pending = [i for i in targets if i in self.active and not self.active[i].item.future.done()]
+                pending = [i for i in targets if i in self.active and not self.active[i].future.done()]
                 if not pending or until == "any" and len(pending) < len(targets):
                     cause = "job"
                     break

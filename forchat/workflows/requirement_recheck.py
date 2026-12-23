@@ -43,7 +43,7 @@ def recheck_request(runtime, owner, template, args):
         return args
     wid = args["recheck_of"]
     child = runtime.workers.get(wid) if isinstance(wid, str) else None
-    if not deferred_acceptance(runtime.wf) or not _pending(runtime, owner, child, template):
+    if child is None or not deferred_acceptance(runtime.wf) or not _pending(runtime, owner, child, template):
         raise ValueError("recheck_of 只能指定本层已结束、留有可复验提交且未通过的实现子项")
     original = child.dispatch_preflight["acceptance_cases"]
     if "acceptance_cases" in args and args["acceptance_cases"] != original:

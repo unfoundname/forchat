@@ -7,16 +7,17 @@ import subprocess
 import sys
 import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from .check_receipt import effective_check_scope, restore_check_receipt
 from .environment import LocalDevelopment, ProjectIsolation
+from .runtime_host import ExecutionHost
 from .runtime_resources import active_model
-from .types import Report, WorkerInstance
+from .types import Report, Status, WorkerInstance
 from .workspace import worker_workspace
 
 
-class RemoteMixin:
+class RemoteMixin(ExecutionHost):
     host_bound_tools: frozenset[str] = frozenset()
 
     def _run_child_worker(self, worker: WorkerInstance, resume: dict | None = None) -> None:
@@ -114,7 +115,7 @@ class RemoteMixin:
         )
         worker.checks_passed = True if worker.check_receipt is not None else None
         worker.report = Report.from_dict(report, worker.id)
-        worker.status = str(data.get("status") or "failed")
+        worker.status = cast(Status, str(data.get("status") or "failed"))
         tokens = max(0, int(data.get("tokens") or 0) - previous_tokens)
         if tokens:
             if not data.get("execution"):

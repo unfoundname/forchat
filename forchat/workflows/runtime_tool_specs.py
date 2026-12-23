@@ -21,6 +21,7 @@ from .delivery.runtime_project_commands import (
 from .dispatch_paths import checkpoint_spec
 from .model_tools import model_specs
 from .runtime_dispatch_specs import DISPATCH_PROPERTIES, specialize_dispatch
+from .runtime_host import WorkflowHost
 from .runtime_specs import TOOL_SPECS, effective_tool_names
 from .slice_check_scope import add_check_targets, slice_check_plan_spec
 from .slice_merge import supports_merge
@@ -34,7 +35,7 @@ from .workflow_gates import (
 )
 
 
-class ToolSpecsMixin:
+class ToolSpecsMixin(WorkflowHost):
     def _request_tools(self, tpl: WorkerTemplate, worker: WorkerInstance) -> list[dict]:
         if worker.published_tools is None:
             worker.published_tools = copy.deepcopy(self._tool_specs(tpl, worker))
@@ -91,7 +92,7 @@ class ToolSpecsMixin:
                     children = child_schema["properties"]["children"]
                     children["description"] = "每项独立填写 template、task 和对应模板的开工条件。"
                     child_schema = children["items"]
-                reviewer = self.wf.workers.get(tpl.required_review)
+                reviewer = self.wf.workers.get(tpl.required_review) if tpl.required_review else None
                 inherited_reviewer = reviewer if (scoped_checks or bootstrap_checks) and reviewer and reviewer.dispatch_acceptance == "review" else None
                 children = [self.wf.workers[child] for child in tpl.can_spawn]
                 specialize_dispatch(child_schema, children, inherited_reviewer,
@@ -106,7 +107,7 @@ class ToolSpecsMixin:
                         "type":"string", "description":"仅本批确需上游代码时填 wait 通知的精确中间提交。"
                         "每项独立从此版本开工。按契约和夹具开工时省略。"}
                 if inherited_reviewer:
-                    function["description"] += (f" 派直属独验 {reviewer.name} 时，传 template 和 task；"
+                    function["description"] += (f" 派直属独验 {inherited_reviewer.name} 时，传 template 和 task；"
                                                 "宿主继承当前冻结范围和状态。补充场景写在 task。")
                 specs.append(spec)
             elif name == "send_worker" and deferred:

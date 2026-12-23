@@ -26,6 +26,8 @@ class _SystemShell:
         from .tools.run_command import _shell_argv
         command = request["command"]
         argv = _shell_argv(command) if isinstance(command, str) else command
+        if argv is None:
+            raise ValueError("找不到可用的系统终端")
         result = subproc.run(argv, cwd=Path(request["cwd"]), timeout=request["timeout"],
                              env_defaults=request["defaults"])
         return {"exit_code":result.returncode, "stdout":result.stdout, "stderr":result.stderr}

@@ -20,7 +20,7 @@ class PluginContext:
         self._stack = ExitStack()
         self._closed = False
         self._sealed = False
-        self.providers = {}
+        self.providers: dict[str, tuple[Callable, dict]] = {}
         self.tools: dict[str, dict[str, Any]] = {}
 
     def require(self, alias):

@@ -44,7 +44,8 @@ def verification_request(runtime, worker, template, args, children, assignments)
 
 def single_probe(items):
     """Combine over-split verification requests without dropping distinct checks or constraints."""
-    tasks, goals = [], {}
+    tasks: list[str] = []
+    goals: dict[str, dict] = {}
     for item in items:
         if set(item) - {"task","template","acceptance_cases","dedupe_key"}:
             raise ValueError("复验只需 task 和验收目标，在同一工作树取证。")

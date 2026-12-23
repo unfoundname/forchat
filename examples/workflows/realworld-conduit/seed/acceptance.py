@@ -15,9 +15,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
-from forchat.exec import kill_tree, release, spawn
 from playwright.sync_api import expect, sync_playwright
 
+from forchat.exec import kill_tree, release, spawn
 
 HTTP = build_opener(ProxyHandler({}))
 PASSWORD = "Conduit-smoke-2026!"

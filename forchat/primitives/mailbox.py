@@ -16,7 +16,7 @@ class Mailbox:
         self._items: list[dict[str, Any]] = []
         self._lock = threading.Condition()
         self._sequence = 0
-        self._sources = WeakSet()
+        self._sources: WeakSet = WeakSet()
 
     def wake(self, _completed=None) -> None:
         with self._lock:

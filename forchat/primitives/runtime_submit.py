@@ -5,21 +5,23 @@ from concurrent.futures import Future
 from typing import Any
 
 from ..secrets_runtime import redact_secrets
+from .runtime_host import ExecutionHost
+from .types import WorkerInstance
 
 
-class SubmitMixin:
+class SubmitMixin(ExecutionHost):
     def _cancel_queued_workers(self):
         with self._lock:
             queued = [future for wid, future in self._futures.items() if self.workers[wid].status == "queued"]
         for future in queued:
             future.cancel()
 
-    def _waiting_for_children(self, worker):
+    def _waiting_for_children(self, worker: WorkerInstance):
         def cannot_continue():
             if self._continuation_cancelled.is_set() or self._hard_stopped or self._deadline_exceeded():
                 return True
             # A stopped inline child returns control to its still-runnable owner.
-            return (getattr(self._scheduled_owner, "worker", None) is worker
+            return (worker is getattr(self._scheduled_owner, "worker", None)
                     and self._worker_interrupt_reason(worker) is not None)
 
         return self.scheduler.waiting(cannot_continue)

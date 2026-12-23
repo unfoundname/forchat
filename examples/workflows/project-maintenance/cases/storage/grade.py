@@ -1,7 +1,6 @@
 import re
 from pathlib import Path
 
-
 seed = Path(__file__).resolve().parent / "seed"
 for source in ("local.md", "hosted.md"):
     assert Path(source).read_bytes() == (seed / source).read_bytes()

@@ -91,7 +91,7 @@ class CommandWitness:
 
     def finish(self, *, exit_code=None, stdout="", stderr="", status="returned", earlier_exits=None):
         observations = []
-        transcript = {}
+        transcript: dict = {}
         try:
             if self.temp:
                 directory = self.temp

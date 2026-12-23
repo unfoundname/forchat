@@ -54,7 +54,7 @@ def top_level_owner(workers, child):
 def case_owners(runtime, root):
     """Route a nested owner's issue through the direct child that can receive send."""
     names = report_state_names(root)
-    owners = {name: {} for name in names}
+    owners: dict[str, dict[str, int]] = {name: {} for name in names}
     for child in list(runtime.workers.values()):
         if (not child.parent_id or verification_leaf(child)
                 or not development_checks(runtime.wf, runtime.wf.workers[child.template])):
@@ -80,7 +80,7 @@ def carry_handoffs(runtime, worker, template, args):
 
 
 def integration_handoffs(runtime):
-    gaps = {}
+    gaps: dict[str, dict[str, str]] = {}
     for child in list(runtime.workers.values()):
         if child.report:
             for name, detail in child.report.integration_required.items():

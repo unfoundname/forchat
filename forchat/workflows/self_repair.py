@@ -183,7 +183,7 @@ def repair_disposition(runtime, worker, candidate, blocker):
 def review_repair_notice(runtime, parent, reviewer, candidate=None):
     owners = case_owners(runtime, parent)
     issues = []
-    findings = {}
+    findings: dict[str, dict] = {}
     for report in (reviewer.report, candidate):
         if report:
             for name, item in report.case_results.items():

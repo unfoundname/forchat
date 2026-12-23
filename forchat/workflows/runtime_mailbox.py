@@ -15,11 +15,12 @@ from .delivery.release_notes import redundant_assignment
 from .delivery.workbench_revision import current_workbench_signoff, prepare_workbench_revision
 from .dispatch_paths import repair_write_paths
 from .followup_scope import bind_followup
+from .runtime_host import WorkflowHost
 from .runtime_updates import append_updates
 from .workflow_gates import deferred_acceptance, development_checks, file_write_operations
 
 
-class MailboxMixin:
+class MailboxMixin(WorkflowHost):
     def _request_stop(self, worker_id):
         import threading
 

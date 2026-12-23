@@ -25,7 +25,7 @@ from .responses import (
     response_request,
 )
 
-_lane = ContextVar("response_lane", default=None)
+_lane: ContextVar[dict | None] = ContextVar("response_lane", default=None)
 
 
 @contextmanager
@@ -147,7 +147,7 @@ class ResponseSocket:
         self.max_tokens = max_tokens
         self.lock = threading.Lock()
         self.current = None
-        self.connections = WeakSet()
+        self.connections: WeakSet[_Connection] = WeakSet()
         self.handshake_failed_until = 0.0
 
     def close(self):

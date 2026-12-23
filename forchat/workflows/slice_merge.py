@@ -189,7 +189,7 @@ def collect_slices(runtime, parent, ids):
     view = project_worker_events(runtime.log.iter_events())
     # A checkpoint can only refer to an earlier owner. Keep unrelated targets
     # in caller order, and collect a requested upstream before its consumers.
-    ordered = {}
+    ordered: dict[str, None] = {}
     def enqueue(wid):
         if wid in ordered:
             return

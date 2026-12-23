@@ -137,7 +137,7 @@ def offered_checks(runtime, child):
         notices.append(
             "自测入口在私有证据目录。整合预检要用随源码提交的只读检查及 on_merge，勿把私有脚本跨树运行。"
         )
-    result = {"merge_checks": offers} if offers else {}
+    result: dict = {"merge_checks": offers} if offers else {}
     if notices:
         result["merge_check_notices"] = notices
     return result
@@ -354,7 +354,7 @@ def check_ready(runtime, parent, notes):
     # discover a sibling through imports or even a file-existence check.
     # Explicit, targeted on_merge checks retain their own input boundary.
     tree = None
-    repairs = {}
+    repairs: dict[str, list[tuple[dict, str]]] = {}
     wake = False
     for event, scope in offers:
         child = runtime.workers.get(event["owner"])

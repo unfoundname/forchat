@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 from ..atomic_file import write_atomic_text
-from ..check_specs import check_key, read_check_scope_input
+from ..check_evidence import required_check_key
+from ..check_specs import read_check_scope_input
 from ..primitives.check_receipt import scope_baseline
 
 
@@ -64,7 +65,7 @@ def _freeze_scope(root: Path, path: str, key: str, expected_sha256: str | None) 
 def frozen_check_states(scope: dict) -> list[dict]:
     cases = []
     for check in scope["checks"]:
-        script, cwd, arguments = check_key(check)
+        script, cwd, arguments = required_check_key(check)
         operation = json.dumps({"script": script, "cwd": cwd, "args": arguments}, ensure_ascii=False)
         cases.append({"name": check.get("name") or script, "setup": f"使用 run_checks({{}}) 执行冻结检查 {operation}",
                       "expected": "本项脚本退出码为 0，且记入同一候选的通过检查回执。"})

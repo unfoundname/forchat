@@ -31,6 +31,7 @@ from .report_input import (
 )
 from .review import delegated_pass_problem, required_review_problem
 from .review_handoff import handoff_proof, source_commit_problem
+from .runtime_host import WorkflowHost
 from .self_repair import notify_parent_repair, repair_disposition
 from .slice_delivery import report_artifact_paths
 from .slice_reconciliation import record_revision
@@ -245,7 +246,7 @@ def min_writes_problem(runtime, worker, tpl) -> str:
     )
 
 
-class ReportMixin:
+class ReportMixin(WorkflowHost):
     def _tool_report(self, worker: WorkerInstance, tpl: WorkerTemplate, args: dict) -> str:
         return receive_report(self, worker, tpl, args, self._finalize_report)
 
@@ -324,7 +325,7 @@ class ReportMixin:
                               f"当前可引用的 ID 和版本：{available}。核对实际使用的契约后重交 report。")
                 return f"{problem}。已保留提交内容。{correction}仅纠正引用时不需要重新写文件。"
         with self._lock:
-            captures = []
+            captures: list[dict] = []
             record = not development_checks(getattr(self, "wf", None), tpl)
             if args["verdict"] == "PASS" and (problem := signoff_problem(self, worker, tpl, captures=captures, record=record)):
                 return problem

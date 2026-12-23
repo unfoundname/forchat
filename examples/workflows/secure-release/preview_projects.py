@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from local_release import active, site_directory, version_directory, write_json
+
 from forchat import subproc
 from forchat.atomic_file import write_atomic_bytes
 from forchat.env_scrub import clean_environ
@@ -17,9 +19,6 @@ from forchat.primitives.run_delivery import delivery_file
 from forchat.primitives.worker_events import project_worker_events
 from forchat.run_report import write_run_report
 from forchat.session_store import SessionStore
-
-from local_release import active, site_directory, version_directory, write_json
-
 
 SITES = {"pianke": ("片刻", "published"), "delivery-guide": ("项目指南", "blocked"),
          "dot-workbench": ("Dot 工作台", "rolled_back")}

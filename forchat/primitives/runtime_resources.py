@@ -50,7 +50,7 @@ def provider_usage(raw: dict, estimated_output: int = 0) -> dict:
             miss = max(0, prompt - hit)
     hit = min(prompt or 0, hit or 0)
     miss = min((prompt or 0) - hit, miss or 0)
-    receipt = None
+    receipt: dict | None = None
     if prompt is not None or completion is not None:
         receipt = {"input": prompt or 0, "output": completion or 0, "hit": hit, "miss": miss}
         if raw.get("transport") == "websocket":
@@ -118,7 +118,7 @@ def restore_resource_totals(runtime: Any, events: list[dict]) -> None:
         if type(tokens) is not int:
             tokens = budget.spent_prompt_tokens + budget.spent_completion_tokens
         cost = event.get("charged_cost")
-        if type(cost) in (int, float) and math.isfinite(cost) and cost >= 0:
+        if (type(cost) is int or type(cost) is float) and math.isfinite(cost) and cost >= 0:
             if tokens >= budget.spent_tokens and round(cost, 4) == budget.spent_cost_usd:
                 # A report-only recovery may begin with its four-decimal display value.
                 budget.spent_cost_usd = cost

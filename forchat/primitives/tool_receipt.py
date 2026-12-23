@@ -41,7 +41,7 @@ def record_tool_result(
     # Repair at the handoff so the journal and the next model request see identical text.
     if re.search(r"[\ud800-\udfff]", result):
         result = result.encode("utf-16-le", errors="surrogatepass").decode("utf-16-le", errors="replace")
-    status = {"passed": False} if rejection or (name == "git" and git_failure(result)) else {}
+    status: dict = {"passed": False} if rejection or (name == "git" and git_failure(result)) else {}
     if command_status:
         status.update(command_status)
     if delivery_command:

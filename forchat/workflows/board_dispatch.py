@@ -232,7 +232,8 @@ def _invitations(runtime, post, ready, active, occupied, vacancies):
     for member in active:
         if needs_claim(member):
             consume(member.template, member.dispatch_preflight.get("model_choice"))
-    preferred, others = [], []
+    preferred: list[tuple[int, dict]] = []
+    others: list[tuple[int, dict]] = []
     for i, slot in slots:
         match = consume(slot["template"], slot_model(runtime, slot))
         (preferred if match else others).append((i, slot))

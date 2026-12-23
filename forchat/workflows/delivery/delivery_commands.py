@@ -1,6 +1,6 @@
 """Bind delivery receipts to the integrated project and its declared entry points."""
 import json
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from subprocess import SubprocessError
 
@@ -109,22 +109,6 @@ def handoff_problem(runtime, worker, args):
 
 @dataclass(frozen=True)
 class DeliveryPlan(DeliveryEvidence):
-    commit: str = ""
-    commands: tuple[ScopedCommand, ...] = ()
-    pending: str = ""
-    work_pending: bool = False
-    checkable: tuple[tuple[str, ...], ...] = ()
-    output_proofs: dict[str, str] = field(default_factory=dict)
-    reusable: dict[tuple[str,...], ScopedCommand] = field(default_factory=dict)
-
-    outstanding: tuple[str, ...] = ()
-    origins: dict[tuple[str, ...], str] = field(default_factory=dict)
-    producers_pending: tuple[ScopedCommand, ...] = ()
-    records_pending: dict[tuple[str, ...], dict] = field(default_factory=dict)
-    seed: bool = False
-    project_entry: bool = False
-    directories: dict[str, list[str]] = field(default_factory=dict)
-
     def record_step(self, runtime, worker, argv):
         if not self.records_pending:
             return None
@@ -294,12 +278,16 @@ def delivery_plan(runtime, worker):
     try:
         commands = merged_commands(commands)
     except ValueError as exc:
-        names = "、".join(ident for ident in owners if accepted.get(ident))
-        return DeliveryPlan(commit, work_pending=waiting, outstanding=outstanding, pending=f"交付命令声明冲突（{exc}）。请用 send 让 {names} 核对冲突的声明。")
+        owners_text = "、".join(ident for ident in owners if accepted.get(ident))
+        return DeliveryPlan(commit, work_pending=waiting, outstanding=outstanding, pending=f"交付命令声明冲突（{exc}）。请用 send 让 {owners_text} 核对冲突的声明。")
     if NPM_INSTALL[:2] in required and any(c.argv == NPM_INSTALL for c in commands):
         required.add(NPM_INSTALL)
     strict = strict_commit(getattr(worker, "check_scope", None)) or any("--strict-commit" in c.argv for c in commands)
-    verified, todo, reusable, origins, records = {}, [], {}, {}, {}
+    verified: dict[str, str] = {}
+    todo: list[ScopedCommand] = []
+    reusable: dict[tuple[str, ...], ScopedCommand] = {}
+    origins: dict[tuple[str, ...], str] = {}
+    records: dict[tuple[str, ...], dict] = {}
     directories = {}
     for entry in commands:
         if entry.preview or (not entry.outputs and entry.argv not in required and entry.argv not in results):

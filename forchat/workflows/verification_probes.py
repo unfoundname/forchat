@@ -5,8 +5,13 @@ from hashlib import sha256
 from pathlib import Path
 
 from ..atomic_file import ordinary_project_file, read_regular_file
-from ..check_evidence import candidate_fingerprints, check_baseline_identity, file_fingerprints
-from ..check_specs import check_key, check_scope_arguments
+from ..check_evidence import (
+    candidate_fingerprints,
+    check_baseline_identity,
+    file_fingerprints,
+    required_check_key,
+)
+from ..check_specs import check_scope_arguments
 from ..primitives.check_receipt import published_check_receipt_view
 from .dispatch_paths import registered_slice
 from .verification_output import private_evidence, publish_evidence
@@ -48,7 +53,7 @@ def _published_probes(runtime, owner, head):
             continue
         artifacts = {Path(name) for name in child.report.artifacts}
         for item in receipt["checks"]:
-            script, cwd, args = check_key(item)
+            script, cwd, args = required_check_key(item)
             if cwd != checkout or not Path(script).is_relative_to(checkout):
                 continue
             relative = Path(script).relative_to(checkout)
@@ -67,9 +72,10 @@ def bind_probes(runtime, owner, scope, head, probes):
         return scope
     project = runtime.workspace.root
     published = list(_published_probes(runtime, owner, head))
-    checks, scripts = [], set()
+    checks: list[dict] = []
+    scripts: set[str] = set()
     for item in scope["checks"]:
-        script, cwd, args = check_key(item)
+        script, cwd, args = required_check_key(item)
         matches = [p for p in published if script in (p.script, p.local) and args == p.args]
         if not matches and ".worktrees" not in Path(script).parts:
             checks.append(item)
@@ -143,7 +149,7 @@ def corrected_probes(runtime, owner, scope, head):
     published = {(p.script,p.args):p for p in _published_probes(runtime, owner, head)}
     changed = {}
     for item in entries:
-        path, cwd, args = check_key(item)
+        path, cwd, args = required_check_key(item)
         if path not in recorded or files[path] == recorded[path]:
             continue
         probe = published.get((path,args))

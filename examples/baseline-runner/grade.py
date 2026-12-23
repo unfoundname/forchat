@@ -1,7 +1,6 @@
 """Check the calibration, output rows and independently repeat the commands."""
 import csv
 import hashlib
-import json
 import platform
 import shutil
 import subprocess

@@ -20,6 +20,7 @@ from .context_ranges import (
 )
 from .context_ranges import sanitize_tool_messages as sanitize_tool_messages
 from .file_versions import archived_reads
+from .runtime_host import ExecutionHost
 from .runtime_images import attached_captures, has_image, pinned_images, promote_references
 from .runtime_resources import active_model, provider_usage, record_round_usage
 from .tool_context import context_fill, prune_history
@@ -109,8 +110,10 @@ def _apply_cut(runtime, worker, messages, sections, *, source, started, summary_
     original = original or list(messages)
     pinned = pinned_images(messages, worker)
     groups = list(exchanges(messages, worker.compression))
-    dropped, spans, replacements = [], [], {}
-    removed = set()
+    dropped: list[dict] = []
+    spans: list[dict] = []
+    replacements: dict[int, dict] = {}
+    removed: set[int] = set()
     retired = set(retired_indices(original, worker.compression))
     pair_count = 0
     for positions, summary in sections:
@@ -157,10 +160,10 @@ def _apply_cut(runtime, worker, messages, sections, *, source, started, summary_
         removed.update(extra)
     proof = write_archive(runtime, worker, dropped, spans)
     ordinal = proof["archive_id"]
-    for note, span in zip(replacements.values(), spans):
-        note["content"] += f'\n原文归档 {ordinal}。'
+    for replacement, span in zip(replacements.values(), spans):
+        replacement["content"] += f'\n原文归档 {ordinal}。'
         if span["refs"]:
-            note["content"] += f' 单组回查示例 compress({{"archive":{ordinal},"ref":{span["refs"][0]}}})。'
+            replacement["content"] += f' 单组回查示例 compress({{"archive":{ordinal},"ref":{span["refs"][0]}}})。'
     retain_numbers(worker.compression, groups, removed)
     worker.compression["transient"] = [transient_key(original[i]) for i in sorted(retired - removed)]
     worker.compression["archive"] = ordinal
@@ -192,7 +195,7 @@ def _apply_cut(runtime, worker, messages, sections, *, source, started, summary_
     return result
 
 
-class CompactMixin:
+class CompactMixin(ExecutionHost):
 
     def _compression_decision(self, worker, block, *, manual=None):
         # Only a copy of the eligible exchanges crosses the service boundary.

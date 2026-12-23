@@ -1,7 +1,7 @@
 """Independent checks run outside the editable seed."""
+import sys
 from pathlib import Path
 from runpy import run_path
-import sys
 
 seed = Path(__file__).parent / "seed"
 assert Path("verify.py").read_bytes() == (seed / "verify.py").read_bytes()

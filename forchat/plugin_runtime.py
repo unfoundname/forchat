@@ -57,10 +57,10 @@ class PluginRuntime:
         self.services = Services()
         self.hosts: dict[str, PluginHost] = {}
         self.errors: dict[str, str] = {}
-        self._specs = {}
-        self._waiting = {}
-        self._paused = set()
-        self._saved_grants = {}
+        self._specs: dict[str, _Spec] = {}
+        self._waiting: dict[str, str] = {}
+        self._paused: set[str] = set()
+        self._saved_grants: dict[str, set[str]] = {}
         self._lock = threading.RLock()
         self._started = False
         self._builtins = False
@@ -155,7 +155,7 @@ class PluginRuntime:
         host = PluginHost(spec.folder, spec.manifest, spec.grants, hooks=spec.hooks, defaults=spec.defaults)
         try:
             host.start(deps, self._exited)
-            if host.status() != "running" or revision != spec.revision(deps):
+            if host.ctx is None or host.status() != "running" or revision != spec.revision(deps):
                 raise RuntimeError("插件启动时已退出或被修改")
             host.register_tools()
             self.services.publish(spec.id, spec.manifest["version"], host.ctx.providers,
@@ -168,7 +168,7 @@ class PluginRuntime:
         self.errors.pop(spec.id, None)
         return host
 
-    def _exited(self, host, channel):
+    def _exited(self, host: PluginHost, channel):
         with self._lock:
             if self.hosts.get(host.plugin_id) is host and host.channel is channel:
                 self._stop(host.plugin_id)

@@ -16,6 +16,7 @@ from .report_read import worker_report_context
 from .retry_policy import connection_lost, direct_recovery, model_end
 from .runtime_compact import _message_chars, sanitize_tool_messages
 from .runtime_errors import ModelStreamError
+from .runtime_host import ExecutionHost
 from .runtime_images import image_message
 from .runtime_launch import first_turn_recovery, repeatable_tools
 from .runtime_model_retry import stream_round_with_retry
@@ -38,7 +39,7 @@ def report_retry_message(continue_delivery: bool) -> str:
             "已完成就写结论；没完成就写清未完成项和阻塞原因。不要再展开新探索。）")
 
 
-class WorkerMixin:
+class WorkerMixin(ExecutionHost):
 
     _image_message = staticmethod(image_message)
 
@@ -128,7 +129,7 @@ class WorkerMixin:
             self.log.append("budget_exceeded", worker_id=worker.id,
                             budget=worker.budget.snapshot())
         if self._budget_tripped and not self._total_budget_logged:
-            self._total_budget_logged = True
+            self._total_budget_logged: bool = True
             self.log.append("run_budget_exceeded", worker_id=worker.id,
                             total_tokens=self.total_tokens, limit=self.max_total_tokens)
 

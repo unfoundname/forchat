@@ -19,6 +19,7 @@ from .dispatch_paths import CURRENT_BRIEF, handoff_briefs
 from .dispatch_plan import dispatch_preflight_view
 from .integration import INTEGRATION_FORMAT, top_level_owner
 from .model_tools import consider_delegation
+from .runtime_host import WorkflowHost
 from .runtime_updates import contract_context, saved_context
 from .visual_evidence import preview_entries
 from .workflow_gates import (
@@ -87,7 +88,7 @@ def _base_system(role: str, tools: tuple[str, ...], spawn_text: str, explicit_to
     return model_text(system)
 
 
-class PromptMixin:
+class PromptMixin(WorkflowHost):
 
     def _truncation_notice(self, worker, template, *, attempt=1):
         prefix = "上一条响应被 max_tokens 截断。"
@@ -310,7 +311,7 @@ class PromptMixin:
             if leaf:
                 system += ("本轮是复验，你本人核对交给你的目标，不能再派下级。只在自己的工作树取证，"
                            "不得修改产品、提交文件或重打包。直接用 run_checks 和 report 交回结果。\n")
-            if binding.get("preparation_only") and (owner := self.workers.get(worker.parent_id)):
+            if binding.get("preparation_only") and (owner := self.workers.get(worker.parent_id or "")):
                 targets = [c for c in (owner.dispatch_preflight or {}).get("acceptance_cases", [])
                            if not c.get("required_image")]
                 system += ("本项只负责隔离准备。下列整合目标供判断缺少哪些检查入口，不要逐项复测。"
@@ -326,7 +327,7 @@ class PromptMixin:
             if tpl.coordination_only:
                 system += ("整合优先复用已提交的测试。一条检查已断言多个结果时，用 covers 数组列出对应验收项原名，"
                            "不必为名称逐项编写新入口。跨负责人合跑时须逐项输出联调结果，逐项填写结论。\n")
-            if tpl.dispatch_acceptance == "review" and (owner := self.workers.get(worker.parent_id)):
+            if tpl.dispatch_acceptance == "review" and (owner := self.workers.get(worker.parent_id or "")):
                 # A coordinator's summary is useful provenance, never the final
                 # user instruction for the independent reader.
                 assignment = owner.task

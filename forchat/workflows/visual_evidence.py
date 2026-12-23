@@ -45,7 +45,7 @@ def captured_states(runtime, worker, result):
 def _capture_window(runtime, worker):
     """Repeated checks of identical files and baseline keep the first valid capture window."""
     first = started = previous = None
-    captures = {}
+    captures: dict[str, tuple[dict, dict | None, bool]] = {}
     for event in runtime.log.iter_events():
         if event.get("worker_id") != worker.id or event.get("delivery", 1) != worker.delivery:
             continue
@@ -172,7 +172,8 @@ def preview_entries(runtime, worker):
         return {}
     _, measured = _capture_window(runtime, parent)
     directory = binding.get("tool_directory") or "."
-    validated, entries = {}, {}
+    validated: dict[int, bool] = {}
+    entries: dict[str, str] = {}
     for image, name in names.items():
         if image not in measured:
             continue
@@ -218,7 +219,9 @@ def required_image_problem(runtime, worker, captures=None):
         return "缺少本轮候选的检查记录。"
     directory = binding.get("slice_checkout") or binding.get("tool_directory") or "."
     base = runtime.workspace.root / directory
-    missing, unread, validated = [], [], {}
+    missing: list[str] = []
+    unread: list[str] = []
+    validated: dict[int, bool] = {}
     for relative in images:
         try:
             validate_image_path(relative)
@@ -229,7 +232,7 @@ def required_image_problem(runtime, worker, captures=None):
             data = read_regular_file(path, 32 * 1024 * 1024)
             if not data or not valid_png(io.BytesIO(data)):
                 return f"无法核验 PNG 截图：{relative}"
-            if require_capture:
+            if require_capture and workflow is not None:
                 record, rendered, checked = measured.get(relative, ({}, None, False))
                 if (getattr(workflow.workers[workflow.entry], "coordination_only", False)
                         and _from_other_checkout(rendered, directory)):

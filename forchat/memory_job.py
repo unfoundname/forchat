@@ -69,7 +69,9 @@ class _THREAD_ENTRY(ctypes.Structure):
     ]
 
 
-_kernel32 = ctypes.WinDLL("kernel32", use_last_error=True) if sys.platform == "win32" else None
+_kernel32 = None
+if sys.platform == "win32":
+    _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 if _kernel32 is not None:
     _kernel32.CreateJobObjectW.argtypes = [w.LPVOID, w.LPCWSTR]
     _kernel32.CreateJobObjectW.restype = w.HANDLE
@@ -102,6 +104,8 @@ if _kernel32 is not None:
 
 
 def _failed(operation: str) -> MemoryJobError:
+    if sys.platform != "win32":
+        return MemoryJobError(f"{operation} requires Windows")
     return MemoryJobError(f"{operation} failed (WinError {ctypes.get_last_error()})")
 
 
@@ -217,6 +221,8 @@ def process_ids(job) -> set[int]:
         ok = _kernel32.QueryInformationJobObject(
             job, JOB_OBJECT_BASIC_PROCESS_ID_LIST, data, ctypes.sizeof(data), None
         )
+        if sys.platform != "win32":
+            raise _failed("QueryInformationJobObject")
         error = ctypes.get_last_error()
         assigned, returned = (w.DWORD * 2).from_buffer(data)
         if ok and returned == assigned and returned <= capacity:

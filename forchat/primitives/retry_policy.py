@@ -103,7 +103,7 @@ def repair_batches(findings, owners):
     Unverified or shared goals require a coordinator's diagnosis. Never fan
     them out speculatively, or repeat the whole assignment.
     """
-    batches = {}
+    batches: dict[tuple[str, int], dict[str, str]] = {}
     for name, result in findings.items():
         available = owners.get(name, {})
         if result.get("status") != "failed" or len(available) != 1:

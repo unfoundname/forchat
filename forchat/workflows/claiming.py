@@ -60,7 +60,7 @@ def capability_fit(card, templates, *, adjustments=None):
         for name, delta in adjustments.items():
             if scores[name] or len(profiles[name] & intent) >= 2:
                 adjusted[name] += delta
-    first, second = sorted(scores, key=adjusted.get, reverse=True)[:2]
+    first, second = sorted(scores, key=adjusted.__getitem__, reverse=True)[:2]
     margin = adjusted[first] - adjusted[second]
     lead = scores[first] - max(score for name, score in scores.items() if name != first)
     if scores[first] >= 3 and (margin >= 2 or (lead >= 2 and margin >= 1)):
@@ -180,7 +180,7 @@ def board_action(runtime, worker, tpl, args):
     board = runtime._board
     mailbox = runtime._mailbox(worker.id)
     started = time.monotonic()
-    yielded = set()
+    yielded: set[str] = set()
     with runtime._lock:
         offered = {v["id"]: v for v in board.cards.values() if v["batch"] == batch}
         offered.update({v["id"].split("/")[-1]: v for v in list(offered.values())})

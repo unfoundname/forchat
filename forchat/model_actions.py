@@ -93,7 +93,7 @@ def choices(name, operations):
 def action_spec(name, functions):
     options = choices(name, functions)
     field = "view" if name == "inspect" else "action"
-    props = {field: {"type": "string", "enum": list(options)}}
+    props: dict[str, dict] = {field: {"type": "string", "enum": list(options)}}
     required = []
     if name == "browser":
         if set(options) - {"diff"}:

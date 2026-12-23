@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+from collections.abc import Callable
 from functools import partial
 from subprocess import SubprocessError
 
@@ -250,9 +251,9 @@ class ToolsMixin(MemoryToolsMixin, WaitMixin):
         if command:
             command_root = worker_root(worker, self.workspace)
             if blocked := command_output_problem(command_root, command, self.guard, worker.scope):
-                path, reason = blocked
-                self.log.append("tool_denied", worker_id=worker.id, delivery=worker.delivery, tool=name, tool_call_id=call.get("id"), path=path, reason=reason)
-                return record_result(name, f"错误：输出不可写 {path}：{reason}")
+                path, refusal_reason = blocked
+                self.log.append("tool_denied", worker_id=worker.id, delivery=worker.delivery, tool=name, tool_call_id=call.get("id"), path=path, reason=refusal_reason)
+                return record_result(name, f"错误：输出不可写 {path}：{refusal_reason}")
             if tree and not command.outputs:
                 args = {**args, "cwd": tree}
                 call = {**call, "arguments": json.dumps(args, ensure_ascii=False)}
@@ -286,7 +287,7 @@ class ToolsMixin(MemoryToolsMixin, WaitMixin):
         if name == "glob" and name in self.external and empty_dispatch_search(self.worktree_factory, args):
             return record_result(name, "（命中 0 个文件，本轮尚未创建工作树）", value={"paths": [], "truncated": False})
 
-        handler = {
+        handlers: dict[str, Callable] = {
             "compress": partial(self._tool_compress, messages=messages),
             "board":partial(board_action,self),
             "run_code":run_program,
@@ -316,7 +317,8 @@ class ToolsMixin(MemoryToolsMixin, WaitMixin):
             "decide_contract_change": self._tool_decide_contract_change,
             "check_contract_coverage": self._tool_check_contract_coverage,
             "send_worker": self._tool_send_worker,
-        }.get(name)
+        }
+        handler = handlers.get(name)
         context = (
             self.worker_context(worker.id)
             if self.worker_context is not None
@@ -331,7 +333,11 @@ class ToolsMixin(MemoryToolsMixin, WaitMixin):
                                        formal=plan is not None)
         originals = before_delivery(self, worker, args) if plan and name == "bash" else {}
         implementation = self.external.get(operation) if handler is None else None
-        if handler is None and not implementation:
+        if handler is not None:
+            invoke = partial(handler, worker, tpl, args)
+        elif implementation:
+            invoke = partial(invoke_operation, implementation[1], public, operation, call["arguments"] or "{}", tpl)
+        else:
             return f"错误：工具 {operation} 没有实现"
 
         def perform():
@@ -339,10 +345,7 @@ class ToolsMixin(MemoryToolsMixin, WaitMixin):
             if plan and plan.seed:
                 stage = seed_context(self.workspace.root, args["command"])
             with context, visual_worktree_scope(tree), stage, scope as execution, command_scope(operation):
-                if handler is None:
-                    value = invoke_operation(implementation[1], public, operation, call["arguments"] or "{}", tpl)
-                else:
-                    value = handler(worker, tpl, args)
+                value = invoke()
             return value, execution
 
         def settle(pair, record_result=record_result):
@@ -375,7 +378,7 @@ class ToolsMixin(MemoryToolsMixin, WaitMixin):
                 result = precheck.finish(self, worker, args, result, (execution or {}).get("check_items"))
             if not early and name in ("run_checks", "wait_workers") and not result.startswith("错误"):
                 result += review_after_verification(self, worker, tpl)
-            if command and command.reuse_outputs and command.current_outputs(command_root) is None:
+            if command and command.reuse_outputs and (command_root is None or command.current_outputs(command_root) is None):
                 execution["outcome"]["passed"] = False
                 self.log.append("command_outputs_mismatch", worker_id=worker.id, tool=name, paths=list(command.outputs))
                 result = "错误：命令没有生成与声明 SHA-256 一致的完整文件。\n" + result
@@ -397,7 +400,7 @@ class ToolsMixin(MemoryToolsMixin, WaitMixin):
         state = preflight.get("check_receipt_state")
         workspace = worker_root(worker, self.workspace)
         expected = preflight.get("check_scope_baseline") or handoff.get("baseline")
-        if (not expected or not handoff_receipt_current(workspace, state, expected_baseline=expected)
+        if (not expected or not isinstance(state, dict) or not handoff_receipt_current(workspace, state, expected_baseline=expected)
                 or any(handoff.get(key) != state[key] for key in ("baseline", "candidate_files"))):
             raise ValueError("交付清单的验收回执已失效或与工作流声明不一致")
         paths = [*state["candidate_files"], *state["baseline_files"], *(item["script"] for item in state["checks"])]

@@ -27,10 +27,15 @@ from ..primitives.worker_events import (
 )
 from ..primitives.workspace import worker_workspace
 from .delivery.workbench_revision import apply_workbench_revision
+from .runtime_host import WorkflowHost
 from .runtime_updates import restore_work_updates
 
 
-class StateMixin:
+class StateMixin(WorkflowHost):
+
+    _input_seq: int
+    _seq: int
+    _restore_revision: list[tuple] | None
 
     def _validate_service_bindings(self, target=None):
         """A direct/CLI resume must honor the same per-worker identity as a server resume."""
@@ -50,16 +55,17 @@ class StateMixin:
         view = project_worker_events(events)
         self._board=view.board
         launches = restore_dispatch_evidence(self, events, view)
-        phase_start = activity = None
-        queued_inputs = {}
+        phase_start: float | None = None
+        activity = 0.0
+        queued_inputs: dict[str, list[dict]] = {}
         delivery_history = RunDeliveryProjection()
-        published_artifacts = {}
+        published_artifacts: dict[tuple[str, int], list[str]] = {}
         command_plans = {}
         for event in events:
             delivery_history.apply(event)
             if event["type"] == "worker_artifact_written":
-                key = (event["worker_id"], event.get("delivery", 1))
-                published_artifacts.setdefault(key, []).append(event["path"])
+                receipt_id = (event["worker_id"], event.get("delivery", 1))
+                published_artifacts.setdefault(receipt_id, []).append(event["path"])
             if event["type"] == "command_plan_bound":
                 command_plans[event["worker_id"]] = (event["delivery"], event["command_plan"])
             if event.get("type") in ("user_steering_queued", "worker_message_queued") and event.get("input_seq"):
@@ -78,7 +84,8 @@ class StateMixin:
                     self._elapsed_before = float(event.get("elapsed", 0))
                 else:
                     self._elapsed_before += float(event.get("elapsed", 0))
-                phase_start = activity = None
+                phase_start = None
+                activity = 0.0
                 for key in ("hard_stop_count", "contract_violation_count"):
                     field = "budget_hard_stops" if key == "hard_stop_count" else "contract_violations"
                     value = int(event.get(field, 0))
@@ -175,7 +182,7 @@ class StateMixin:
                 if item.status in ('done', 'failed') and not model_interruption(row, view):
                     item.delivery += 1
                     if (unread[0].get("kind") == "message"
-                            and self._is_control_sender(item, unread[0].get("sender"))):
+                            and self._is_control_sender(item, unread[0].get("sender", "host"))):
                         item.task = unread[0]["text"]
                 item.status, item.report = 'interrupted', None
                 for message in unread:
@@ -357,7 +364,7 @@ class StateMixin:
             messages: list[dict] = []
             round_no = 0
             reported = False
-            execution = {}
+            execution: dict = {}
             published_tools = None
             with path.open("rb") as handle:
                 for line in handle:

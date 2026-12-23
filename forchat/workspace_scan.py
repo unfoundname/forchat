@@ -108,7 +108,7 @@ def iter_files(base: Path, pattern: str = "**/*", max_bytes: int | None = MAX_BY
         return
     root = base.resolve()
     recursive = parts[:1] == ("**",) and len(parts) > 1 and "**" not in parts[1:]
-    tail = Path(*parts[1:]) if recursive else None
+    tail = str(Path(*parts[1:])) if recursive else ""
     paths = _walk(base, skip_dir) if recursive else base.glob(pattern)
     for path in paths:
         if recursive and pattern != "**/*" and not path.relative_to(base).match(tail):

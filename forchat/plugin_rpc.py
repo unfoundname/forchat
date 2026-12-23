@@ -20,8 +20,8 @@ class Channel:
         self.closed = threading.Event()
         self._lock = threading.Lock()
         self._write = threading.Lock()
-        self._pending = {}
-        self._jobs = {}
+        self._pending: dict[str, queue.SimpleQueue[dict]] = {}
+        self._jobs: dict[str, threading.Event] = {}
 
     def send(self, item):
         line = json.dumps(item, ensure_ascii=False, allow_nan=False) + "\n"
@@ -98,7 +98,8 @@ class Channel:
                 self.send(result)
 
     def stream(self, method, data, *, timeout=30, cancel=None):
-        key, target = uuid4().hex, queue.SimpleQueue()
+        key = uuid4().hex
+        target: queue.SimpleQueue[dict] = queue.SimpleQueue()
         with self._lock:
             if self.closed.is_set():
                 raise RuntimeError("插件已退出")

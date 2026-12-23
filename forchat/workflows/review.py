@@ -60,7 +60,10 @@ def required_review_problem(runtime, worker, template: str, *, view=None, scoped
         return "缺少本轮交付的运行记录。"
     phase_start = -1 if scoped_history and worker.parent_id is not None else view.phase_start
     boundary = max(phase_start, parent["start_order"], parent["created_order"], parent["review_edit_order"])
-    review_owner, delegated_end, reviews, executions = {worker.id: None}, {}, [], []
+    review_owner: dict[str, str | None] = {worker.id: None}
+    delegated_end: dict[str, int] = {}
+    reviews: list[dict] = []
+    executions: list[tuple] = []
     for child in sorted(runtime.workers.values(), key=lambda item: item.depth):
         if child.parent_id not in review_owner:
             continue

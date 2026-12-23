@@ -14,6 +14,7 @@ import sys
 import tempfile
 import urllib.parse
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +48,7 @@ def _public_address(host: str, port: int) -> str:
     if host.lower() in {"localhost", "localhost.localdomain"}:
         raise PluginValidationError("plugin URL must not target localhost")
     try:
-        addresses = sorted({item[4][0] for item in socket.getaddrinfo(host, port)})
+        addresses = sorted({item[4][0] for item in socket.getaddrinfo(host, port) if isinstance(item[4][0], str)})
     except OSError as exc:
         raise PluginValidationError(f"cannot resolve plugin host: {exc}") from exc
     if not addresses:
@@ -60,6 +61,9 @@ def _public_address(host: str, port: int) -> str:
 
 
 class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    _create_connection: Callable[..., socket.socket]
+    source_address: tuple[str, int] | None
+    _context: ssl.SSLContext
     def __init__(self, address: str, port: int, server_hostname: str) -> None:
         super().__init__(address, port, timeout=30, context=ssl.create_default_context())
         self._server_hostname = server_hostname

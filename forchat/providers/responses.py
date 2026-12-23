@@ -78,7 +78,7 @@ def _final(response):
         raise RuntimeError("OpenAI Responses 请求未完整返回")
     # Only the completed response is authoritative. Argument deltas can be
     # interleaved, repeated in done events, or interrupted mid-JSON.
-    calls = []
+    calls: list[dict] = []
     for item in response.get("output", ()):
         if item["type"] != "function_call":
             continue
@@ -170,7 +170,7 @@ def response_chunks(stream):
             elif kind in ("response.completed", "response.incomplete"):
                 response = event["response"]
                 delta, finish = _final(response)
-                chunk = {"choices": [{"delta": delta, "finish_reason": finish}]}
+                chunk: dict = {"choices": [{"delta": delta, "finish_reason": finish}]}
                 if response.get("usage"):
                     chunk["usage"] = _usage(response["usage"])
                     if "incremental" in event:

@@ -68,7 +68,7 @@ _NAME = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.:-]*\Z")
 _BLOCKED = {".worktrees", ".git", "node_modules", "forchat-input"}
 _VITEST_OPTIONS = {"--environment": {"jsdom", "node", "happy-dom"},
                    "--exclude": {"**/.worktrees/**", "**/node_modules/**"}}
-_PARENT_PACKAGES = ContextVar("development_parent_packages", default=None)
+_PARENT_PACKAGES: ContextVar[tuple[Path, Path] | None] = ContextVar("development_parent_packages", default=None)
 
 
 @contextmanager
@@ -284,8 +284,8 @@ def imports_packages(root, inputs):
 
 def package_baselines(root, work, argv):
     for directory in package_directories(root, work):
-        for name in ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "pnpm-workspace.yaml"):
-            path = directory / name
+        for manifest in ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "pnpm-workspace.yaml"):
+            path = directory / manifest
             if path.is_file():
                 yield path.relative_to(root).as_posix()
     name = "test" if argv == ["test"] else argv[2] if argv[0] in ("npm", "pnpm") else None

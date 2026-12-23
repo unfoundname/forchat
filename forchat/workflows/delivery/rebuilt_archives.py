@@ -57,7 +57,7 @@ def keep_signed_archives(root, originals, log):
         try:
             target = ordinary_project_file(root, Path(name))
             data = read_regular_file(target, len(original)) if target else None
-            if not data or data == original or not _only_entry_times_changed(original, data):
+            if target is None or not data or data == original or not _only_entry_times_changed(original, data):
                 continue
             digest = sha256(data).hexdigest()
             saved = log.artifact(f"rebuild-{digest}.zip", data, preserve_versions=True)

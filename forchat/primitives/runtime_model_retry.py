@@ -62,7 +62,7 @@ class _ConnectionGate:
                 self.next_try = now + retry_delay(self.failures)
             elif self.probe != worker.id:
                 return
-            elif received:
+            elif received and self.offline_at is not None:
                 runtime.log.append(
                     "model_reconnected",
                     worker_id=worker.id,

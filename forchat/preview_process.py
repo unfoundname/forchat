@@ -8,10 +8,12 @@ import subprocess
 from collections import deque
 from dataclasses import dataclass, field
 from http.client import HTTPConnection, HTTPException
+from io import BufferedReader, TextIOWrapper
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import RLock, Thread
 from time import monotonic
+from typing import cast
 
 from . import exec as processes
 from .env_scrub import clean_environ
@@ -78,8 +80,8 @@ class Preview:
         if self.process.stdout is None:
             return
         decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
-        with self.process.stdout as stream:
-            while chunk := stream.buffer.read1(4096):
+        with cast(TextIOWrapper, self.process.stdout) as stream:
+            while chunk := cast(BufferedReader, stream.buffer).read1(4096):
                 with self.lock:
                     self.lines.append(decoder.decode(chunk))
             with self.lock:

@@ -67,7 +67,7 @@ def _python_search_terms(body):
             continue
         term = call.args[0]
         if (not isinstance(term, ast.Constant) or not isinstance(term.value, str)
-                or term.lineno != term.end_lineno or not _RAW_STOP.search(term.value)):
+                or term.end_col_offset is None or term.lineno != term.end_lineno or not _RAW_STOP.search(term.value)):
             continue
         line = lines[term.lineno-1]
         lines[term.lineno-1] = (line[:term.col_offset] + b" " * (term.end_col_offset-term.col_offset)

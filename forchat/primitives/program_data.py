@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import operator
 import re
+from collections.abc import Callable
 
 from ..text import read_page
 from ..tool_output import ToolOutput
@@ -30,7 +31,7 @@ def _pattern_call(target, name, args):
     return namespace_call("re", name, [pattern, *args], fixed_flags=flags)
 
 
-METHODS = {
+METHODS: dict[str, Callable] = {
     "union": set.union,
     "start": lambda match, index=0: _offset(match, index, 0),
     "end": lambda match, index=0: _offset(match, index, 1),
@@ -90,7 +91,7 @@ def _field(value, key, *default):
     return result_field(value,key)
 
 
-FUNCTIONS = {
+FUNCTIONS: dict[str, Callable] = {
     "hasattr": _has_field,
     "getattr": _field,
     "data": _data,
@@ -261,6 +262,8 @@ class CompiledPattern(tuple):
 class PatternMatch(tuple):
     """Store matched text and offsets without retaining the searched input."""
 
+    bounds: tuple[tuple[int, int], ...]
+
     def __new__(cls, match):
         data = super().__new__(cls, (match.group(0), *match.groups()))
         data.bounds = tuple(match.span(i) for i in range(len(data)))
@@ -325,7 +328,8 @@ def namespace_call(namespace, name, args, *, fixed_flags=None):
         if name == "sub" and (not isinstance(args[1], str) or len(args[1]) > 512):
             raise ProgramError("替换文本过长")
         count = pos = volume = 0
-        output = []
+        part: object
+        output: list = []
         for m in compiled.finditer(text, timeout=0.05):
             if extra and name in {"sub", "split"} and count >= extra:
                 break

@@ -1,14 +1,33 @@
 """Bind observed files and directory membership to one delivery."""
 import json
+from dataclasses import dataclass, field
 
 from ...check_evidence import file_fingerprints, read_check_evidence
 from ...check_specs import prepare_check_scope
 from ...command_result import shell_receipt
 from ...input_snapshot import output_tree
+from ..command_scope import ScopedCommand
 from .delivery_offers import check_commands
 
 
+@dataclass(frozen=True)
 class DeliveryEvidence:
+    commit: str = ""
+    commands: tuple[ScopedCommand, ...] = ()
+    pending: str = ""
+    work_pending: bool = False
+    checkable: tuple[tuple[str, ...], ...] = ()
+    output_proofs: dict[str, str] = field(default_factory=dict)
+    reusable: dict[tuple[str,...], ScopedCommand] = field(default_factory=dict)
+
+    outstanding: tuple[str, ...] = ()
+    origins: dict[tuple[str, ...], str] = field(default_factory=dict)
+    producers_pending: tuple[ScopedCommand, ...] = ()
+    records_pending: dict[tuple[str, ...], dict] = field(default_factory=dict)
+    seed: bool = False
+    project_entry: bool = False
+    directories: dict[str, list[str]] = field(default_factory=dict)
+
     def _expanded(self, paths):
         for name in paths:
             yield from self.directories.get(name, (name,))
@@ -78,7 +97,7 @@ class DeliveryEvidence:
     def with_output_candidates(self, args):
         scope = args.get("check_scope") if isinstance(args, dict) else None
         paths = scope.get("candidate_files") if isinstance(scope, dict) else None
-        if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
+        if not isinstance(scope, dict) or not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
             return args
         candidates = dict.fromkeys(self._expanded(paths))
         for entry in self.commands:

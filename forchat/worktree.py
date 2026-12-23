@@ -19,7 +19,7 @@ FROZEN_INPUT_SUBJECT = "Frozen project input"
 DEFAULT_PROJECT_GIT_IDENTITY = (("user.name", "ForChat"), ("user.email", "run@forchat.invalid"))
 # Every host observation must use the same Git objects. A project's local
 # replacement refs may affect a user's own shell, never an acceptance receipt.
-_GIT_OPTIONS = ("--no-replace-objects",)
+_GIT_OPTIONS: tuple[str, ...] = ("--no-replace-objects",)
 if os.name == "nt":
     _GIT_OPTIONS += ("-c", "core.longpaths=true")
 
@@ -54,7 +54,7 @@ def git_at(repo: Path, *args: str, timeout: float, cwd: Path | None = None):
         stages = [line for line in diagnostic.splitlines() if line.startswith("FORCHAT_GIT_STAGE ")]
         raise GitQueryTimeout(exc, time.perf_counter()-started, cwd or repo, stages) from exc
     lines = result.stderr.splitlines(keepends=True)
-    result.sandbox_stages = [line.strip() for line in lines if line.startswith("FORCHAT_GIT_STAGE ")]
+    setattr(result, "sandbox_stages", [line.strip() for line in lines if line.startswith("FORCHAT_GIT_STAGE ")])
     result.stderr = "".join(line for line in lines if not line.startswith("FORCHAT_GIT_STAGE "))
     return result
 
@@ -238,7 +238,7 @@ class GitWorktreeFactory:
         index = 0
         while True:
             key = sha256(os.fsencode(checkout)).hexdigest()[:20]
-            entry = {"checkout": checkout.relative_to(self.repo).as_posix()} if checkout.is_relative_to(self.repo) else {"checkout": str(checkout)}
+            entry: dict = {"checkout": checkout.relative_to(self.repo).as_posix()} if checkout.is_relative_to(self.repo) else {"checkout": str(checkout)}
             if checkout.exists() or checkout.is_symlink():
                 base = base or self.revision(origin)
                 try:

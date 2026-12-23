@@ -10,8 +10,7 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from forchat.app_paths import app_runs_dir
 from forchat.primitives import Replay, Runtime, WorkflowDef

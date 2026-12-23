@@ -222,7 +222,7 @@ def worker_tool_paths(binding, name, args, *, shell_dir=None, project=None, fact
         return {**args, "cwd": shell_dir}
     if name in {"page_screenshot", "page_interact", "page_layout", "page_outline", "page_components",
                 "page_element_screenshot"}:
-        fields = ("path", "output")
+        fields: tuple[str, ...] = ("path", "output")
     elif name in {"image_crop", "image_validate"}:
         fields = ("path", "output")
     elif name in {"image_diff", "image_palette"}:
@@ -388,7 +388,7 @@ def _bind_dispatch_files(args, bind, *, shared_baselines=()):
             return
         if not isinstance(mapping[field], list):
             raise ValueError(f"{field} 须为路径数组")
-        bound = []
+        bound: list[str | dict] = []
         for item in mapping[field]:
             if field == "baseline_files" and isinstance(item, str) and item in shared_baselines:
                 bound.append(Path(item).as_posix())

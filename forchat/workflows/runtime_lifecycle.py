@@ -18,11 +18,12 @@ from ..primitives.runtime_recovery import journal_revision, refresh_durable_stat
 from ..primitives.scheduler import Scheduler
 from ..primitives.schema import text
 from ..primitives.store import EventLog
-from ..primitives.types import Report, WorkerInstance
+from ..primitives.types import Report, Status, WorkerInstance
 from ..primitives.workspace import delivery_output_fields, worker_root
 from .delivery.delivery_commands import delivery_plan
 from .delivery.delivery_records import reconcile_delivery_record
 from .report_guard import preserved_report
+from .runtime_host import WorkflowHost
 from .runtime_updates import append_resume_updates, pending_context
 from .self_repair import last_repair_report
 from .slice_check_scope import refresh_review_baseline
@@ -49,7 +50,17 @@ def resume_options(*, additional_tokens=0, wall_seconds=None, until_complete=Fal
     return options
 
 
-class LifecycleMixin:
+class LifecycleMixin(WorkflowHost):
+    _root_id: str | None
+    _restore_revision: list[tuple] | None
+    _recovering_children: tuple[WorkerInstance, ...]
+    _total_budget_logged: bool
+    _run_active: bool
+    scheduler: Scheduler
+    run_deadline: float | None
+    max_wall_seconds: float
+    soft_wall_seconds: float
+
     def round_limit(self, template):
         return self._round_limits.get(template.name, template.max_rounds)
 
@@ -155,7 +166,7 @@ class LifecycleMixin:
                 refresh_durable_state(self)
             self._validate_service_bindings()
             self.validate_round_limits(options.get("round_limits", {}))
-            root = self.workers.get(self._root_id)
+            root = self.workers.get(self._root_id) if self._root_id else None
             if root is None:
                 return self._start_phase(task or "继续原任务")
             if root.status == "killed":
@@ -406,6 +417,7 @@ class LifecycleMixin:
             worker.report.unresolved.append(f"worker 结束原因：{reason}")
         if reason in ("partial_stream", "report_stalled"):
             worker.report.verdict = "FAIL"
+        status: Status
         if reason == "stopped":
             status = "killed"
         elif reported and getattr(worker.report, "verdict", "PASS") == "PASS":

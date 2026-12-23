@@ -91,7 +91,7 @@ def _report_page(target, args):
     total = len(items)
     if index > total or (index == total and start):
         return "错误：分页位置超出报告范围。"
-    entries = []
+    entries: list[dict] = []
 
     def encode(next_index, next_start):
         nxt = (_page_request(target.id, target.delivery, field, next_index, next_start)

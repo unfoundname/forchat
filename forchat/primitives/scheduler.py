@@ -18,7 +18,7 @@ class Scheduler:
         self._pool = ThreadPoolExecutor(max_workers=sys.maxsize, thread_name_prefix="worker")
         self._condition = threading.Condition()
         self._local = threading.local()
-        self._queue = deque()
+        self._queue: deque[tuple[Future, Callable]] = deque()
         self._slots = 0
         self._parked = 0
         self._returning = 0
@@ -27,7 +27,7 @@ class Scheduler:
         self.running = self.pending = self.peak = self.submitted = 0
 
     def submit(self, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Future:
-        future = Future()
+        future: Future = Future()
         with self._condition:
             if self._closed:
                 raise RuntimeError("cannot schedule new futures after shutdown")
@@ -50,7 +50,7 @@ class Scheduler:
                 self._condition.notify_all()
 
     def _dispatch(self, granted=False):
-        failed = []
+        failed: list[tuple[Future, BaseException]] = []
         with self._condition:
             while self._queue and self._slots + self._returning < self.max_concurrent:
                 if self._queue[0][0].cancelled():

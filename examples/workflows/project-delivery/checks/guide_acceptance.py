@@ -13,10 +13,9 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 from forchat.check_evidence import _digest, candidate_fingerprints
+from forchat.tools import visual_reuse
 from forchat.tools.page_interact import capture_motion
 from forchat.tools.page_layout import _launch
-from forchat.tools import visual_reuse
-
 
 TOGGLE = '[data-testid="guide-toggle"]'
 DRAWER = '[data-testid="guide-drawer"]'

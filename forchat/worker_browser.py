@@ -1,10 +1,12 @@
 """Keep synchronous browser objects on their owning thread for one worker delivery."""
+from __future__ import annotations
+
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar, copy_context
 
-_WORKER = ContextVar("worker_browser", default=None)
-_ACTIVE = ContextVar("browser_request", default=None)
+_WORKER: ContextVar[_Session | None] = ContextVar("worker_browser", default=None)
+_ACTIVE: ContextVar[_Session | None] = ContextVar("browser_request", default=None)
 
 
 class _Session:

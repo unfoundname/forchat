@@ -231,7 +231,7 @@ def bind_slice_check_plan(runtime, worker, template, args):
             raise ValueError("须提供非空的 acceptance_cases")
         project = runtime.workspace.root
         directory, tree = _check_tree(runtime, worker)
-        probes = {}
+        probes: dict = {}
         scope = _resolve_scope(runtime, worker, template, declared, cases, directory, tree, probes=probes)
         if local:
             # Development results describe bytes on disk, not a Git commit.

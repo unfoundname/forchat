@@ -83,7 +83,7 @@ def shared_inputs(args):
 def unpublished_inputs(item, tracked, changed):
     if not isinstance(item, dict):
         return []
-    files = []
+    files: list[str | None] = []
     shared = shared_inputs(item)
     for field in ("required_inputs", "required_reads"):
         entries = item.get(field, [])

@@ -196,7 +196,10 @@ class RunDeliveryProjection:
 
     def result(self, view: WorkerEventView, run_dir: Path) -> dict:
         report = view.latest_report(root_only=True) or {}
-        files, checks, handoffs, manifests = {}, [], [], []
+        files: dict = {}
+        checks: list[dict] = []
+        handoffs: list[dict] = []
+        manifests: list[dict] = []
         published_hashes = {}
         root = view.current_root() or {}
         for worker, row in view.workers.items():
@@ -234,7 +237,7 @@ class RunDeliveryProjection:
             handoff = ((row["created"] or {}).get("dispatch_preflight") or {}).get("check_receipt")
             matched = False
             if isinstance(handoff, dict):
-                source = view.workers.get(handoff.get("worker_id"), {})
+                source = view.workers.get(handoff.get("worker_id") or "", {})
                 source_report = source.get("report") or {}
                 source_check = self._checks.get((source.get("id"), source.get("delivery")), {})
                 source_status, proof = _project_check(source_report, source_check, source.get("delivery", 1))

@@ -6,7 +6,6 @@ import json
 import sys
 from pathlib import Path
 
-
 PUBLIC_EXTENSIONS = {
     ".avif", ".css", ".gif", ".htm", ".html", ".ico", ".jpeg", ".jpg", ".js",
     ".json", ".mjs", ".mp3", ".mp4", ".ogg", ".png", ".svg", ".txt", ".webm",

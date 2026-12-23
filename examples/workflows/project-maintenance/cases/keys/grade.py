@@ -2,7 +2,6 @@ import runpy
 import sys
 from pathlib import Path
 
-
 candidate = runpy.run_path("keys.py")
 sample = "  Straße  "
 expected = "strasse" if sys.argv[1] == "fixed" else "Straße"

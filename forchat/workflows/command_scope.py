@@ -60,7 +60,7 @@ def command_output_state(root, case):
 def _declared_outputs(values, reuse) -> tuple[tuple[str, str | None], ...]:
     if type(reuse) is not bool or not isinstance(values, list) or not values:
         raise ValueError("command_scope 需要布尔 reuse_outputs 和非空 outputs")
-    by_path = {}
+    by_path: dict[str, str | None] = {}
     for item in values:
         if reuse:
             try:
@@ -82,10 +82,10 @@ def _declared_outputs(values, reuse) -> tuple[tuple[str, str | None], ...]:
 def parse_command_scope(value, *, merged_offers=False, delivery=False) -> tuple[ScopedCommand, ...]:
     if not isinstance(value, list) or not value:
         raise ValueError("command_scope 必须是非空命令列表")
-    offers = {}
+    offers: dict[tuple[str, ...], list[ScopedCommand]] = {}
     for entry in value:
-        outputs = ()
-        inputs = ()
+        outputs: tuple[tuple[str, str | None], ...] = ()
+        inputs: tuple[str, ...] = ()
         preview = None
         if isinstance(entry, dict) and (delivery or merged_offers) and set(entry) == {"command", "preview"}:
             preview = PreviewSpec.parse(entry["preview"], entry["command"])
@@ -110,13 +110,14 @@ def parse_command_scope(value, *, merged_offers=False, delivery=False) -> tuple[
         offers.setdefault(command.argv, []).append(command)
     commands = []
     for group in offers.values():
-        if any(c.preview for c in group):
+        previews = [(c.preview, c) for c in group if c.preview is not None]
+        if previews:
             # For an identical entry point the label is only a local handle.
             # A stable choice also keeps the same preview through a replay.
-            if (not all(c.preview for c in group)
-                    or len({(c.preview.health, c.preview.instances) for c in group}) != 1):
+            if (len(previews) != len(group)
+                    or len({(p.health, p.instances) for p, _ in previews}) != 1):
                 raise ValueError("同一预览命令的用途、健康检查路径或实例数冲突，请核对 preview.health 和 instances")
-            commands.append(min(group, key=lambda c: c.preview.name))
+            commands.append(min(previews, key=lambda entry: entry[0].name)[1])
             continue
         # One producer must explicitly promise every output. Never synthesize
         # a wider command or relax a pinned digest from an unrelated offer.
@@ -134,7 +135,7 @@ def parse_command_scope(value, *, merged_offers=False, delivery=False) -> tuple[
 
 def scoped_command_spec(commands: tuple[ScopedCommand, ...] = ()) -> dict:
     description = "执行本模板获授权的命令并返回回执。按宿主提供的参数数组原样提交。"
-    argv = {"type": "array", "items": {"type": "string"}}
+    argv: dict = {"type": "array", "items": {"type": "string"}}
     if commands:
         argv["enum"] = [list(command.argv) for command in commands]
     if any(command.reuse_outputs for command in commands):

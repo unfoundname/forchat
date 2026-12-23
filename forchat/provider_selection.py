@@ -71,7 +71,7 @@ class ModelClient(RetryProvider):
                 "base_url": inner.base_url,
                 "protocol": binding.provider,
             }
-        self._active = ContextVar("worker_model_client", default=None)
+        self._active: ContextVar[ModelClient | None] = ContextVar("worker_model_client", default=None)
         self._release = None
         if callable(close := getattr(inner, "close", None)):
 
@@ -205,7 +205,7 @@ def _resolve(directory, row, allowed):
     if not isinstance(row, dict) or row.keys() - allowed:
         raise ValueError("未知的 Worker 服务配置")
     row = dict(row)
-    result = {}
+    result: dict = {}
     if "tools" in row:
         tools = row.pop("tools")
         if (

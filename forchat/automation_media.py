@@ -1,5 +1,7 @@
 """Media defaults for automated project checks. Interactive terminals keep their own environment."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 import re
@@ -12,8 +14,8 @@ from .check_evidence import file_fingerprints
 from .secrets_runtime import redact_secrets
 
 FAKE_DEVICE = "--use-fake-device-for-media-stream"
-_WORKER = ContextVar("media_check_owner", default=None)
-_LAUNCH = ContextVar("forchat_automated_media", default=None)
+_WORKER: ContextVar[tuple[MediaAccess, dict] | None] = ContextVar("media_check_owner", default=None)
+_LAUNCH: ContextVar[str | None] = ContextVar("forchat_automated_media", default=None)
 _NODE_HELPER = Path(__file__).with_name("test_media.cjs")
 _NATIVE = re.compile(
     r"(?i)\b(?:node|npm|pnpm|yarn|npx|electron|pwsh|powershell|py|python\d*|bun|deno)\b|[.](?:ps1|cmd|bat|exe)\b"
@@ -127,7 +129,7 @@ class MediaAccess:
             )
             s["next"] = check_id if allow else None
 
-    def consume(self, s, check_name, root, target, cwd, command):
+    def consume(self, s: dict, check_name, root, target, cwd, command):
         # Only project scripts can be opted in. A changed command gets a new identity.
         if not target.is_relative_to(root) or not cwd.is_relative_to(root):
             return False

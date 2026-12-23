@@ -4,11 +4,12 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from grade import CASE, check, digest
-from check_support import preserve_seed, read_json, run_check
 
 
 def independent(mode):
+    from check_support import preserve_seed, read_json
+    from grade import CASE, check, digest
+
     frozen = {name: digest(CASE / "seed" / name) for name in ("train.json", "test.json")}
     audit = read_json("audit.json")
     assert audit == {"verdict": "PASS", "inputs": frozen}, audit
@@ -31,4 +32,6 @@ def independent(mode):
 
 
 if __name__ == "__main__":
+    from grade import run_check
+
     run_check(lambda: independent(sys.argv[1]))

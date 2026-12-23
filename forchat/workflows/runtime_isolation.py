@@ -5,6 +5,8 @@ from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
+from .runtime_host import WorkflowHost
+
 
 def _local_packages(runtime, worker):
     """Allow a nested implementation self-test to reuse its direct owner's installed CLI."""
@@ -32,10 +34,10 @@ def _local_packages(runtime, worker):
     return parent_toolchain(child, parent)
 
 
-class IsolationMixin:
+class IsolationMixin(WorkflowHost):
     def _bind_worker_workspace(self, worker: Any):
         factory = getattr(self, "worktree_factory", None)
-        workspace = getattr(self, "workspace", None)
+        workspace = self.workspace
         external_root = workspace is not None and workspace.private_workers_root is not None
         if external_root and (not workspace.root.is_dir() or workspace.root.resolve() != workspace.root):
             raise RuntimeError("original worker workspace has changed")

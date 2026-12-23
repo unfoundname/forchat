@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import stat
+import sys
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 from uuid import uuid4
@@ -259,7 +260,7 @@ def copy_dependency_tree(source: Path, dest: Path, *, regular_only=False, worksp
 
     shutil.copytree(source, dest, ignore=check_entries)
     for relative, package in links.items():
-        if os.name == "nt":
+        if sys.platform == "win32":
             import _winapi
 
             _winapi.CreateJunction(str(package), str(dest / relative))

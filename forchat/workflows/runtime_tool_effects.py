@@ -48,8 +48,8 @@ def update_worker_display(log, worker, _template, args, *, rename_only):
     ):
         return "错误：只接受 name（1–60 字）" if rename_only else "错误：需要 name（1–60 字）和 action（1–160 字）"
     fields = {key: redact_secrets(" ".join(args[key].split())) for key in limits}
-    fields.setdefault("action", None)  # Older event readers expect this key.
-    log.append("worker_status_updated", worker_id=worker.id, delivery=worker.delivery, **fields)
+    # Older event readers expect an action even for a rename.
+    log.append("worker_status_updated", worker_id=worker.id, delivery=worker.delivery, **{"action": None, **fields})
     from ..powershell_session import worker_shell
     if session := worker_shell():
         session.label = fields["name"]
@@ -156,7 +156,7 @@ def _successful_root_checkout_write(runtime, worker, operation, cwd, result):
     workspace = worker_workspace(runtime, worker)
     try:
         repo = factory.repo.resolve(strict=True)
-        return workspace == repo and (workspace / cwd).resolve(strict=True) == repo
+        return workspace is not None and workspace == repo and (workspace / cwd).resolve(strict=True) == repo
     except (OSError, RuntimeError, ValueError):
         return False
 
@@ -207,7 +207,7 @@ def _scoped_receipt_after_slice_index_write(receipt, operation, checkout, add_pa
     if receipt is None or not receipt.candidates or checkout is None:
         return None
     if _message_commit(operation):
-        explicit_paths = ()
+        explicit_paths: tuple[Path, ...] = ()
     elif (operation[:2] == ["commit", "-m"] and len(operation) > 4 and operation[3] == "--"
           and all(relative_check_path(path) and re.fullmatch(r"[\w ./-]+", path)
                   and Path(path).as_posix() == path and not path.startswith("-")
@@ -230,9 +230,9 @@ def _scoped_receipt_after_slice_index_write(receipt, operation, checkout, add_pa
         staged = git_at(checkout, *inspection, "ls-files", "--stage", "--error-unmatch", "-z", "--", *paths, timeout=15)
         entries = [re.fullmatch(r"(100(?:644|755)) ([0-9a-f]+) 0\t(.+)", row)
                    for row in staged.stdout.rstrip("\0").split("\0")]
-        if staged.returncode or not all(entries) or {entry[3] for entry in entries} != set(paths):
+        if staged.returncode or not all(entries) or {entry[3] for entry in entries if entry} != set(paths):
             return None
-        index = {entry[3]: (entry[1], entry[2]) for entry in entries}
+        index = {entry[3]: (entry[1], entry[2]) for entry in entries if entry}
         # Hash literal working bytes. A configured Git clean filter must not run here.
         raw = git_at(checkout, *inspection, "hash-object", "--no-filters", "--", *paths, timeout=15)
         if raw.returncode or raw.stdout.splitlines() != [index[path][1] for path in paths]:
@@ -270,7 +270,7 @@ def record_tool_effects(runtime, worker, name: str, result: str, args: dict | No
     worker.write_count += int(wrote)
     capture = name in ("page_screenshot", "page_interact")
     path = (args or {}).get("output" if capture else "path")
-    if name == "page_interact" and isinstance((args or {}).get("checkpoints"), dict):
+    if name == "page_interact" and args and isinstance(args.get("checkpoints"), dict):
         path = tuple(args["checkpoints"]) + ((path,) if path else ())
     named_capture = capture and bool(path) and (result.startswith("网页已截取 ") or "@@IMAGE:" in result)
     if wrote and isinstance(path, str) and path not in worker.written_paths:
@@ -410,7 +410,7 @@ def _invalidate_workspace_checks(runtime, worker, tool: str, path=None, *, git_s
         except (OSError, RuntimeError, ValueError):
             changed_files = set()
             checkout = None
-        isolated_git = (checkout is not None and checkout != changed and checkout.is_relative_to(changed)
+        isolated_git = (changed is not None and checkout is not None and checkout != changed and checkout.is_relative_to(changed)
                         and (checkout / ".git").is_file())
         for target in runtime.workers.values():
             checked = worker_workspace(runtime, target)

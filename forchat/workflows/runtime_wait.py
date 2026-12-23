@@ -21,11 +21,12 @@ from .integration import integration_context
 from .integration_precheck import pending_product_checks
 from .merge_checks import check_ready, has_early_check
 from .requirement_recheck import recheck_targets
+from .runtime_host import WorkflowHost
 from .slice_merge import collect_slices, merge_request_problem
 from .workflow_gates import can_dispatch_commit, deferred_acceptance, development_checks
 
 
-class WaitMixin:
+class WaitMixin(WorkflowHost):
     @contextlib.contextmanager
     def _join(self, worker, pending, until):
         """A waiter on any can progress if even one target can still finish."""
@@ -106,8 +107,8 @@ class WaitMixin:
         # actual run budget. Do not spend another turn reissuing the same wait.
         interrupted = False
         job_ready = False
-        staged = set()
-        early_notes = []
+        staged: set = set()
+        early_notes: list[str] = []
         waiting_board = merge and self._board.open_for(worker.id)
         incremental = merge and deferred and (tpl.coordination_only or waiting_board) and until=="all" and not verification_run(worker)
         started=[]
@@ -234,9 +235,9 @@ class WaitMixin:
         if tpl.coordination_only and not pending and not merged:
             reviewer = next((w for wid in ids if (w := self.workers.get(wid)) and w.template == tpl.required_review
                              and w.report and wid not in self._followups and w.status in ("done","failed")), None)
-            if reviewer and reviewer.status == "done" and reviewer.report.verdict == "PASS":
+            if reviewer and reviewer.report and reviewer.status == "done" and reviewer.report.verdict == "PASS":
                 lines.insert(0, "独验已通过。核对本轮交付后直接 report 签发。非阻塞建议放进报告，保留已验产物与提交。")
-            elif reviewer and verification_run(worker) and reviewer.report.verdict != "PASS":
+            elif reviewer and reviewer.report and verification_run(worker) and reviewer.report.verdict != "PASS":
                 lines.insert(0, f"正式独验已交回 {reviewer.report.verdict}。核实缺口后直接 report，列出未交付行为和证据。"
                              "本轮只读复验，无需重复已通过的检查或再派人核查相同结论。")
         lines[:0] = [*repairs, *merged]

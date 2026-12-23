@@ -9,13 +9,16 @@ from pathlib import Path
 
 
 def _store_stub(executable: str) -> bool:
-    from ctypes import WinDLL, byref, c_void_p, create_string_buffer, wintypes
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    from ctypes import byref, c_void_p, create_string_buffer, wintypes
 
     path = Path(executable)
     apps = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WindowsApps"
     if not path.is_relative_to(apps):
         return False
-    kernel = WinDLL("kernel32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     open_file = kernel.CreateFileW
     open_file.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, c_void_p,
                           wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]

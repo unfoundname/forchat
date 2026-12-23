@@ -83,7 +83,7 @@ class RunPreviews:
     def service_processes(self):
         """Worker shells end at handoff. Managed previews outlive them until the run closes."""
         with self._lock:
-            rows = [("worker", worker, proc, space, None) for children, (worker, space) in self._workers.items()
+            rows: list[tuple[str, str, object, str | None, str | None]] = [("worker", worker, proc, space, None) for children, (worker, space) in self._workers.items()
                     for proc in children()]
             rows.extend(("run", group.owner, preview.process, group.space,
                          f"http://{LOOPBACK}:{preview.port}/" if group.ready else None)

@@ -8,7 +8,15 @@ import shutil
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from run_case import APPROVED, ROOT, asset_command_binding, fetch_command, local_assets, prepare, protect
+from run_case import (
+    APPROVED,
+    ROOT,
+    asset_command_binding,
+    fetch_command,
+    local_assets,
+    prepare,
+    protect,
+)
 from run_team import FETCHER, REQUEST
 
 from forchat.check_evidence import candidate_fingerprints

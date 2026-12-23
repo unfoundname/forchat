@@ -9,9 +9,10 @@ from pathlib import Path
 from ..primitives.report_read import resolve_report_target
 from ..primitives.types import WorkerInstance
 from .definition import WorkerTemplate
+from .runtime_host import WorkflowHost
 
 
-class MemoryToolsMixin:
+class MemoryToolsMixin(WorkflowHost):
     # ------------------------------------------------------------------ 事实库（每个 worker 一份，落盘长期保留）
     def _facts_path(self, owner_id: str) -> Path:
         self.facts_dir.mkdir(parents=True, exist_ok=True)

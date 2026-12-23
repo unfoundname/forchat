@@ -11,10 +11,10 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
+import local_release
+
 from forchat.check_evidence import PREFIX, candidate_fingerprints, check_baseline
 from forchat.primitives.worker_events import WorkerEventView
-
-import local_release
 
 
 class LocalReleaseTest(unittest.TestCase):

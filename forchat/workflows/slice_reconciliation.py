@@ -198,7 +198,7 @@ def _before_integration(runtime, worker, exclusions, verified, incremental_commi
     pending = []
     target_head = None
     merged = {}
-    prior = None
+    prior: list[dict] = []
     decisions = []
     recorded = set()
     supersessions = [item for item in exclusions if "superseded_by" in item]

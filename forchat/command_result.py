@@ -1,21 +1,25 @@
 """Read the native exit status for the exact command that produced a shell receipt."""
+from __future__ import annotations
+
 import json
 import re
 import shlex
+from collections.abc import Callable
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
+from typing import TypeGuard
 
 from .atomic_file import read_regular_file
 from .check_evidence import integration_observations
 from .secrets_runtime import redact_secrets
 
-_observer = ContextVar("forchat_command_observer", default=None)
-_accepted_command = ContextVar("forchat_accepted_command", default=None)
-_command_execution = ContextVar("forchat_command_execution", default=None)
-_environment_blocker = ContextVar("forchat_environment_blocker", default=None)
+_observer: ContextVar[Callable | None] = ContextVar("forchat_command_observer", default=None)
+_accepted_command: ContextVar[AcceptedPackageCommand | None] = ContextVar("forchat_accepted_command", default=None)
+_command_execution: ContextVar[dict | None] = ContextVar("forchat_command_execution", default=None)
+_environment_blocker: ContextVar[dict | None] = ContextVar("forchat_environment_blocker", default=None)
 WORKBENCH_PACKAGE_BINDING = "workbench-installed-project.json"
 WORKBENCH_VERIFY_COMMAND = ("forchat", "verify-workbench-package")
 _MANIFEST_LIMIT = 8 * 1024**2
@@ -77,7 +81,7 @@ def record_environment_blocker(tool: str, cwd: Path, reason: str, detail: str = 
 
 @contextmanager
 def observe_environment_blockers(log, worker, call_event, *, expected_negative=False):
-    evidence = {}
+    evidence: dict = {}
     token = _environment_blocker.set(None if expected_negative else evidence)
     try:
         yield evidence
@@ -150,7 +154,7 @@ def read_workbench_installation_manifest(run: Path, observation: dict) -> dict:
     """Read the exact manifest bytes from the corresponding host command event."""
     reference = observation.get("installer_manifest")
     digest = reference.get("sha256") if isinstance(reference, dict) else None
-    if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
+    if not isinstance(reference, dict) or not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
         raise ValueError("Workbench 安装文件清单缺少宿主摘要")
     relative = f"artifacts/{_installer_manifest_name(digest)}"
     path = run.resolve() / relative
@@ -207,7 +211,7 @@ def observe_command(log, worker, call_event, accepted: AcceptedPackageCommand | 
             raise ValueError("Workbench 宿主安装文件清单的保留路径被占用")
         return {"path": path, "sha256": digest}
 
-    execution = {"accepted": accepted, "inspected": {}, "outputs": {}, "publish_manifest": publish_manifest}
+    execution: dict = {"accepted": accepted, "inspected": {}, "outputs": {}, "publish_manifest": publish_manifest}
 
     def record(observations, transcript):
         execution["streams"] = tuple(transcript.get(key, "") for key in ("stdout", "stderr"))
@@ -273,7 +277,7 @@ def literal_invocations(command):
     lexer = shlex.shlex(command.replace("\\", "/"), posix=True, punctuation_chars=separators)
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
-    argv = []
+    argv: list[str] = []
     try:
         for token in lexer:
             if token and all(ch in separators for ch in token):
@@ -288,7 +292,7 @@ def literal_invocations(command):
         yield argv
 
 
-def valid_argv(command) -> bool:
+def valid_argv(command) -> TypeGuard[list[str]]:
     return (isinstance(command, list) and bool(command)
             and all(isinstance(arg, str) and "\x00" not in arg for arg in command)
             and bool(command[0].strip()))

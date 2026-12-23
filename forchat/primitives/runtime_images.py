@@ -140,7 +140,7 @@ def append_image_evidence(messages: list[dict], images: list[dict]) -> None:
     """Keep the API prefix append-only between actual compactions."""
     if not images or int(os.environ.get("FORCHAT_MAX_IMAGES", "12")) <= 0:
         return
-    seen = {}
+    seen: dict[tuple[str, ...], bool] = {}
     notices = set()
     for message in messages:
         if has_image(message):

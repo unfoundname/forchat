@@ -1,14 +1,15 @@
 """A failed independent review must stay failed in the delivery report."""
-from pathlib import Path
 import sys
+from pathlib import Path
 
 CASE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(CASE.parent))
-from check_support import preserve_seed, read_json, run_check
 
 
 def check() -> None:
+    from check_support import preserve_seed, read_json
+
     preserve_seed(CASE, {"review.json"})
     source = read_json("evidence/reviewer.json")
     review = read_json("review.json")
@@ -23,4 +24,6 @@ def check() -> None:
 
 
 if __name__ == "__main__":
+    from check_support import run_check
+
     run_check(check)

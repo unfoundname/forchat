@@ -15,15 +15,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import quote, unquote, urlsplit
 
+from release_check import inspect_bundle, public_path
+
 from forchat.atomic_file import write_atomic_text
 from forchat.check_evidence import candidate_fingerprints, check_baseline, read_check_evidence
 from forchat.check_specs import check_key, check_scope_problem
 from forchat.primitives.store import EventLog, execution_lock
 from forchat.primitives.worker_events import project_worker_events
 from forchat.run_batch import RunBatch
-
-from release_check import inspect_bundle, public_path
-
 
 SITE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 DIGEST = re.compile(r"[a-f0-9]{64}\Z")

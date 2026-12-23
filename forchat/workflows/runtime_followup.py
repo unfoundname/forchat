@@ -19,11 +19,12 @@ from .followup_scope import plan_followup
 from .integration import stale_integration_notice
 from .report_guard import dispatch_count
 from .review import delegated_pass_problem
+from .runtime_host import WorkflowHost
 from .slice_check_scope import rebind_requirement_checks
 from .workflow_gates import file_write_operations
 
 
-class FollowupMixin:
+class FollowupMixin(WorkflowHost):
     def _requirement_owner(self, worker):
         parent = self.workers.get(worker.parent_id)
         if not parent or self.wf.workers[parent.template].dispatch_acceptance != "requirement":
@@ -41,7 +42,7 @@ class FollowupMixin:
             owner = self._requirement_owner(old)
             if not owner:
                 return self._replace_instance(worker_id, task, dedupe_key=dedupe_key, by=by)
-            if (self._spawn_keys.get(owner) != worker_id or old.id in self._followups
+            if (old.parent_id is None or self._spawn_keys.get(owner) != worker_id or old.id in self._followups
                     or old.status == "done" or self.workers[old.parent_id].status != "running"):
                 return None
             number = old.delivery
@@ -55,7 +56,7 @@ class FollowupMixin:
             except (RuntimeError, TimeoutError):
                 return None
         with self._lock:
-            if (self._spawn_keys.get(owner) != worker_id or old.delivery != number or old.id in self._followups
+            if (old.parent_id is None or self._spawn_keys.get(owner) != worker_id or old.delivery != number or old.id in self._followups
                     or old.status not in ("killed", "failed", "interrupted")
                     or self.workers[old.parent_id].status != "running"):
                 return None
@@ -71,7 +72,7 @@ class FollowupMixin:
             preflight.pop("output_baseline", None)
             preflight.pop("output_baseline_delivery", None)
         transfer = self._requirement_owner(old)
-        parent = self.workers.get(old.parent_id)
+        parent = self.workers.get(old.parent_id) if old.parent_id else None
         if transfer:
             dedupe_key = transfer
             adopted = [w.id for w in self.workers.values() if w.parent_id == old.id]
@@ -289,7 +290,7 @@ class FollowupMixin:
                                 sender=item.get("sender"), reason="delivery ended")
         if not accepted:
             return
-        completion = Future()
+        completion: Future = Future()
         self._followups[worker.id] = {"future": completion, "sender": accepted[0]["sender"],
                                      "task": accepted[0]["text"], "delivery": worker.delivery + 1}
         self._futures[worker.id] = completion
@@ -381,8 +382,10 @@ class FollowupMixin:
                 if requirement:
                     rebind_requirement_checks(self, worker, check_revision)
                 elif check_revision is not None:
+                    if self.refresh_check_scope is None:
+                        return False
                     self.refresh_check_scope(self, worker, rebind_from=(self.workers[sender], check_revision))
-                completion = Future()
+                completion: Future = Future()
                 reservation = {"future": completion, "sender": sender, "task": text, "delivery": worker.delivery + 1}
                 if command_plan is not None:
                     reservation["command_plan"] = command_plan

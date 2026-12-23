@@ -68,7 +68,7 @@ def comparable_history(runtime, card, slots):
     if not profiles:
         return {}, {}, {}
     category = acceptance_category(card["acceptance_cases"])
-    grades = defaultdict(dict)
+    grades: defaultdict[str, dict[str, float]] = defaultdict(dict)
     evidence = []
     for slot in slots:
         name, model = slot["template"], slot_model(runtime, slot)
@@ -102,7 +102,7 @@ def comparable_history(runtime, card, slots):
         )
     preferred, scores = {}, {}
     for name, routes in grades.items():
-        ordered = sorted(routes, key=routes.get, reverse=True)
+        ordered = sorted(routes, key=routes.__getitem__, reverse=True)
         scores[name] = routes[ordered[0]]
         if len(ordered) > 1 and scores[name] - routes[ordered[1]] >= 1 and scores[name] > 0:
             preferred[name] = ordered[0]

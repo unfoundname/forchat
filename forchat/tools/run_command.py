@@ -240,6 +240,9 @@ def run_command(command: list[str] | str, cwd: str = "", timeout_seconds: float 
     work, problem = resolve_cwd(cwd or (str(session.cwd) if session and session.cwd else ""))
     if problem:
         return problem
+    if work is None:
+        return "错误：无法确定命令工作目录"
+    script: str | list[str]
     from ..automation_media import automated_launch
     if preview is not None:
         if (not isinstance(command, list) or show_window or observe_outputs or output_contains
@@ -259,7 +262,7 @@ def run_command(command: list[str] | str, cwd: str = "", timeout_seconds: float 
                            if os.name == "nt" else (command, None))
         if problem:
             return problem
-        argv = [session.provider.provider] if session is not None else _shell_argv(script, show_window=show_window)
+        argv = [session.provider.provider] if session is not None else (_shell_argv(script, show_window=show_window) or [])
         if not argv or not argv[0]:
             return f"错误：找不到 {SHELL_NAME}"
     else:
@@ -363,7 +366,7 @@ def run_command(command: list[str] | str, cwd: str = "", timeout_seconds: float 
                 proc = session.execute(script, work, timeout, defaults)
             else:
                 proc = subproc.run(argv, cwd=work, timeout=timeout, env_defaults=defaults,
-                                   **({"show_window": True} if show_window else {}))
+                                   show_window=show_window)
     except subprocess.TimeoutExpired as exc:
         lines = [f"错误：命令超时（>{exc.timeout:g}s），检查最后到达的阶段及子进程状态"]
         for label, stream in (("stdout", exc.output), ("stderr", exc.stderr)):

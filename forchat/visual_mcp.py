@@ -7,12 +7,12 @@ from pathlib import Path
 
 from .model_actions import ACTIONS, VISUAL_MCP
 
-_CLIENTS = ContextVar("visual_mcp", default=None)
+_CLIENTS: ContextVar[dict | None] = ContextVar("visual_mcp", default=None)
 
 
 @contextmanager
 def visual_analysis_scope():
-    clients = {}
+    clients: dict = {}
     token = _CLIENTS.set(clients)
     try:
         yield
