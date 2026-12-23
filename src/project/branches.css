@@ -1,0 +1,28 @@
+.branch-map .branch-label { min-height: calc(43px - 5 * var(--trim)); }
+.branch-map .branch-rails[data-compact=true] .sha-node { width: 21px; }
+.branch-rails .past-commits {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.past-commits button {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  color: var(--secondary);
+  background: var(--paper);
+}
+.past-commits button:is(:hover,[aria-expanded=true],.has-selected) {
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--hover);
+}
+.popup[aria-label^="较早提交 "] {
+  max-height: min(42vh, 310px);
+  max-width: min(92vw, 375px);
+}
+.popup[aria-label^="较早提交 "] button span { overflow: hidden; text-overflow: ellipsis; }
+@container primary (max-width: 415px) {
+  .branch-map .branch-name svg { display: none; }
+  .branch-map .branch-label { padding-inline: 3px; }
+}

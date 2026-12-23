@@ -1,0 +1,311 @@
+.changes .primary-pane > .panel-list, .repo-header {
+  --indent: calc(clamp(29px, 4.3cqw, 74px) * var(--inset-scale));
+  --section-gap: calc(clamp(23px, 4vh, 48px) * var(--gap-scale));
+}
+.repo-header, .repo-name, .repo-path, .start-session, .work-tabs, .work-tabs button,
+.project-conversations button, .project-conversations button span:last-child, .project-requests button,
+.deliverables h2, .outputs button, .git-head, .branch-options, .branch-name, .git-toolbar, .toggle-map,
+.git-search, .git-empty, .file-name { display: flex; align-items: center; }
+.repo-header { flex: none; gap: calc(19px - 3 * var(--trim)); padding: calc(clamp(23px, 3.7vh, 40px) * var(--gap-scale)) var(--indent) 0; }
+.folder-art { width: calc(72px - 8 * var(--trim)); height: calc(72px - 8 * var(--trim)); margin-left: -3px; }
+.repo-title { min-width: 0; }
+.repo-title h1 { font-size: 23px; font-weight: 600; white-space: nowrap; }
+.repo-title p { color: var(--secondary); font-size: 13px; line-height: 1.6; margin-top: 6px; }
+.repo-name { gap: 20px; }
+.repo-path { gap: 6px; color: var(--muted); min-width: 0; font-size: 12.5px; }
+.repo-path > span { user-select: text; }
+.repo-path .icon-button { width: 23px; height: 23px; opacity: 0; }
+.repo-path:hover .icon-button, .repo-path:focus-within .icon-button { opacity: 1; }
+.start-session {
+  background: var(--ink); color: var(--paper); font-size: 13px; flex: none;
+  gap: 8px; height: 34px; padding: 0 15px; border-radius: 10px;
+}
+.start-session:hover, .discuss:hover { background: var(--shell-text); }
+.project-work {
+  display: grid; grid-template-columns: 1.22fr 1fr; gap: 9%; padding: var(--section-gap) var(--indent) 0;
+}
+.project-work > * { min-width: 0; }
+.work-tabs { gap: 24px; }
+.work-tabs button, .toggle-map, .deliverables h2 {
+  gap: 8px;
+  min-height: 32px;
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.work-tabs button[aria-pressed=false] { font-weight: 400; color: var(--muted); }
+.work-tabs button:hover { color: var(--ink); }
+.work-tabs small, .toggle-map small, .deliverables h2 small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.project-conversations, .project-requests {
+  margin: 8px -10px 0;
+  max-height: 132px;
+  padding-inline: 2px;
+  overflow-y: auto;
+}
+.project-requests { max-height: 200px; }
+.project-conversations button, .project-requests button {
+  color: var(--ink); text-align: left; gap: 11px; font-size: 14px;
+  padding: 9px 8px; width: 100%; min-width: 0; border-radius: 8px; height: 42px;
+}
+.project-requests button { height: 36px; font-size: 13px; }
+.project-conversations button > svg, .project-requests button > svg { color: var(--secondary); }
+.project-requests button small { margin-left: auto; color: var(--muted); }
+.project-conversations button span:last-child { font-size: 12px; gap: 7px; color: var(--secondary); }
+.run-indicator i {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: conic-gradient(var(--ink) 32%,var(--selected) 32%);
+  mask: radial-gradient(transparent 48%,black 52%); animation: spin 2.6s linear infinite;
+}
+.outputs { display: flex; align-items: center; gap: 12px; margin: 12px -8px 0; }
+.outputs button { border-radius: 11px; min-width: 0; flex: 1; gap: 11px; text-align: left; padding: 11px 8px; }
+.outputs .glyph { width: 47px; height: 47px; }
+.output-name { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.output-name b { font-size: 14px; font-weight: 550; }
+.output-name small { font-size: 12px; color: var(--muted); }
+.project-conversations button:hover, .project-requests button:hover, .outputs button:hover,
+.file-row:hover, .commit-row:hover, .branch-label:hover, .branch-options:is(:hover,[aria-expanded=true]) { background: var(--hover); }
+
+.git-panel { padding: var(--section-gap) var(--indent) 26px; }
+.git-head, .git-toolbar { gap: 12px; }
+.toggle-map svg { color: var(--muted); margin-left: 1px; }
+.toggle-map[aria-expanded=false] svg { transform: rotate(-90deg); }
+.branch-options { gap: 7px; font-size: 13px; max-width: 58%; color: var(--secondary); padding: 6px 8px; margin-right: -8px; border-radius: 8px; }
+.branch-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(480px,52%);
+  column-gap: 16px;
+  margin: calc(15px * var(--gap-scale)) -7px 0 -4px;
+  min-height: calc(clamp(142px, 18.5vh, 205px) * var(--inset-scale));
+}
+.branch-rails {
+  grid-column: 1;
+  position: relative;
+  isolation: isolate;
+  background-image: radial-gradient(var(--dot) .75px, transparent .95px);
+  background-size: 16px 16px;
+  background-position: 50% 50%;
+}
+.branch-rails::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(var(--paper),transparent 20%,transparent 80%,var(--paper));
+}
+.branch-rails > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.branch-rails path { stroke: var(--subtle); stroke-width: 2; stroke-linecap: round; }
+.branch-rails path.focus-rail { stroke: var(--ink); stroke-width: 2.2; }
+.sha-node {
+  position: absolute; width: 28px; height: 28px; display: grid; place-items: center;
+  transform: translate(-50%, -50%); border-radius: 50%;
+}
+.sha-node span {
+  display: block; height: 11px; width: 11px; border-radius: 50%;
+  background: var(--paper); box-shadow: inset 0 0 0 2px var(--wire-active); transition: transform .14s ease;
+}
+.sha-node.on-rail span { box-shadow: inset 0 0 0 2.25px var(--ink); }
+.sha-node.tip span { background: var(--wire-active); }
+.sha-node.on-rail.tip span { background: var(--ink); box-shadow: 0 0 0 4px var(--selected); }
+.sha-node:is(:hover,[aria-pressed=true]) span { background: var(--ink); box-shadow: 0 0 0 4px var(--hover); transform: scale(1.32); }
+.branch-label {
+  grid-column: 2;
+  display: grid;
+  align-self: center;
+  align-items: center;
+  grid-template-columns: minmax(120px, 1fr) minmax(0,1.18fr) 63px 85px;
+  color: var(--muted);
+  text-align: left;
+  gap: 13px;
+  height: calc(39px - 4 * var(--trim));
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.branch-label time, .commit-row time { text-align: right; font-variant-numeric: tabular-nums; }
+.branch-name { gap: 7px; font-size: 13.5px; color: var(--secondary); }
+.branch-hash, .branch-label time { font-size: 12px; }
+.branch-label[aria-pressed=true] .branch-name { color: var(--ink); font-weight: 600; }
+.branch-label[aria-pressed=true] .branch-latest { color: var(--shell-text); }
+
+.git-toolbar { margin: var(--section-gap) -6px 9px 0; }
+.git-search { color: var(--muted); gap: 13px; }
+.git-search.searching { gap: 9px; }
+.git-search input { width: 155px; color: var(--ink); min-width: 0; outline: none; font-size: 13px; }
+.git-search:focus-within svg { color: var(--ink); }
+.files, .commits { margin-inline: -10px; }
+.file-row, .commit-row {
+  align-items: center; width: 100%; border-radius: 9px; text-align: left; padding-inline: 10px;
+  color: var(--secondary); display: grid; gap: 17px; font-size: 13px; min-height: calc(clamp(41px, 5.1vh, 52px) - 5 * var(--trim));
+}
+.file-row { grid-template-columns: 17px minmax(0,1fr) minmax(75px,17%) minmax(46px,10%) 74px 15px; }
+.file-row[aria-pressed=true], .commit-row[aria-pressed=true] { background: var(--tone); }
+.file-name { gap: 13px; margin-left: -3px; min-width: 0; }
+.file-name b { color: var(--ink); font-weight: 500; font-size: 14px; }
+.file-name small { color: var(--muted); font-size: 12.5px; }
+.file-row > svg:last-child,.commit-row > svg:last-child { color: var(--muted); }
+.file-kind, .by-worker { color: var(--secondary); }
+.file-row .line-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.commit-row { grid-template-columns: 18px minmax(0,1fr) 18% 80px 88px 15px; }
+.commit-row .truncate { color: var(--ink); font-size: 14px; }
+.git-empty { justify-content: center; gap: 9px; color: var(--muted); height: 105px; font-size: 13px; flex-wrap: wrap; }
+.git-empty button { color: var(--ink); font-weight: 500; margin-left: 5px; }
+.git-empty button:hover { text-decoration: underline; }
+
+@container primary (max-width: 1090px) {
+  .branch-label { grid-template-columns: minmax(115px,1fr) minmax(0,1.12fr) 82px; gap: 10px; }
+  .branch-hash { display: none; }
+  .branch-map { grid-template-columns: minmax(0,1fr) 56%; }
+  .project-work { gap: 6%; grid-template-columns: 1fr 1fr; }
+  .outputs { gap: 5px; }
+  .outputs button { gap: 8px; }
+  .outputs .glyph { width: 38px; height: 38px; }
+}
+@container primary (max-width: 760px) {
+  .repo-header { gap: 12px; padding-top: calc(20px * var(--gap-scale)); }
+  .repo-title p { display: none; }
+  .repo-name { align-items: flex-start; gap: 1px; flex-direction: column; }
+  .repo-title h1 { font-size: 20px; }
+  .folder-art { width: calc(56px - 4 * var(--trim)); height: calc(56px - 4 * var(--trim)); }
+  .repo-path { max-width: 100%; }
+  .repo-path > svg { display: none; }
+  .project-work { gap: 8%; grid-template-columns: minmax(0,1fr) 37%; }
+  .project-conversations button { font-size: 13px; gap: 7px; }
+  .project-conversations button span:last-child { font-size: 11.5px; gap: 4px; }
+  .outputs { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 8px; }
+  .outputs button { padding-block: 4px; min-height: 40px; }
+  .outputs .glyph { width: 30px; height: 30px; }
+  .output-name small { display: none; }
+  .output-name b { font-size: 13px; }
+  .branch-map { column-gap: 6px; grid-template-columns: minmax(0,1fr) 46%; }
+  .branch-label { grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
+  .branch-latest,.by-worker,.commit-size { display: none; }
+  .file-row { grid-template-columns: 17px minmax(0,1fr) 46px 68px 15px; gap: 10px; }
+  .commit-row { grid-template-columns: 17px minmax(0,1fr) 65px 86px 15px; gap: 10px; }
+  .file-name b { font-size: 13px; }
+}
+@container primary (max-width: 580px) {
+  .changes .primary-pane > .panel-list, .repo-header { --indent: calc(20px - 2 * var(--trim)); --section-gap: calc(22px * var(--gap-scale)); }
+  .repo-header { gap: 8px; }
+  .repo-path { font-size: 11.5px; gap: 3px; }
+  .repo-header .start-session { height: 32px; font-size: 12px; padding-inline: 10px; }
+  .project-work { gap: 4%; grid-template-columns: minmax(0,1fr) 35%; }
+  .project-conversations button span:last-child { font-size: 0; gap: 0; }
+  .work-tabs { gap: 16px; }
+  .work-tabs button, .toggle-map, .deliverables h2 { font-size: 14px; gap: 6px; }
+  .branch-label { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 3px 6px; height: 45px; }
+  .branch-name { max-width: 100%; font-size: 12px; }
+  .branch-label time { display: none; }
+  .branch-map { grid-template-columns: minmax(0,1fr) 39%; min-height: 131px; }
+  .branch-latest { display: block; max-width: 100%; font-size: 11px; }
+  .file-name small { display: none; }
+  .file-row { grid-template-columns: 16px minmax(0,1fr) 40px 61px 14px; gap: 10px; }
+  .file-kind, .commit-hash, .commit-row time { font-size: 12px; }
+  .commit-row { grid-template-columns: 16px minmax(0,1fr) 80px 12px; }
+  .commit-hash { display: none; }
+  .git-toolbar:has(.searching) { flex-wrap: wrap; gap: 5px; }
+  .git-search.searching { width: 100%; }
+  .git-search input { flex: 1; }
+  .git-search { gap: 3px; }
+}
+@container primary (max-width: 460px) {
+  .repo-header .start-session { border-radius: 8px; width: 31px; justify-content: center; padding: 0; }
+  .start-session span { display: none; }
+  .folder-art { width: 49px; height: 49px; }
+  .repo-title h1 { font-size: 18px; }
+  .project-work { grid-template-columns: 100%; gap: 14px; }
+  .outputs { flex-direction: row; margin-top: 4px; }
+  .project-conversations { margin-top: 3px; }
+  .project-conversations button { height: 35px; }
+  .project-conversations button span:last-child { font-size: 11.5px; gap: 6px; }
+  .file-row { grid-template-columns: 16px minmax(0,1fr) 34px 55px; gap: 8px; }
+  .file-row .line-counts { gap: 2px; }
+  .file-row > svg:last-child { display: none; }
+  .sha-node { width: 21px; height: 26px; }
+  .sha-node span { width: 9px; height: 9px; }
+  .branch-rails { margin-left: 3px; }
+  .git-toolbar .line-counts { display: none; }
+}
+@media (max-height: 790px) {
+  .changes .primary-pane > .panel-list, .repo-header { --section-gap: 18px; }
+  .repo-header { padding-top: calc(16px - 2 * var(--trim)); }
+  .folder-art { width: calc(55px - 4 * var(--trim)); height: calc(55px - 4 * var(--trim)); }
+  .branch-map { min-height: 122px; margin-top: 8px; }
+  .project-conversations button { height: 38px; }
+  .file-row, .commit-row { min-height: calc(40px - 4 * var(--trim)); }
+}
+@media (max-width: 800px) {
+  .changes .repo-header { padding-bottom: 9px; }
+  .changes .project-work { padding-top: 12px; }
+}
+@media (hover: none) { .repo-path .icon-button { opacity: 1; } }
+.project-tabs { gap:calc(30px * var(--inset-scale)); flex:none; padding:calc(21px * var(--gap-scale)) var(--pad-project) calc(9px - 2 * var(--trim)); }
+.project-tabs button { border-radius:5px; }
+@container primary (max-width:660px) { .project-tabs .git-count-label { display:none; } }
+.project-tabs button[aria-pressed=true] small { color:var(--secondary); }
+.changes .repo-header,.changes .project-tabs { --pad-project:calc(clamp(29px,4.3cqw,74px) * var(--inset-scale)); }
+.changes .workspace-panel[data-panel=requirements] {
+  flex:1; min-height:0; padding:0 var(--indent) 9px;
+}
+.changes .requirements .need-scroll { scrollbar-gutter:stable; margin-right:-15px; }
+.work-results { padding:0 var(--indent) var(--section-gap); }
+.work-results > .need-search { display:flex; align-items:center; height:calc(50px - 6 * var(--trim)); margin-bottom:calc(8px * var(--gap-scale)); }
+.work-results .project-conversations { max-height:none; }
+.work-results .project-conversations button { gap:15px; height:calc(72px - 8 * var(--trim)); }
+.work-results .last-status { min-width:66px; }
+.session-counts { color:var(--muted); font-size:12px; min-width:85px; }
+.outputs.project-artifacts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(375px,100%),1fr)); gap:11px 32px; }
+.project-artifacts button { padding:calc(15px * var(--gap-scale)) 12px; gap:13px; }
+.project-artifacts button:hover { background:var(--tone); }
+.project-artifacts .glyph { width:45px; height:45px; }
+.work-results .output-name small { display:block; }
+.asset-type { font-size:12px; color:var(--muted); }
+.project-artifacts button > svg:last-child { color:var(--muted); }
+@container primary (max-width: 705px) {
+ .work-results .session-counts { display:none; }
+ .work-results .output-name b { font-size:13.5px; }
+ .project-artifacts .glyph { width:36px; height:36px; }
+ .work-results .project-conversations button { gap:10px; }
+ .project-tabs { gap:22px; }
+}
+@container primary (max-width: 580px) {
+ .changes .project-tabs { --pad-project:calc(20px - 2 * var(--trim)); gap:clamp(11px,4.7cqw,22px); padding-block:calc(11px - 2 * var(--trim)) 3px; }
+ .project-tabs button { font-size:13px; gap:5px; }
+ .project-tabs small { font-size:11.5px; }
+ .project-tabs button svg { display:none; }
+ .work-results .project-conversations button span.last-status { gap:5px; font-size:11.5px; min-width:50px; }
+ .asset-type { display:none; }
+}
+@container primary (max-width:360px) {
+ .changes .project-tabs { --pad-project:15px; gap:12px; }
+}
+@media (max-height:800px) { .changes .project-tabs { padding-block:calc(11px - 2 * var(--trim)) 3px; } }
+
+.prepare { display: flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 500; font-size: 13px; border-radius: 7px; padding: 6px 8px; }
+.prepare:hover { background: var(--hover); }
+.commit-dialog { width: min(485px,93vw); }
+.commit-target,.selection-toolbar,.file-choice,.commit-actions { display: flex; align-items: center; gap: 10px; }
+.commit-target { font-size: 13px; color: var(--secondary); margin: 2px 0 7px; }
+.commit-dialog input { font-size: 16px; width: 100%; padding: 11px 0; outline: none; }
+.commit-dialog input::placeholder { color: var(--muted); }
+.selection-toolbar { margin-block: 19px 12px; color: var(--muted); font-size: 12px; }
+.selection-toolbar button { color: var(--ink); }
+.file-choice { width: calc(100% + 16px); margin-left: -8px; padding: 9px 8px; border-radius: 8px; font-size: 13px; }
+.file-choice:hover { background: var(--hover); }
+.file-choice[aria-checked=false] { color: var(--muted); }
+.commit-actions { margin-top: 27px; font-size: 12px; color: var(--muted); }
+.commit-actions .start-session { width: auto; }
+@container primary (max-width: 540px) {
+  .git-search { gap: 4px; }
+  .git-toolbar .line-counts { display: none; }
+  .git-toolbar { column-gap: 2px; }
+  .prepare { font-size: 12px; padding-inline: 3px; gap: 4px; }
+}
+@container primary (max-width: 360px) {
+  .git-toolbar .work-tabs { gap: 11px; }
+  .git-toolbar .work-tabs button { font-size: 13px; gap: 4px; }
+  .prepare svg { display: none; }
+  .repo-header, .changes .primary-pane > .panel-list { --indent: 15px; }
+}
+@media (max-height: 735px) {
+  .git-panel { padding-bottom: 13px; }
+  .branch-map { min-height: 117px; }
+  .file-row,.commit-row { min-height: calc(38px - 4 * var(--trim)); }
+}
+

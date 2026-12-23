@@ -1,0 +1,61 @@
+.incident-toggle,.incident-filter,.incident-bar,.incident-search,.incident-step,.incident-line,.incident-act,.incident-empty {display:flex;align-items:center}
+.incident-toggle,.incident-filter,.incident-act {padding:6px 9px;gap:6px;border-radius:7px;font-size:13px;color:var(--secondary)}
+.incident-toggle[aria-pressed=true],.incident-toggle:hover,.incident-filter:hover,.incident-act:hover {background:var(--selected);color:var(--ink)}
+.incident-toggle[aria-pressed=true] {font-weight:550}
+.incident-toggle small,.incident-filter small,.incident-step small {font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;white-space:nowrap}
+.incident-list {padding:calc(15px * var(--gap-scale)) var(--inset) 14px}
+.incident-bar {gap:10px;margin:0 -7px 8px}
+.incident-filter {max-width:25%;white-space:nowrap}
+.incident-filter:first-child {max-width:none;font-weight:550;color:var(--ink)}
+.incident-search {gap:7px;flex:1;min-width:0;max-width:300px;margin-left:auto;color:var(--secondary)}
+.incident-search input {flex:1;min-width:0;background:none;outline:none;color:var(--ink);font-size:13px;padding-block:7px}
+.incident-search input::-webkit-search-cancel-button {display:none}
+.incident-step small {margin-right:6px}
+.incident-step .icon-button {width:25px}
+.incident-items {max-height:clamp(156px,26vh,380px);overflow-y:auto;margin:0 -9px;scrollbar-width:thin}
+.workspace-panel:only-child .incident-items {max-height:none}
+.incident-line {position:relative;border-radius:9px;gap:10px}
+.incident-line:is(:hover,[data-chosen=true]) {background:var(--hover)}
+.incident-row {display:grid;align-items:center;grid-template-columns:18px minmax(130px,1fr) minmax(160px,1.8fr) 84px;text-align:left;gap:12px;flex:1;min-width:0;padding:calc(13px * var(--gap-scale)) 10px;line-height:1.5;font-size:13px;padding-right:110px}
+.incident-row>span {min-width:0;display:grid}
+.incident-row b {font-size:13.5px;font-weight:550}
+.incident-row small {font-size:12px;color:var(--muted)}
+.incident-outcome {color:var(--secondary);font-size:12.5px}
+.incident-act {position:absolute;right:5px;font-size:12px}
+.incident-empty,.incident-more {padding:22px 9px;gap:12px;color:var(--muted);font-size:13px}
+.incident-empty button {color:var(--ink)}
+.incident-focus {padding-block:10px;font-size:13px;line-height:1.7}
+.incident-focus span {color:var(--muted);margin-left:10px}
+.incident-focus p {overflow-wrap:anywhere;margin-top:4px}
+.focus-current {display:inline-flex;align-items:center;gap:5px;font-size:12px;margin-top:6px;color:var(--secondary)}
+.focus-current:hover {color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@container primary (max-width:410px){
+ .dispatch-head:has(.live[aria-pressed=false]) {gap:3px;padding-inline:12px 7px}
+ .dispatch-head:has(.live[aria-pressed=false]) .icon-button {width:25px}
+ .dispatch-head:has(.live[aria-pressed=false]) .live {padding-inline:3px;gap:4px}
+}
+@media(max-width:800px) {
+ .workspace:has(>.companion) .panel-list:has(.incident-list) .topology {min-height:clamp(236px,100cqh - 142px,360px)}
+ .panel-list:has(.incident-list) .incident-list {padding-top:5px}
+ .panel-list:has(.incident-list) .incident-bar {margin-bottom:2px}
+}
+@container primary (max-width:720px) {
+ .incident-row {grid-template-columns:16px minmax(95px,1fr) minmax(120px,1.4fr) 76px;padding-right:34px;gap:7px}
+ .incident-act span {display:none}
+ .incident-act {right:2px}
+ .incident-step small {display:none}
+ .incident-bar {gap:4px}
+ .incident-filter {padding-inline:5px}
+}
+@container primary (max-width:520px) {
+ .incident-bar {flex-wrap:wrap}
+ .incident-search {order:3;flex:1 0 100%;max-width:none;padding-inline:6px}
+ .incident-filter {max-width:44%}
+ .incident-step {margin-left:auto}
+ .incident-row {grid-template-columns:17px minmax(0,1fr) 70px;row-gap:3px;padding:7px 32px 7px 7px}
+ .incident-row>span:nth-child(3) {grid-column:2/4;grid-row:2;font-size:12px}
+ .incident-row>span:nth-child(3) small {display:none}
+ .incident-toggle span {display:none}
+ .incident-toggle {gap:4px;padding-inline:4px}
+ .incident-items {max-height:180px}
+}

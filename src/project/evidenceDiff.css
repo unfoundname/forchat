@@ -1,0 +1,10 @@
+.dm-hunk-bar,.dm-hunk-nav { display:flex; align-items:center; }
+.dm-hunk-bar { flex-wrap:wrap; gap:2px; }
+.dm-hunk-nav { margin-left:auto; gap:2px; }
+.dm-hunk-nav .icon-button { width:22px; height:24px; color:var(--secondary); }
+.dm-hunk-nav small { font-variant-numeric:tabular-nums; min-width:28px; text-align:center; }
+.dm-fragment>div small { flex:none; font-size:11.5px; color:var(--muted); }
+.dm-fragment p { max-height:145px; overflow:auto; overscroll-behavior:contain; }
+.dm-fragment mark[data-marker] { font-size:0; white-space:normal; }
+.dm-fragment mark[data-marker]::after { margin-inline:3px; padding:1px 4px; color:var(--secondary); background:var(--selected); border-radius:4px; }
+.dm-fragment .dm-hunk-more { margin-top:4px; text-decoration:underline; text-underline-offset:3px; }

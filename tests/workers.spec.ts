@@ -1,0 +1,48 @@
+import { expect, test,type Page } from 'playwright/test'
+import { pathToFileURL } from 'node:url'
+const url=pathToFileURL('dist/workbench.html').href+'#workers'
+const click=(p:Page,name:string)=>p.getByRole('button',{name,exact:true}).click()
+
+test('Worker 能力编辑持久化，跨工作流同步，历史运行保留名称',async({page})=>{
+  await page.goto(url)
+  await page.locator('.lib-entry').filter({hasText:'前端开发'}).first().click()
+  await page.getByRole('textbox',{name:'Worker 名称'}).fill('客户端开发')
+  await click(page,'Skills')
+  const skill=page.getByRole('switch',{name:'组件开发',exact:true})
+  await skill.click()
+  await click(page,'保存')
+  await page.reload()
+  await click(page,'Skills')
+  await expect(skill).toHaveAttribute('aria-checked','false')
+  await page.locator('.worker-options .switcher button').nth(1).click()
+  await page.locator('.worker-edit .mod-row').filter({hasText:'全栈开发'}).click()
+  await expect(page.locator('[data-definition="frontend"]')).toContainText('客户端开发')
+  await page.locator('[data-definition="frontend"]').click()
+  await click(page,'编辑共享定义')
+  await expect(page.getByRole('textbox',{name:'Worker 名称'})).toHaveValue('客户端开发')
+  await click(page,'全局调度')
+  await expect(page.locator('.vertex').filter({hasText:'前端开发'})).toHaveCount(1)
+})
+
+test('创建定义、协助编辑与试运行',async({page})=>{
+  await page.goto(url)
+  await click(page,'新建 Worker')
+  const dialog=page.getByRole('dialog')
+  await dialog.getByRole('textbox',{name:'名称'}).fill('页面校对')
+  await dialog.getByRole('textbox',{name:'职责'}).fill('检查页面内的文案')
+  await click(page,'创建')
+  const command=page.getByRole('textbox',{name:'协助调整配置'})
+  await command.fill('追加提示词 同时核对英文大小写')
+  await command.press('Enter')
+  await click(page,'保存')
+  await click(page,'调试')
+  await page.getByRole('textbox',{name:'测试需求'}).fill('检查导航')
+  await click(page,'预演调用')
+  await expect(page.locator('.worker-preview')).toContainText('同时核对英文大小写')
+  await page.setViewportSize({width:390,height:844})
+  await click(page,'复制 Worker')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await click(page,'创建')
+  await expect(page.locator('.worker-edit h2')).toHaveText('页面校对 副本')
+})
+

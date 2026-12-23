@@ -1,0 +1,31 @@
+.fc-settings:has(.fc-runtime-settings){width:min(558px,94vw);max-height:90dvh;overflow:auto}
+.fc-runtime-settings fieldset{border:0;min-width:0;margin:0;padding:0;display:grid;gap:14px}
+.fc-model-section summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:550}
+.fc-model-section label{margin-top:10px;min-width:0}
+.fc-model-section input:not([type=checkbox]),.fc-runtime-settings select{
+  width:65%;min-width:0;box-sizing:border-box;background:var(--tone);color:var(--ink);
+  border:1px solid transparent;border-radius:7px;font:inherit;padding:7px 8px;white-space:nowrap;text-overflow:ellipsis
+}
+.fc-runtime-settings select option{background:var(--paper);color:var(--ink)}
+.fc-runtime-settings :is(input,select):focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.fc-model-add,.fc-model-choices,.fc-model-choices button{display:flex;align-items:center;gap:7px}
+.fc-model-add{margin-top:10px}
+.fc-model-add label{flex:1;margin:0;min-width:0}
+.fc-model-add button{flex:none}
+.fc-model-choices{flex-wrap:wrap;gap:6px;margin:10px 0}
+.fc-model-choices button{font-size:12px;padding:5px 9px;border-radius:7px;color:var(--secondary);background:var(--tone);white-space:normal;overflow-wrap:anywhere}
+.fc-model-choices button[aria-pressed=true]{background:light-dark(#e1f3ed,#203e36);color:light-dark(#146852,#96dfc4)}
+.fc-model-choices button[aria-pressed=true]:disabled{opacity:1;cursor:default}
+.fc-settings .fc-runtime-settings footer{position:sticky;bottom:-1px;padding:10px 0 6px;background:var(--paper);z-index:1}
+.fc-runtime-settings .fc-save-runtime,.fc-runtime-settings .fc-model-add button{border:1px solid color-mix(in srgb,var(--ink) 23%,transparent)}
+.fc-runtime-settings .fc-save-runtime{padding:7px 16px;border-radius:9px;color:var(--ink);font-weight:550;background:var(--tone)}
+.fc-runtime-settings .fc-save-runtime:hover{background:var(--hover)}
+.fc-runtime-settings [role=alert]{color:light-dark(#a63b2c,#fc9c92)}
+.fc-runtime-settings footer small{color:var(--secondary)}
+.fc-runtime-settings .fc-managed,.fc-unavailable{font-size:12px;color:var(--secondary);line-height:1.6;margin:8px 0 0;overflow-wrap:anywhere}
+.fc-runtime-settings .fc-unavailable{display:flex;gap:10px;align-items:center;color:light-dark(#a63b2c,#fc9c92)}
+.fc-unavailable .mod-button{flex:none}
+.fc-agent-bindings>.mod-button{margin:12px 10px 0 0;background:var(--tone);font-size:13px}
+.fc-agent-bindings>.mod-button:hover{background:var(--hover)}
+.fc-model-choices button b{font-variant-numeric:tabular-nums;font-weight:600}
+.fc-model-choices button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}

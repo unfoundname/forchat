@@ -1,0 +1,22 @@
+.wf-limits { margin-block:12px 17px; }
+.wf-limit-head, .wf-limits label, .wf-recurse summary { display:flex; align-items:center; gap:8px; }
+.wf-limit-head b { font-size:13px; font-weight:550; }
+.wf-limit-head button { margin-right:-10px; }
+.wf-limits label { font-size:13px; justify-content:space-between; min-height:31px; }
+.wf-limits input {
+  width:100px; background:none; color:var(--ink); font:inherit; text-align:right;
+  border:0; padding:5px 0; font-variant-numeric:tabular-nums;
+}
+.wf-limits input:focus-visible { outline:1px solid var(--selected); border-radius:4px; }
+.wf-limits p { font-size:12px; color:var(--muted); margin-top:7px; line-height:1.6; }
+.wf-limits [role=alert] { font-weight:550; color:var(--ink); }
+.wf-recurse { margin-block:12px; }
+.wf-recurse summary {
+  list-style:none; cursor:pointer; font-size:13px; font-weight:550; padding-block:8px;
+}
+.wf-recurse[open] summary .lucide-chevron-right { transform:rotate(90deg); }
+.wf-recurse .mod-row { white-space:normal; }
+.wf-recurse .mod-row small { line-height:1.6; }
+.wf-recurse .mod-muted { font-size:12px; font-weight:400; }
+.wf-preview-limits { margin-bottom:9px; }
+

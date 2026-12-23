@@ -1,0 +1,13 @@
+.fc-acceptance { color:var(--secondary); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+.fc-acceptance summary { display:flex; align-items:center; gap:5px; margin:3px 0 3px -5px; padding:5px; border-radius:7px; cursor:pointer; list-style:none; }
+.fc-acceptance summary:hover { background:var(--hover); color:var(--ink); }
+.fc-acceptance section { margin:0 0 17px; }
+.fc-case-stage { margin:12px 0 7px; color:var(--secondary); font-size:12px; }
+.fc-case-label { display:grid; grid-template-columns:20px minmax(0,1fr) auto; gap:5px; align-items:baseline; }
+.fc-case-label b { font-size:13px; font-weight:600; color:var(--ink); }
+.fc-case-status { color:var(--muted); font-size:12px; }
+.fc-case-status[data-result=passed] { color:color-mix(in srgb,var(--signal) 70%,var(--ink)); }
+.fc-case-status[data-result=failed] { color:var(--ink); font-weight:600; }
+.fc-acceptance dl { display:grid; grid-template-columns:3em minmax(0,1fr); gap:4px 8px; margin:6px 0 0 25px; }
+.fc-acceptance dt { color:var(--muted); }
+.fc-acceptance dd { margin:0; white-space:pre-wrap; user-select:text; }

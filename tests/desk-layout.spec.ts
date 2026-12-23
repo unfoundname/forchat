@@ -1,0 +1,111 @@
+import {test,expect,type Page} from 'playwright/test'
+import {pathToFileURL} from 'node:url'
+import {defaultLayout,hidePanel,normalize,place,weightsFor} from '../src/workspace/layoutModel'
+const base=process.env.WORKBENCH_TEST_URL||pathToFileURL('dist/workbench.html').href
+const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true})
+const menu=(page:Page,name:string)=>page.getByRole('menuitem',{name,exact:true}).click()
+const columns=(page:Page)=>page.locator('.desk-column').evaluateAll(columns=>columns.map(c=>[...c.querySelectorAll('[data-slot]')].map(p=>p.getAttribute('data-slot'))))
+const start=async(page:Page)=>{
+  await page.goto(base+'#project/echo')
+  await button(page,'工作台').click()
+  await expect(page.locator('.desk-panel')).toHaveCount(4)
+}
+
+test('布局接受有效注册项，避免重复、空布局与无效比例',()=>{
+  const initial=defaultLayout('echo').value
+  const moved=place(initial,'needs',1,1)
+  expect(moved.columns).toEqual([['git'],['runs','needs','incidents']])
+  expect(place(moved,'git',1,0).columns).toEqual([['git','runs','needs','incidents'],[]])
+  expect(hidePanel({...initial,columns:[['chat'],[]]},'chat').columns).toEqual([['chat'],[]])
+  expect(normalize({...initial,columns:[['chat','chat','missing' as 'needs'],['chat','notes']],width:300},initial)).toMatchObject({columns:[['chat'],['notes']],width:55})
+  expect(weightsFor(initial,'git','needs',.3).weights.git).toBeCloseTo(.6)
+  expect(initial.columns).toEqual([['needs','git'],['runs','incidents']])
+})
+
+test('真实拖动跨栏与高度调整，Esc 可取消，重载和撤销保留正确布局',async({page})=>{
+  await start(page)
+  const grip=button(page,'移动Git 变更面板')
+  const target=page.locator('[data-slot=runs]')
+  async function drag(){
+    const a=(await grip.boundingBox())!, b=(await target.boundingBox())!
+    await page.mouse.move(a.x+10,a.y+10)
+    await page.mouse.down()
+    await page.mouse.move(b.x+b.width/2,b.y+25,{steps:12})
+    await expect(page.locator('.desk-drop-line')).toBeVisible()
+  }
+  await drag()
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  expect(await columns(page)).toEqual([['needs','git'],['runs','incidents']])
+  await drag()
+  await page.mouse.up()
+  await expect.poll(()=>columns(page)).toEqual([['needs'],['git','runs','incidents']])
+  await page.reload()
+  await expect.poll(()=>columns(page)).toEqual([['needs'],['git','runs','incidents']])
+  const divider=page.getByRole('separator',{name:'调整Git 变更面板高度'})
+  await divider.press('ArrowDown')
+  await expect(divider).toHaveAttribute('aria-valuenow','56')
+  await button(page,'撤销布局调整').click()
+  await expect(divider).toHaveAttribute('aria-valuenow','50')
+  const actual=(await divider.boundingBox())!
+  await page.mouse.move(actual.x+20,actual.y+5);await page.mouse.down()
+  await page.mouse.move(actual.x+20,actual.y+40,{steps:5});await page.mouse.up()
+  expect(Number(await divider.getAttribute('aria-valuenow'))).toBeGreaterThan(50)
+  await page.getByRole('separator',{name:'调整工作台栏宽'}).press('ArrowLeft')
+  await page.reload()
+  await expect(page.getByRole('separator',{name:'调整工作台栏宽'})).toHaveAttribute('aria-valuenow','47')
+  expect(Number(await divider.getAttribute('aria-valuenow'))).toBeGreaterThan(50)
+})
+
+test('命名方案、增删、聚焦和项目首页只在对应项目生效',async({page})=>{
+  await start(page)
+  await button(page,'添加面板').click()
+  await menu(page,'随手记')
+  await button(page,'管理需求树面板').click()
+  await menu(page,'隐藏面板')
+  await expect(page.locator('[data-slot=needs]')).toHaveCount(0)
+  await button(page,'管理布局').click()
+  await menu(page,'另存布局')
+  await page.getByLabel('布局名称').fill('排查与记录')
+  await button(page,'保存布局').click()
+  await expect(button(page,'切换工作台布局')).toContainText('排查与记录')
+  await button(page,'聚焦随手记面板').click()
+  await expect(page.locator('.desk-panel')).toHaveCount(1)
+  await button(page,'还原').click()
+  await expect(page.locator('.desk-panel')).toHaveCount(4)
+  await button(page,'管理布局').click()
+  await menu(page,'设为项目首页')
+  await button(page,'切换工作台布局').click()
+  await page.getByRole('menuitemradio',{name:'写作工作台'}).click()
+  await expect(page.locator('[data-slot=outline]')).toBeVisible()
+  await button(page,'切换工作台布局').click()
+  await page.getByRole('menuitemradio',{name:'排查与记录'}).click()
+  await button(page,'返回项目').click()
+  await expect(page.locator('.project-tabs')).toBeVisible()
+  await button(page,'雾港来信').click()
+  await expect(page).toHaveURL(/#project\/harbor$/)
+  await button(page,'工作台').click()
+  await expect(button(page,'切换工作台布局')).toContainText('写作工作台')
+  await page.locator('.sidebar .folder-name').filter({hasText:'回声通讯'}).click()
+  await expect(button(page,'切换工作台布局')).toContainText('排查与记录')
+  await expect(page.locator('[data-slot=notes]')).toBeVisible()
+  await expect(page.locator('[data-slot=needs]')).toHaveCount(0)
+  await page.reload()
+  await button(page,'管理布局').click()
+  await menu(page,'恢复项目默认布局')
+  await expect.poll(()=>columns(page)).toEqual([['needs','git'],['runs','incidents']])
+})
+
+test('键盘面板移动、紧凑窄屏和深色工作台保留所有内容',async({page})=>{
+  await start(page)
+  await button(page,'移动运行任务面板').press('Alt+ArrowLeft')
+  expect(await columns(page)).toEqual([['needs','git','runs'],['incidents']])
+  await button(page,'切换深色').click()
+  for(const width of [890,768,390,320]){
+    await page.setViewportSize({width,height:750})
+    await expect.poll(()=>page.locator('.desk').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+    await expect(page.locator('.desk-panel')).toHaveCount(4)
+    await page.locator('[data-slot=incidents]').scrollIntoViewIfNeeded()
+    await expect(page.locator('[data-slot=incidents]')).toBeInViewport()
+  }
+})

@@ -1,0 +1,66 @@
+.desk-host {display:contents}
+.desk {--desk-pad:calc(clamp(16px,2.1vw,32px) * var(--inset-scale))}
+.desk .panel-list,.desk [data-panel=desk] {flex:1;min-height:0;overflow:hidden}
+.desk .companion {display:flex;flex-direction:column}
+.desk-column {flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:7px}
+.desk-panel {min-height:195px;display:flex;flex-direction:column;flex-basis:0;flex-shrink:0;container:desk-panel / inline-size}
+.desk-panel[data-moving=true] {opacity:.48}
+.desk-panel-head,.desk-heading,.desk-layout,.desk-add,.desk-save footer,.desk-handle {display:flex;align-items:center;gap:8px}
+.desk-heading {padding:calc(19px * var(--gap-scale)) var(--desk-pad) calc(8px * var(--gap-scale));min-width:0}
+.desk-name,.desk-edited,.desk-save footer span {color:var(--muted);font-size:12px}
+.desk-name {max-width:23%}
+.desk-layout,.desk-add {border-radius:7px;padding:5px 6px;min-width:0}
+.desk-layout {font-size:17px;font-weight:600;max-width:52%}
+.desk-layout:hover,.desk-add:hover,.desk-handle:hover {background:var(--hover)}
+.desk-add {font-size:12px;flex:none;color:var(--secondary);white-space:nowrap}
+.desk-heading .icon-button,.desk-panel-head .icon-button,.desk-handle {width:26px;height:26px;color:var(--secondary)}
+.desk-heading>.icon-button:first-child {margin-left:-6px}
+.desk-panel-head {flex:none;padding:calc(13px * var(--gap-scale)) var(--desk-pad) 7px;gap:7px}
+.companion .desk-panel:first-child .desk-panel-head {padding-top:calc(20px * var(--gap-scale))}
+.desk-panel-head h2 {font-size:15px;font-weight:580;line-height:1.6}
+.desk-panel-head>svg {color:var(--secondary)}
+.desk-handle {margin-left:-6px;justify-content:center;cursor:grab;touch-action:none;color:var(--muted);border-radius:6px}
+.desk-handle:active {cursor:grabbing}
+.desk-panel-head:has(.desk-handle:focus-visible) {color:var(--ink)}
+.desk-handle:focus-visible {color:var(--ink);background:var(--selected)}
+.desk-column>[data-slot] {scroll-margin-block:4px}
+.desk-body {display:flex;flex-direction:column;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:0 var(--desk-pad) 6px;scrollbar-width:thin}
+.desk-divider {position:relative;flex:0 0 13px;display:grid;place-items:center;touch-action:none;cursor:row-resize}
+.desk-divider::before {content:'';width:34px;height:3px;background:var(--subtle);border-radius:4px;transition:transform .16s}
+.desk-divider:is(:hover,:focus-visible,[data-active])::before {background:var(--secondary);transform:scaleX(1.4)}
+.desk[data-moving=true] {cursor:grabbing;user-select:none}
+.desk-drop-line,.desk-drag-label {position:fixed;z-index:85;pointer-events:none;left:0;top:0;will-change:transform}
+.desk-drop-line {height:3px;border-radius:5px;background:var(--ink)}
+.desk-drag-label {padding:8px 14px;background:var(--ink);color:var(--paper);border-radius:9px;font-size:13px;box-shadow:var(--lift)}
+.desk-save {width:min(420px,90vw)}
+.desk-save form input {width:100%;padding:8px 2px;outline:0;font-size:16px}
+.desk-save footer {margin-top:18px;justify-content:space-between}
+@container primary (max-width:580px) {
+ .desk-heading {gap:3px}
+ .desk-name,.desk-edited,.desk-add span {display:none}
+ .desk-layout {font-size:16px}
+}
+@container primary (max-width:460px) {
+ .changes .primary-pane>.project-tabs {gap:clamp(6px,3cqw,12px)}
+ .changes .primary-pane>.project-tabs small {display:none}
+ .changes .primary-pane>.project-tabs button {white-space:nowrap;font-size:12.5px}
+}
+@media(max-width:800px) {
+ /* Stack the very same columns, keeping focused fields mounted across resize. */
+ .workspace.desk {--desk-pad:14px;container:primary / inline-size;overflow:auto;overscroll-behavior:contain;
+   scroll-padding-top:50px;background:var(--paper);border-radius:var(--panel-radius);padding:0;margin:0 var(--gutter) var(--gutter) 0}
+ .desk>.primary-pane {display:contents;container-type:normal;container-name:none}
+ .desk>.companion {flex:none;height:auto;min-height:0;margin:0;box-shadow:none;border-radius:0;overflow:visible}
+ .desk .panel-list {flex:none;overflow:visible}
+ .desk [data-panel=desk],.desk-column {overflow:visible;flex:none}
+ .desk .desk-body,.desk .wp-panel .wp-stream,.desk .wo-list {overscroll-behavior:auto}
+ .desk .desk-panel {height:clamp(286px,44dvh,400px);flex:none;min-height:0}
+ .desk .desk-panel:only-child {height:clamp(330px,62dvh,600px)}
+ .desk:not(:has(>.companion)) .desk-column:only-child .desk-panel:only-child {height:calc(100dvh - 110px)}
+ .desk-divider {visibility:hidden;height:8px;flex-basis:8px}
+ .desk-heading {position:sticky;top:0;background:var(--paper);z-index:5;flex:none;padding:10px 14px 5px}
+ .desk .desk-panel-head {position:sticky;top:49px;z-index:3;background:var(--paper)}
+ .desk .desk-body :is(input,textarea) {scroll-margin-top:48px}
+ .desk .companion .desk-panel:first-child .desk-panel-head {padding-top:10px}
+ .desk-column {padding-bottom:5px}
+}

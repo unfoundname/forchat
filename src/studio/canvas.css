@@ -1,0 +1,118 @@
+.design-canvas {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  container: design / inline-size;
+  color: var(--ink);
+  user-select: none;
+}
+.dc-view {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+}
+.dc-view.dc-dots::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(var(--dot) .85px, transparent 1px) 50% 50%/19px 19px;
+  mask-image: linear-gradient(180deg, transparent, black 12%, black 88%, transparent),
+    linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  mask-composite: intersect;
+}
+.dc-plane { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.dc-paths { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.dc-wire, .dc-arrow { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.55; }
+.dc-wire { transition: stroke .13s ease; }
+.dc-link-target { pointer-events:stroke; stroke-width:13px; stroke:transparent; fill:none; vector-effect:non-scaling-stroke; }
+.dc-link:hover .dc-wire { stroke:var(--ink); stroke-width:2; }
+.dc-normal { stroke: color-mix(in srgb, var(--wire-active) 40%, var(--wire)); }
+.dc-arrow.dc-normal { stroke: var(--wire-active); }
+.dc-quiet { stroke: var(--wire); }
+.dc-medium { stroke: var(--secondary); }
+.dc-active { stroke: var(--ink); stroke-width: 1.8; }
+.dc-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  position: absolute;
+  border-radius: 7px;
+  transform: translate(-50%,calc(-.5 * var(--dc-icon)));
+  max-width: 126px;
+  cursor: pointer;
+  touch-action: none;
+}
+.dc-view.dc-drag, .dc-view.dc-drag .dc-node { cursor: grabbing; }
+.dc-view.dc-drag .dc-node:active { opacity: 1; }
+.dc-art { position: relative; width: var(--dc-icon); height: var(--dc-icon); }
+.dc-art .glyph { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 1px #00000010); }
+.dc-art { transition: transform .14s ease-out; }
+.dc-view:not(.dc-drag) .dc-node:hover .dc-art { transform: translateY(-2px); }
+.dc-crown {
+  display: grid; place-items: center; width: 19px; height: 19px;
+  position: absolute; bottom: 1px; right: -4px;
+  border-radius: 50%; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 2px var(--paper);
+}
+.dc-crown svg { stroke-width: 2.1; }
+.dc-name {
+  max-width: 100%;
+  padding-inline: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  border-radius: 5px;
+  background: var(--paper);
+}
+.dc-root .dc-name { font-weight: 600; }
+.dc-repeat {
+  position:absolute; top:calc(100% + 3px); display:flex; gap:4px; align-items:center;
+  font-size:12px; line-height:16px; background:var(--paper); color:var(--secondary);
+}
+.dc-wire[data-self] { stroke-width:1.9; }
+.dc-cap { color:var(--muted); margin-left:16px; }
+@container design (max-width: 550px) {
+  .dc-cap { display:none; }
+  .dc-repeat { font-size:11px; gap:2px; }
+}
+
+.dc-node[aria-pressed=true] .dc-name { background: var(--ink); color: var(--paper); }
+.dc-compact .dc-node { gap: 3px; }
+.dc-compact .dc-name { font-size: 13px; line-height: 19px; }
+.dc-compact .dc-crown { width: 16px; height: 16px; }
+.dc-compact .dc-crown svg { width: 10px; height: 10px; }
+.dc-vertical .dc-name { padding-inline: 3px; font-size: 12px; }
+.dc-vertical .dc-node { max-width: 98px; gap: 1px; }
+.dc-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: calc(6px * var(--gap-scale)) var(--inset,24px) calc(14px * var(--gap-scale));
+  font-size: 12px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.dc-edges { margin-left: 16px; color: var(--muted); }
+.dc-auto { margin-right: 9px; }
+.dc-percent { border-radius: 5px; padding: 5px 1px; min-width: 44px; }
+.dc-percent:hover { background: var(--hover); }
+.dc-fit { margin-left: 9px; margin-right: -6px; }
+@container design (max-width: 455px) {
+  .dc-footer { padding-inline: 15px; }
+  .dc-footer .icon-button { width: 26px; }
+  .dc-edges { display: none; }
+  .dc-auto { margin-right: 4px; }
+  .dc-fit { margin-left: 4px; }
+}
+.dc-paths .dc-wire.dc-active,.dc-link:hover .dc-wire{
+  stroke:light-dark(#2062b8,#86c1ff);stroke-width:2.8;
+  filter:drop-shadow(0 0 3px light-dark(#2460b448,#83baff6b))
+}
+.dc-paths .dc-arrow.dc-active{fill:light-dark(#2062b8,#86c1ff)}
+

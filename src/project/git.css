@@ -1,0 +1,206 @@
+.git-panel.git-browser { padding-top: calc(15px * var(--gap-scale)); }
+.git-browser .git-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--ink);
+  background: var(--paper);
+  padding-block: calc(8px - 2 * var(--trim));
+  margin-top: calc(18px * var(--gap-scale));
+}
+.git-browser .file-grouping, .git-browser .mode-options, .git-browser .mode-options button,
+.git-browser .change-title, .git-browser .change-folder, .git-browser .patch-entry, .git-browser .patch-origin {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.git-browser .file-grouping { gap: 5px; }
+.git-browser .mode-options { gap: 2px; }
+.git-browser .mode-options button, .git-browser .patch-origin {
+  padding: calc(6px - var(--trim)) 10px;
+  font-size: 12.5px;
+  gap: 6px;
+  color: var(--secondary);
+  border-radius: 7px;
+}
+.git-browser .mode-options button[aria-pressed=true] {
+  color: var(--ink);
+  font-weight: 550;
+  background: var(--selected);
+}
+.git-browser .mode-options button:hover,
+.git-browser .patch-origin:hover, .git-browser .change-folder:hover { color: var(--ink); background: var(--hover); }
+.git-browser .compact-mode { display: none; }
+.git-browser .git-search input { width: 170px; }
+.git-browser .git-search small { font-size: 12px; flex: none; }
+.git-browser .git-search.searching { gap: 8px; }
+.git-browser .git-search.searching:focus-within { color: var(--secondary); }
+.git-browser .git-search.searching input { padding-block: 5px; }
+.git-browser .git-search.searching input:focus-visible { outline: none; }
+.git-browser .git-toolbar .line-counts { margin-inline: 6px; }
+
+/* The tree follows the file path or the real chain of parent workers. */
+.git-browser .change-group { --step: min(1.9cqw,18px); --depth: calc(var(--indent-level) * var(--step)); }
+.git-browser .change-title { margin-left: calc(var(--depth) - var(--step)); }
+.git-browser .change-folder {
+  width: 100%;
+  text-align: left;
+  gap: 8px;
+  border-radius: 8px;
+  min-height: calc(36px - 4 * var(--trim));
+  padding-inline: 9px;
+  color: var(--shell-text);
+  font-size: 13px;
+  font-weight: 520;
+}
+.git-browser .change-folder svg { color: var(--secondary); }
+.git-browser .change-folder small { color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.git-browser .change-title .icon-button { margin-right: 4px; }
+.git-browser .change-group > .patch-entry { margin-left: min(var(--depth), 18%); }
+.git-browser .patch-entry, .git-browser .commit-row { scroll-margin-top: 57px; }
+.git-browser .patch-entry { gap: 6px; border-radius: 9px; }
+.git-browser .patch-entry:hover { background: var(--hover); }
+.git-browser .patch-entry[data-selected=true] { background: var(--tone); }
+.git-browser .patch-entry .file-row {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: max(28px, clamp(35px,4.65vh,45px) - 5 * var(--trim));
+  grid-template-columns: 16px minmax(0,1fr) minmax(75px,16%) 50px 69px;
+  gap: 13px;
+  background: transparent;
+}
+.git-browser .file-row .file-name { min-width: 0; gap: 10px; margin-left: 0; }
+.git-browser .file-row .file-name b { flex-shrink: 0.3; font-size: 13.5px; }
+.git-browser .file-row .file-name small { font-size: 12px; }
+.git-browser .file-row .file-kind, .git-browser .file-row .by-worker { font-size: 12.5px; }
+.git-browser .file-row > svg:last-child, .git-browser .group-folders .file-name small { display: none; }
+.git-browser .group-folders .file-name b { flex-shrink: 1; }
+.git-browser .patch-origin { width: clamp(145px, 20cqw, 235px); text-align: left; flex: none; }
+.git-browser .patch-origin svg { color: var(--muted); }
+.git-browser .patch-origin:hover svg { color: var(--ink); }
+.git-browser .commit-files { margin-block: 4px 12px; margin-left: min(2.6cqw,28px); }
+.git-browser .commit-entry .commit-row[aria-expanded=true] { color: var(--ink); font-weight: 550; }
+.git-browser .commit-files .file-row { font-size: 13px; }
+.git-browser .commit-files .file-name b { font-size: 13px; }
+.git-browser .commit-files .patch-entry { scroll-margin-top: 100px; }
+
+/* Long batches scroll inside the dialog, leaving the selection and action reachable. */
+.git-browser .commit-dialog .dialog-body {
+  display: flex;
+  flex-direction: column;
+  max-height: min(82dvh,680px);
+}
+.git-browser .commit-dialog form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.git-browser .commit-dialog .batch-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.git-browser .commit-dialog .batch-search input {
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+  padding-block: 4px;
+}
+.git-browser .commit-dialog .batch-files {
+  margin-inline: -16px;
+  padding-inline: 16px;
+  overflow: auto;
+  min-height: 75px;
+}
+.git-browser .commit-dialog .batch-files p {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.git-browser .commit-dialog .line-counts { flex: none; }
+.git-browser .batch-path { min-width: 0; display: flex; text-align: left; }
+.git-browser .batch-path span:last-child { flex-shrink: .12; }
+.git-browser .commit-dialog .selection-toolbar { gap: 7px; }
+.git-browser .commit-dialog .selection-toolbar span { white-space: nowrap; }
+.git-browser .commit-dialog .commit-actions { margin-top: 20px; }
+@media (max-width: 490px) {
+  .git-browser .batch-path { flex-direction: column-reverse; }
+  .git-browser .batch-path span:not(:last-child) { color: var(--muted); font-size: 11px; }
+  .git-browser .batch-files .file-choice { gap: 7px; }
+  .git-browser .batch-files .file-choice > svg:nth-of-type(2) { display: none; }
+}
+
+/* Keep branch controls and the file filter reachable when a diff takes half the window. */
+@container primary (max-width: 915px) {
+  .git-browser .git-toolbar .line-counts { display: none; }
+  .git-browser .git-toolbar:has(.searching) .mode-options button span { display: none; }
+  .git-browser .git-toolbar { gap: 8px; }
+  .git-browser .mode-options button { padding-inline: 8px; }
+  .git-browser .git-search { gap: 5px; }
+  .git-browser .patch-entry .file-row { gap: 10px; grid-template-columns: 16px minmax(0,1fr) 76px 39px 65px; }
+}
+@container primary (max-width: 770px) {
+  .git-browser .patch-entry .file-row { grid-template-columns: 16px minmax(0,1fr) 38px 62px; }
+  .git-browser .patch-entry .by-worker { display: none; }
+  .git-browser .patch-origin { width: 145px; }
+  .git-browser .git-toolbar:has(.searching) .git-search input { width: 132px; }
+  .git-browser .mode-options button span { display: none; }
+  .git-browser .mode-options button { padding-inline: 7px; }
+}
+@container primary (max-width: 685px) {
+  .git-browser .git-toolbar { gap: 5px; }
+  .git-browser .mode-options { display: none; }
+  .git-browser .compact-mode { display: inline-grid; }
+  .git-browser .file-grouping { gap: 1px; }
+  .git-browser .git-toolbar:has(.searching) { flex-wrap: wrap; }
+  .git-browser .git-search.searching { width: 100%; }
+  .git-browser .git-search.searching input { flex: 1; }
+  .git-browser .patch-entry { scroll-margin-top: 93px; }
+  .git-browser .patch-entry .file-name small { display: none; }
+  .git-browser .patch-entry .file-row { gap: 8px; }
+  .git-browser .patch-origin { width: 130px; }
+}
+@container primary (max-width: 540px) {
+  .git-browser .patch-origin { width: 29px; padding-inline: 6px; }
+  .git-browser .patch-origin span { display: none; }
+  .git-browser .file-grouping .icon-button { width: 25px; }
+  .git-browser .git-toolbar .work-tabs { gap: 14px; }
+  .git-browser .git-toolbar .work-tabs button { font-size: 13px; gap: 4px; }
+  .git-browser .git-toolbar .prepare { padding-inline: 4px; }
+}
+@container primary (max-width: 430px) {
+  .git-browser .git-toolbar { gap: 1px; }
+  .git-browser .git-search { gap: 3px; }
+  .git-browser .git-toolbar .work-tabs { gap: 11px; }
+  .git-browser .git-search .prepare svg { display: none; }
+  .git-browser .git-search .icon-button, .git-browser .file-grouping .icon-button { width: 24px; }
+  .git-browser .patch-entry { gap: 0; }
+  .git-browser .patch-entry .file-row { grid-template-columns: 15px minmax(0,1fr) 30px 52px; gap: 6px; padding-right: 2px; }
+  .git-browser .patch-entry .file-kind, .git-browser .patch-entry .line-counts { font-size: 11px; }
+  .git-browser .file-row .file-name b { font-size: 12.5px; }
+  .git-browser .change-folder { gap: 5px; }
+}
+@container primary (max-width: 335px) {
+  .git-browser .git-toolbar .work-tabs { gap: 8px; }
+  .git-browser .git-toolbar .work-tabs button { font-size: 12px; gap: 3px; }
+  .git-browser .file-grouping { gap: 0; }
+  .git-browser .git-toolbar .prepare { padding-inline: 3px; }
+  .git-browser .git-search .icon-button, .git-browser .file-grouping .icon-button { width: 23px; }
+  .git-browser .patch-entry .file-row { grid-template-columns: 15px minmax(0,1fr) 52px; }
+  .git-browser .patch-entry .file-kind { display: none; }
+}
+
+.git-browser .git-scope { color:var(--muted); font-size:12px; white-space:nowrap; }
+.git-browser .git-head { margin-right:-8px; }
+.git-browser .branch-options { min-width:0; margin-right:0; }
+@container primary (max-width:420px) {
+  .git-browser .git-head { gap:5px; }
+  .git-browser .git-scope { font-size:11px; }
+}
+
+

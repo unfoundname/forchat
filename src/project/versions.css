@@ -1,0 +1,61 @@
+.changes .repo-name .repo-path { max-width:100%; }
+.repo-name .connection-state {
+  display:flex; gap:10px; color:var(--secondary); font-size:12px; min-width:0;
+}
+.connection-state > span:last-child { color:var(--muted); }
+.connection-state button { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--ink); }
+.connection-state button:hover { text-decoration:underline; }
+.versions .version-tools,.versions .version-filter,.versions .version-status,.version-actions,
+.version-actions button,.version-actions summary,.versions .version-links button {
+  display:flex; align-items:center; gap:8px;
+}
+.versions .version-tools { margin-bottom:7px; min-height:45px; }
+.versions .version-filter,.version-actions button,.version-actions summary {
+  font-size:12.5px; color:var(--secondary); border-radius:7px; padding:6px 8px;
+  cursor:pointer; list-style:none;
+}
+.versions .version-filter:hover,.version-actions button:hover,.version-actions summary:hover {
+  background:var(--tone); color:var(--ink);
+}
+.project-version { margin: 0 -8px calc(14px * var(--gap-scale)); }
+.project-version .version-preview { margin:0; display:block; }
+.project-version .version-preview button { width:100%; gap:13px; padding:8px; }
+.project-version .version-preview .glyph { width:40px; height:40px; }
+.project-version .version-status { margin-left:auto; font-size:13px; color:var(--secondary); white-space:nowrap; }
+.project-version .version-status b { font-weight:500; color:var(--muted); font-size:12px; }
+.project-version .output-name { min-width:0; }
+.project-version .output-name small { display:block; }
+.project-version .output-name b { font-weight:560; }
+.version-actions { flex-wrap:wrap; margin:0 8px 0 52px; gap:3px; }
+.version-actions details[open] { flex-basis:100%; order:2; }
+.version-actions summary { width:fit-content; }
+.version-actions details[open] .lucide-chevron-down { transform:rotate(180deg); }
+.version-actions .version-note { font-size:12px; color:var(--muted); margin-left:auto; }
+.version-links button { max-width:100%; text-align:left; }
+.version-links :is(strong,small) { font-weight:500; flex:none; }
+.version-links span:first-child { color:var(--muted); }
+.versions .run-error { margin:4px 8px 0 60px; color:var(--secondary); font-size:13px; overflow-wrap:anywhere; }
+@container primary (min-width:940px) {
+  .project-version { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; gap:0 25px; margin-bottom:9px; }
+  .version-actions { margin-left:0; }
+  .version-actions .version-note { font-size:11.5px; }
+  .project-version .run-error { grid-column:1 / -1; }
+}
+@container primary (max-width:760px) {
+  .repo-name .connection-state { gap:8px; }
+  .project-version .version-preview .glyph { width:34px; height:34px; }
+  .version-actions { margin-left:46px; }
+  .version-actions .version-note { flex-basis:100%; margin:3px 7px; }
+}
+@container primary (max-width:490px) {
+  .repo-name .connection-state { display:flex; line-height:1.25; flex-wrap:wrap; gap:3px 6px; }
+  .repo-name .connection-state > span:last-child { font-size:11px; }
+  .project-version .version-preview button { gap:7px; }
+  .project-version .version-status { flex-direction:column; align-items:flex-end; gap:3px; font-size:12px; }
+  .project-version .version-preview .output-name { flex:1; }
+  .version-actions,.versions .run-error { margin-inline:4px; }
+  .version-actions button,.version-actions summary { font-size:12px; padding:5px; gap:4px; max-width:100%; }
+  .versions .run-error { margin-inline:10px; }
+  .version-actions { gap:3px 1px; }
+  .version-actions .version-note { font-size:11.5px; }
+}

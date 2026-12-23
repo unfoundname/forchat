@@ -1,0 +1,190 @@
+.dev-pane,.dev-dialog{
+  --dev-accent:light-dark(#22644c,#89d2b4);
+  --dev-alert:light-dark(#a33f28,#ffad95);
+  --dev-code:Consolas,"Cascadia Mono","Microsoft YaHei UI",monospace;
+  font-size:14px;line-height:1.55;color:var(--ink);
+}
+.dev-pane{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;container:dev / inline-size}
+.dev-toolbar,.dev-line,.dev-status,.fc-prompt-line,.fc-proc-list>div,.dev-dir-row,.dev-dialog footer,.dev-change-name,
+.fc-proc-list button,.dev-state,.fc-job,.dev-file-change,.dev-conflict,.dev-diff-titles{
+  display:flex;min-width:0;align-items:center;gap:7px;
+}
+.dev-toolbar{padding:7px 12px;flex:none;min-height:43px;gap:4px}
+.dev-toolbar h2,.dev-changes h3{font-size:14px;font-weight:580;margin:0 3px}
+.dev-pane .spacer,.dev-toolbar .spacer{flex:1}
+.dev-pane small,.dev-dialog small,.dev-status,.dev-file-path {font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dev-toolbar svg,.dev-line svg,.dev-status svg,.fc-job svg,.dev-dialog svg,.dev-conflict svg{flex:none}
+.dev-pane .icon-button,.dev-toolbar .icon-button,.dev-dir-row .icon-button {width:29px;height:29px;flex:none}
+.dev-pane button:disabled,.dev-dialog button:disabled{opacity:.43}
+.dev-pane .mod-button{white-space:nowrap}
+.dev-session-select{max-width:53%;min-width:0}
+.dev-git .dev-session-select{max-width:44%}
+.dev-status{flex:none;flex-wrap:wrap;gap:5px 12px;min-height:33px;padding:3px 16px 6px}
+.dev-error,.dev-dialog [role=alert],.dev-conflict,.dev-muted {margin:5px 15px;color:var(--secondary);line-height:1.65;font-size:13px;overflow-wrap:anywhere}
+.dev-error,.dev-dialog [role=alert]{color:var(--dev-alert);white-space:pre-wrap;user-select:text;overflow:auto;max-height:140px}
+.dev-conflict{color:var(--dev-alert);padding:5px 10px;flex-wrap:wrap;border-radius:8px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.dev-conflict .mod-button{color:inherit}
+.dev-state{font-size:12px;gap:6px;white-space:nowrap;color:var(--muted)}
+.dev-state:before,.dev-dot{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+.dev-state[data-state=running],.dev-state[data-state=done]{color:var(--dev-accent)}
+.dev-state[data-state=failed]{color:var(--dev-alert)}
+.dev-state[data-state=running]:before{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 12%,transparent)}
+.dev-dot{color:light-dark(#bc7621,#f1b36f);margin-right:8px}
+.dev-file-path{flex:1;font-size:13px;color:var(--secondary);user-select:text}
+.dev-code {flex:1;min-height:0;min-width:0;overflow:hidden;user-select:text}
+.dev-code .cm-editor,.dev-compare .cm-editor {cursor:text}
+.dev-code .cm-search {font-family:inherit;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:7px 27px 7px 10px;font-size:12px}
+.dev-code .cm-search .cm-textfield {background:var(--paper);color:var(--ink);border:0;border-radius:6px;line-height:20px;padding:3px 7px;font:inherit;max-width:150px}
+.dev-code .cm-search .cm-button {background:var(--tone);color:var(--ink);border:0;border-radius:5px;padding:5px;cursor:pointer;font:inherit}
+.dev-code .cm-search label{display:inline-flex;align-items:center;gap:2px}
+.dev-code .cm-search button[name=close] {color:var(--ink);padding:3px}
+.dev-code .cm-editor{user-select:text}
+.dev-code .cm-scroller,.dev-compare .cm-scroller,.fc-console-output {scrollbar-width:thin;scrollbar-color:var(--mid) transparent}
+.dev-code .cm-content{user-select:text}
+.dev-diff-titles{margin:8px 0;font-size:13px;color:var(--secondary)}
+.dev-diff-titles b{font-weight:500;flex:1}
+.dev-dialog.dev-merge-dialog{width:min(1140px,95vw)}
+.dev-compare{max-height:60vh;overflow:auto;user-select:text}
+.dev-compare .cm-mergeView{max-height:59vh}
+.dev-compare .cm-editor{height:auto!important}
+.dev-compare .cm-mergeViewEditor{min-width:0}
+.dev-dir-row{border-radius:8px}
+.fc-repository .dev-dir-row:hover,.fc-repository .dev-dir-row:focus-within{background:var(--hover)}
+.fc-repository .dev-dir-row>button:first-child{flex:1}
+.fc-repository .dev-dir-row>button:first-child:hover{background:transparent}
+.fc-repository .dev-dir-row>.icon-button {flex:none;width:28px;height:28px;opacity:0;padding:5px}
+.fc-repository .dev-dir-row:is(:hover,:focus-within)>.icon-button{opacity:1}
+.dev-files-tools{padding:0 0 8px;min-height:36px}
+.dev-empty{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;flex:1;text-align:center;
+  color:var(--secondary);padding:28px 14px;font-size:13.5px}
+.dev-empty p{margin:0}
+.dev-dialog{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+.dev-dialog form,.dev-dialog label{display:grid;gap:12px;min-width:0}
+.dev-dialog label{margin:0;gap:6px;color:var(--secondary);font-size:13px;font-weight:500}
+.dev-dialog p,.dev-dialog small{overflow-wrap:anywhere;margin:4px 0;color:var(--secondary)}
+.dev-dialog :is(input,textarea,select),.dev-commit textarea{min-width:0;width:100%;max-width:100%;padding:9px 11px;color:var(--ink);background:var(--tone);
+  border:none;border-radius:9px;font:inherit;line-height:1.6;font-size:14px;font-weight:400;user-select:text}
+.dev-dialog textarea{resize:vertical;min-height:68px;font-family:var(--dev-code)}
+.dev-dialog :is(input,textarea,select):focus-visible,.dev-commit textarea:focus-visible{outline:1.5px solid var(--edge);outline-offset:1px}
+.dev-dialog footer{margin-top:16px;justify-content:flex-end;flex-wrap:wrap}
+.dev-dialog form footer{margin-top:6px}
+.dev-dialog option{background:var(--paper);color:var(--ink)}
+.fc-console .dev-status{padding:2px 14px 4px;gap:2px 9px}
+.projects .folder-line .fc-worker-shell-count{display:inline-flex;align-items:center;gap:4px;font-size:12px;
+  height:24px;flex:none;padding:0 6px;border-radius:7px;color:var(--secondary);font-variant-numeric:tabular-nums}
+.projects .folder-line .fc-worker-shell-count:hover{color:var(--ink);background:var(--tone)}
+.projects .folder-line .fc-worker-shell-count[data-held=true]{color:light-dark(#97550d,#ffcb83);background:color-mix(in srgb,currentColor 9%,transparent)}
+.fc-handoff{margin:0 11px 5px;padding:2px 4px;min-width:0}
+.fc-handoff>.dev-line{gap:5px;flex-wrap:wrap}
+.fc-handoff .mod-button{font-size:12.5px;padding:5px 8px;gap:5px}
+.fc-worker-cwd{display:flex;gap:6px;align-items:center;max-width:100%;color:var(--muted)}
+.fc-worker-cwd svg{flex:none;opacity:0}
+.fc-worker-cwd:is(:focus-visible,:hover) svg{opacity:1}
+.fc-worker-cwd small{font:12px/1.6 var(--dev-code);text-align:left}
+.fc-ownership{font-size:13px;color:var(--secondary);font-weight:520}
+.fc-handoff[data-control=operator] .fc-ownership{color:var(--dev-accent)}
+.fc-handoff[data-control=requested] .fc-ownership{color:light-dark(#995d19,#f3c282)}
+.fc-console .fc-console-output [data-kind=info]{font-size:12.5px;line-height:1.7}
+.fc-console:has(.fc-handoff) .dev-session-select{max-width:calc(100% - 114px)}
+.fc-console .fc-prompt-meta small,.fc-worker-cwd small{unicode-bidi:plaintext}
+.fc-console-output{margin:0;flex:1;min-height:68px;padding:8px 18px 14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;
+  font:13.5px/1.62 var(--dev-code);tab-size:4;user-select:text;font-variant-ligatures:none;color:var(--shell-text);outline-offset:-3px}
+.fc-console-output [data-kind=command]{color:var(--dev-accent);font-weight:550}
+.fc-console-output [data-kind=manual]{color:light-dark(#3d54a4,#b8c6ff);font-weight:550}
+.fc-console-output :is([data-kind=command],[data-kind=manual]):not(:first-child){display:inline-block;width:100%;margin-top:6px;vertical-align:top}
+.fc-console-output [data-kind=stderr]{color:var(--dev-alert)}
+.fc-console-output [data-kind=info]{color:var(--muted)}
+.fc-prompt{padding:10px 9px 4px 13px;flex:none;margin:6px 12px 12px;min-width:0;background:var(--tone);border-radius:13px}
+.fc-prompt:focus-within{box-shadow:inset 0 0 0 1px var(--dot)}
+.fc-prompt-line{align-items:flex-start;color:var(--dev-accent);font:14px/1.65 var(--dev-code)}
+.fc-prompt-line b{font-size:13px;font-weight:600;padding-top:3px}
+.fc-prompt-line textarea{color:var(--ink);font:inherit;resize:none;field-sizing:content;min-width:0;min-height:29px;flex:1;background:transparent;
+  border:0;outline:none;overflow-y:auto;max-height:min(170px,28vh);padding:2px 1px;user-select:text}
+.fc-prompt-line .icon-button.fc-prompt-send{margin:0 1px 0 5px;align-self:flex-end;color:var(--paper);background:var(--ink);border-radius:50%}
+.fc-prompt-line .fc-prompt-send:hover{opacity:.84}
+.fc-prompt-meta{padding-top:2px}
+.fc-prompt-meta small{flex:1;direction:rtl;text-align:left;font:12px var(--dev-code);user-select:text}
+.fc-prompt-meta .mod-button{font-size:12px;padding-inline:7px;gap:5px}
+.fc-proc-list{max-height:100px;overflow:auto;padding:0 15px;flex:none}
+.fc-proc-list>div{font-size:13px;gap:3px 10px;flex-wrap:wrap;margin-bottom:4px}
+.fc-proc-list button{color:var(--dev-accent);padding:3px 6px;border-radius:6px;font-size:12px;font-variant-numeric:tabular-nums}
+.fc-proc-list button:hover{background:var(--hover)}
+.fc-proc-list .dev-stop-child{color:var(--secondary);margin-left:auto}
+.fc-proc-list .dev-stop-child:hover{color:var(--dev-alert)}
+.fc-console .dev-status .mod-button{padding-inline:7px}
+.fc-jobs{padding:0 10px 8px;overflow:auto;flex:1;min-height:0}
+.fc-jobs[data-detail=true]{max-height:48%;flex:0 1 auto}
+.fc-jobs>.dev-muted{margin:18px auto;text-align:center}
+.projects .folder-line .fc-service-count{display:flex;align-items:center;justify-content:center;gap:4px;flex:none;
+  min-width:32px;height:24px;padding:0 6px;border-radius:7px;color:light-dark(#22644c,#89d2b4);font-size:12px}
+.fc-service-count:hover,.fc-service-count:focus-visible{background:var(--tone)}
+.projects .folder-line .fc-service-count[data-warning=true]{color:light-dark(#94520a,#ffcb83);background:color-mix(in srgb,currentColor 9%,transparent)}
+.fc-services header,.fc-service-history button{display:flex;align-items:center;gap:7px;font-size:13px}
+.fc-jobs h3,.fc-services header{margin:6px 5px;font-size:13px;font-weight:560;color:var(--secondary)}
+.fc-services header b,.fc-services article b,.fc-service-link{font-weight:550;color:var(--ink)}
+.fc-services header .mod-button{font-weight:450;font-size:12px;color:var(--secondary);padding:3px 7px}
+.fc-services header .mod-button:hover{color:var(--dev-alert)}
+.fc-services article{padding:3px 6px 4px 8px;border-radius:9px}
+.fc-services article:hover,.fc-services article:focus-within{background:var(--hover)}
+.fc-services article .dev-line{font-size:13px;min-height:28px;gap:5px}
+.fc-services .dev-state{margin:0 3px;flex:none}
+.fc-services .fc-elapsed{display:inline-flex;align-items:center;gap:4px}
+.fc-services .fc-service-stop{font-size:12px;padding:4px 6px;color:var(--secondary)}
+.fc-services .fc-service-stop:hover{color:var(--dev-alert)}
+.fc-services article[data-long=true] .fc-elapsed,.fc-services header .fc-long-stop,
+.fc-services article[data-long=true] .dev-state[data-state=running]{color:light-dark(#94520a,#ffcb83)}
+.fc-services article[data-long=true] .fc-elapsed{background:color-mix(in srgb,currentColor 9%,transparent);border-radius:6px;padding:2px 6px}
+.fc-services article small{font-size:12px;overflow-wrap:anywhere}
+.fc-services .dev-line small{white-space:nowrap}
+.fc-services .fc-proc-list{padding:0 0 0 18px;max-height:none;overflow:visible}
+.fc-services .fc-proc-list>div{margin:0;gap:2px 6px;line-height:1.5;user-select:text}
+.fc-services .fc-proc-list button{font-size:12px;overflow-wrap:anywhere;text-align:left}
+.fc-service-link:hover{text-decoration:underline;text-underline-offset:3px}
+.fc-service-history{margin:5px 7px 9px;color:var(--muted);font-size:12px}
+.fc-service-history button{font-size:12px;max-width:100%;padding:4px 0}
+.fc-service-history button:hover{color:var(--ink)}
+.fc-service-history svg{flex:none}
+.fc-service-history button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.fc-service-history p{margin:4px 0;overflow-wrap:anywhere}
+.fc-jobs:has(.fc-services){padding-bottom:6px}
+.fc-job{padding:8px 10px;gap:12px;width:100%;color:var(--ink);border-radius:9px;text-align:left}
+.fc-job:hover,.dev-change-name:hover{background:var(--hover)}
+.fc-job[aria-current=true]{background:var(--tone)}
+.fc-job>span.truncate{flex:1}
+.fc-job b{font-weight:550}
+.fc-job small{display:block;font:12px/1.5 var(--dev-code);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-git-scroll{flex:1;overflow:auto;padding:6px 15px 18px;min-height:65px}
+.dev-git-scroll .dev-empty{height:100%;min-height:144px}
+.dev-branch-status {margin:0 15px;gap:3px;flex-wrap:wrap}
+.dev-branch-status small {color:var(--muted)}
+.dev-branch-status small+small {margin-left:5px}
+.dev-changes{margin:5px 0 16px}
+.dev-change-name{flex:1;padding:6px 7px;text-align:left;color:var(--ink);border-radius:7px;font-size:13.5px}
+.dev-change-name small{font-size:12px;min-width:29px;text-align:center}
+.dev-change-name small:is([data-kind=A],[data-kind="?"]){color:var(--dev-accent)}
+.dev-change-name small:is([data-kind=U],[data-kind=D]){color:var(--dev-alert)}
+.dev-file-change{gap:2px}
+.dev-changes .hg-patch{max-height:min(38vh,430px);user-select:text;border-radius:7px}
+.dev-commit{padding:7px 14px 12px;flex:none}
+.dev-commit .dev-line{margin-top:7px}
+.dev-commit textarea{resize:vertical;min-height:48px;max-height:145px}
+.dev-git>.host-git{height:auto;flex:1}
+@container dev (max-width:420px){
+  .fc-services .fc-proc-list{padding-left:4px}
+  .fc-services header{gap:5px}
+  .fc-services article{padding-inline:5px}
+  .fc-services .dev-line small{font-size:11.5px}
+  .dev-toolbar{padding-inline:7px;gap:1px;flex-wrap:wrap}
+  .dev-pane .icon-button{width:27px}
+  .dev-pane .mod-button{padding-inline:7px;font-size:12px}
+  .dev-status,.fc-console .dev-status {padding-inline:10px;gap:5px 8px;font-size:12px}
+  .dev-toolbar .dev-session-select {max-width:39%}
+  .dev-git .dev-toolbar .dev-session-select {max-width:33%}
+  .dev-git .switcher button {padding-inline:7px}
+  .fc-console-output{padding:4px 12px 10px;font-size:13px}
+  .fc-prompt{margin:4px 7px 9px}
+  .dev-git-scroll{padding-inline:10px}
+  .dev-commit {padding-inline:10px}
+  .dev-commit textarea{min-height:36px;resize:none}
+}
+@media(hover:none){.fc-repository .dev-dir-row>.icon-button{opacity:1}}

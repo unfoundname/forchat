@@ -1,0 +1,72 @@
+/* Shared controls for the swappable work surfaces. */
+.mod-head, .mod-row, .mod-button, .mod-search, .mod-rail, .mod-title, .mod-actions { display:flex; align-items:center; }
+.mod-head,.mod-body,.mod-rail,.mod-pad { --pad:clamp(19px,calc(3.4cqw * var(--inset-scale)),53px); }
+.mod-head { padding:calc(21px * var(--gap-scale)) var(--pad) calc(13px * var(--gap-scale)); gap:12px; flex:none; }
+.mod-head h1 { font-size:21px; font-weight:600; white-space:nowrap; line-height:35px; }
+.mod-head h1.truncate { min-width:0; }
+.mod-head .spacer { min-width:0; }
+.mod-body { padding:calc(15px * var(--gap-scale)) var(--pad) 26px; }
+.mod-rail { padding:calc(9px * var(--gap-scale)) var(--pad); gap:9px; flex:none; }
+.mod-button { gap:7px; padding:6px 10px; min-height:31px; line-height:19px; justify-content:center; background:transparent; color:var(--secondary); font-size:13px; border-radius:8px; }
+.mod-button:hover:not(:disabled),.mod-button[aria-expanded=true],.mod-button[aria-pressed=true] { color:var(--ink); background:var(--hover); }
+.mod-button.primary { color:var(--paper); background:var(--ink); font-weight:500; padding-inline:14px; }
+.mod-button.primary:hover:not(:disabled) { background:var(--shell-text); color:var(--paper); }
+.mod-actions { gap:5px; }
+.mod-search { gap:9px; font-size:13px; color:var(--muted); flex:1; min-width:0; }
+.mod-search input { min-width:0; width:100%; padding:7px 0; color:var(--ink); outline:none; }
+.mod-search:focus-within { color:var(--ink); }
+.mod-muted { color:var(--muted); font-size:12px; }
+.mod-actions .mod-button, .mod-rail .mod-button { padding-inline:8px; }
+.mod-row { min-width:0; width:100%; text-align:left; border-radius:9px; gap:12px; padding:calc(11px * var(--gap-scale)) 9px; color:var(--shell-text); }
+button.mod-row:hover,button.mod-row[aria-pressed=true] { background:var(--hover); }
+button.mod-row[aria-pressed=true] { color:var(--ink); }
+.mod-row .glyph { width:32px; height:32px; }
+.mod-row-copy { min-width:0; flex:1; display:grid; text-align:left; gap:3px; }
+.mod-row-copy b { font-size:13.5px; font-weight:550; }
+.mod-row-copy small { font-size:12px; color:var(--muted); }
+.mod-empty { color:var(--muted); padding:40px 14px; font-size:13px; text-align:center; }
+.mod-side { display:flex; flex-direction:column; height:100%; container: modside / inline-size; }
+.mod-title { padding:16px 16px 8px 23px; gap:12px; }
+.mod-title h2 { font-size:16px; font-weight:600; }
+.mod-scroll { flex:1; overflow:auto; min-height:0; padding:10px 22px 22px; user-select:text; }
+.mod-scroll h3 { font-size:15px; margin-bottom:9px; }
+.mod-label { display:block; font-size:12px; color:var(--muted); margin:calc(20px * var(--gap-scale)) 0 7px; font-weight:500; }
+.mod-toggle { width:31px; height:18px; display:inline-flex; align-items:center; padding:3px; border-radius:10px; background:var(--subtle); flex:none; }
+.mod-toggle::after { content:''; width:12px; height:12px; background:var(--paper); border-radius:50%; }
+.mod-toggle[aria-checked=true] { background:var(--ink); justify-content:flex-end; }
+.mod-form { display:grid; gap:13px; font-size:14px; }
+.mod-form label { display:grid; min-width:0; color:var(--muted); gap:3px; font-size:12px; }
+.mod-form input,.mod-form textarea,.mod-form select { display:block; width:100%; min-width:0; border:none; outline:none; color:var(--ink); background:transparent; border-radius:5px; font:inherit; line-height:1.7; font-size:14px; padding:5px 0; }
+.mod-form select option { background:var(--paper); color:var(--ink); }
+.mod-form label:focus-within { color:var(--ink); font-weight:500; }
+.mod-form label:focus-within :is(input,textarea,select) { font-weight:400; }
+.mod-form textarea { resize:vertical; }
+.mod-form .mod-actions { justify-content:flex-end; margin-top:4px; }
+.mod-chat { display:flex; align-items:flex-end; gap:10px; width:100%; max-width:760px; padding:10px 12px 10px 17px; margin-inline:auto; border-radius:17px; background:var(--paper); box-shadow:0 3px 22px #00000010,0 0 4px #00000014; }
+:root[data-theme=dark] .mod-chat { background:#2d2d2d; }
+.mod-chat input,.mod-chat textarea { flex:1; min-width:0; padding:5px 0; outline:none; border:0; background:none; color:var(--ink); font:inherit; line-height:1.6; resize:none; }
+.mod-chat:focus-within { box-shadow:0 3px 22px #00000018,0 0 4px var(--subtle); }
+.mod-chat .icon-button { width:31px; height:31px; border-radius:50%; background:var(--ink); color:var(--paper); }
+.mod-chat .icon-button:hover:not(:disabled) { color:var(--paper); background:var(--shell-text); }
+@container primary (max-width:670px) {
+ .mod-head { gap:7px; padding-block:12px 8px; }
+ .mod-head h1 { font-size:18px; }
+ .mod-head .mod-button { padding-inline:9px; }
+ .mod-rail { gap:5px; }
+ .mod-button { font-size:12px; }
+}
+@container primary (max-width:440px) {
+ .mod-head,.mod-body,.mod-rail,.mod-pad { --pad:14px; }
+ .mod-head { gap:4px; }
+ .mod-head .mod-button { gap:5px; padding-inline:7px; }
+ .mod-actions { gap:1px; }
+ .mod-chat { font-size:13px; }
+}
+@media(max-width:800px) {
+ .mod-title { padding:8px 10px 5px 17px; }
+ .mod-scroll { padding:6px 17px 16px; }
+}
+@media(max-height:560px) {
+  .sidebar .navigation { max-height:43%; overflow:auto; flex-shrink:0; }
+}
+

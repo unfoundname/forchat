@@ -1,0 +1,20 @@
+.fc-run-controls { flex:none; min-width:0; container:fc-controls / inline-size; }
+.fc-run-actions { display:flex; gap:4px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+.fc-run-action,.fc-run-feedback,.fc-submit-command { display:flex; gap:6px; align-items:center; font-size:12px; color:var(--secondary); }
+.fc-run-action { padding:5px 7px; border-radius:7px; }
+.fc-run-action:hover:not(:disabled),.fc-run-action[aria-expanded=true] { color:var(--ink); background:var(--hover); }
+.fc-run-feedback { justify-content:flex-end; padding-left:6px; overflow-wrap:anywhere; max-height:58px; overflow:auto; user-select:text; }
+.fc-run-feedback[role=alert] { color:var(--ink); }
+.fc-run-feedback .icon-button { width:22px; height:22px; }
+.fc-command-note { color:var(--secondary); font-size:13px; overflow-wrap:anywhere; }
+.fc-command-input { display:block; padding:7px 0; border:none; background:transparent; color:var(--ink); outline:none; width:100%;
+  line-height:1.65; font:inherit; min-height:82px; max-height:23vh; margin:10px auto; resize:none; field-sizing:content; }
+.fc-command-dialog footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.fc-command-dialog footer span { font-size:12px; color:var(--muted); }
+.fc-submit-command { background:var(--ink); color:var(--paper); padding:6px 10px; border-radius:8px; }
+.fc-command-dialog p[role=alert] { font-size:13px; margin-bottom:9px; line-height:1.5; overflow-wrap:anywhere; }
+@container fc-controls (max-width:325px) {
+  .fc-run-actions { gap:2px; }
+  .fc-run-action { padding-inline:5px; gap:4px; }
+  .fc-run-action[aria-haspopup] span { display:none; }
+}

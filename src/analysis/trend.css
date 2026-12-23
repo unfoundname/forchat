@@ -1,0 +1,54 @@
+.analysis-trend {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  cursor: crosshair;
+  touch-action: pan-y;
+  border-radius: 8px;
+}
+.analysis-trend:focus:not(:focus-visible) { outline: none; }
+.analysis-trend .trend-plot {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trend-plot text { font-size: 11.5px; fill: var(--muted); }
+.trend-plot .trend-current { fill: var(--ink); font-weight: 600; }
+.trend-plot .trend-grid {
+  stroke: var(--wire);
+  stroke-opacity: .69;
+  stroke-width: .9;
+  stroke-dasharray: 3 5;
+}
+.trend-guide line { stroke: var(--wire-active); stroke-width: 1; stroke-dasharray: 3 4; }
+.trend-tip {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 12px;
+  box-shadow: var(--lift);
+}
+.trend-tip b { display: block; margin-bottom: 8px; font-weight: 600; }
+.trend-reading { display: flex; align-items: center; gap: 7px; min-height: 24px; }
+.trend-reading svg { stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.trend-reading span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+  color: var(--secondary);
+}
+.trend-reading strong { font-weight: 550; margin-left: auto; white-space: nowrap; }
+

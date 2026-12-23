@@ -1,0 +1,52 @@
+/* The caption keeps exactly the same left rail as the project list. */
+@media (min-width:801px) {
+  :root[data-host] .desktop:has(>.desktop-body>.sidebar) > .caption {
+    padding-left:0;
+  }
+  :root[data-host] .desktop:has(>.desktop-body>.sidebar) .caption-nav {
+    display:flex;
+    flex:none;
+    align-items:center;
+    width:var(--sidebar);
+    padding-left:calc(15px - 2 * var(--trim));
+  }
+  :root[data-host] .desktop:has(>.desktop-body>.sidebar) .caption :is(.work-tabs-start,.work-tabs-strip) {
+    margin-left:0;
+  }
+}
+:root[data-host] .project-heading {font-size:14px;color:var(--muted)}
+:root[data-host] .project-heading .project-picker {font-size:13px;margin-right:-3px}
+:root[data-host] .projects .project + .project {margin-top:calc(3px - var(--trim))}
+:root[data-host] .projects .folder-name {
+  padding-inline:calc(12px - var(--trim)) 4px;
+  gap:10px;
+  font-weight:550;
+}
+:root[data-host] .folder-name svg {flex:none;color:var(--secondary)}
+:root[data-host] .folder-name .lucide-pin {color:var(--muted)}
+.fc-session-row {display:flex;align-items:center;border-radius:9px}
+.fc-session-row .project-run {padding-right:5px}
+.fc-session-row .project-run:is(:hover,[aria-current]) {background:transparent}
+.fc-session-row:hover,.fc-session-row:has([aria-haspopup][aria-expanded=true]),
+.folder-line:has([aria-haspopup][aria-expanded=true]) {background:var(--hover)}
+.fc-session-row:has([aria-current]),.folder-line:has([aria-current]) {background:var(--selected)}
+.fc-row-more {
+  width:28px;
+  height:calc(26px - var(--trim));
+  margin-inline:1px 3px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  color:var(--muted);
+  border-radius:7px;
+}
+.fc-row-more:is(:hover,:focus-visible,[aria-expanded=true]) {background:var(--selected);color:var(--ink)}
+.popup:is([aria-label^="项目操作 · "],[aria-label^="会话操作 · "],[aria-label="新建对话"]) {
+  min-width:min(202px,calc(100vw - 16px));
+  max-width:min(348px,calc(100vw - 16px));
+  color:var(--ink);
+  overscroll-behavior:contain;
+}
+.popup:is([aria-label^="项目操作 · "],[aria-label^="会话操作 · "]) svg {color:var(--secondary)}
+.fc-folder .fc-directory {white-space:normal;user-select:text;overflow-wrap:anywhere;line-height:1.55}
+.fc-folder .fc-directory span {display:block;color:var(--ink);margin-top:4px}

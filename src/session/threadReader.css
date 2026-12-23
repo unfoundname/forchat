@@ -1,0 +1,40 @@
+.thread-stage { min-height:0; flex:1; position:relative; contain:layout; display:flex; flex-direction:column; }
+.thread-stage .thread { min-width:0; min-height:0; overflow-anchor:none; }
+.thread[data-long=true] { overflow-anchor:auto; }
+.thread[data-long=true] .turn-run { content-visibility:auto; contain-intrinsic-size:auto 270px; }
+.thread-find, .thread-kind, .thread-jumps, .thread-jumps button, .reference-link { display:flex; align-items:center; }
+.thread-find { flex:none; padding:1px 0 6px; gap:4px; color:var(--secondary); margin-inline:var(--pad); font-size:13px; }
+.thread-find input { background:transparent; font:inherit; flex:1; min-width:0; padding:5px; color:var(--ink); border:0; outline:none; }
+.thread-find small { font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap; }
+.thread-kind { border-radius:6px; padding:4px 5px; gap:4px; font-size:12px; }
+.thread-kind:hover,.session-head .icon-button[aria-pressed=true] { background:var(--hover); color:var(--ink); }
+.thread-find .icon-button { width:24px; height:24px; }
+.thread-output { display:flex; align-items:center; gap:8px; margin:0 var(--pad) 5px; color:var(--secondary); min-width:0; padding:4px 0; font-size:13px; }
+.thread-output:hover { color:var(--ink); }
+.thread-output small { color:var(--muted); flex:none; font-size:12px; }
+.thread-output svg { flex:none; }
+.session-meta .session-branch { flex:0 1 auto; min-width:0; }
+.thread-jumps { flex:none; gap:4px; margin:-3px -5px -3px auto; color:var(--secondary); }
+.thread-jumps button { gap:4px; font-size:12px; padding:3px 5px; border-radius:6px; }
+.thread-jumps button:hover { background:var(--hover); color:var(--ink); }
+.reference-link, .ref-line button.reference-link { width:auto; min-width:0; max-width:100%; gap:5px; text-align:left; color:inherit; line-height:inherit; font-size:inherit; overflow-wrap:anywhere; }
+.ref-line button.reference-link { flex:0 1 auto; }
+.reference-link svg, .user-says small>svg, .ref-line>svg { flex:none; }
+.reference-link:hover { color:var(--ink); }
+.reference-link:hover span { text-decoration:underline; text-underline-offset:3px; }
+.user-says .reference-link span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.thread ::highlight(thread-source) { background-color:color-mix(in srgb,var(--ink) 21%,transparent); color:var(--ink); }
+.thread [data-located] { background-color:var(--hover); box-shadow:0 0 0 4px var(--hover); border-radius:6px; }
+.browser-page [data-source-flash] { box-shadow:0 0 0 5px color-mix(in srgb,var(--ink) 22%,transparent); }
+.browser-page :is(p,h2,h3,li)[data-source-flash] { background-color:color-mix(in srgb,var(--ink) 16%,transparent); }
+@container (max-width:430px) {
+  .thread-find { gap:1px; margin-inline:10px; }
+  .thread-find .icon-button { width:22px; }
+  .thread-find input { padding-inline:3px; }
+  .session-head .session-jump span { display:none; }
+}
+@container (max-width:350px) {
+  .session-head { gap:2px; padding-inline:10px 4px; }
+  .thread-find>svg { display:none; }
+  .thread-kind { padding-inline:2px; }
+}

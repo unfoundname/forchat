@@ -1,0 +1,72 @@
+import { test, expect, type Page } from 'playwright/test'
+import { pathToFileURL } from 'node:url'
+
+const base=process.env.WORKBENCH_TEST_URL||pathToFileURL('dist/workbench.html').href
+const harbor=base+'#project/harbor?section=desk'
+const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true})
+const field=(p:Page,name:string)=>p.getByRole('textbox',{name,exact:true})
+const menu=(p:Page,name:string)=>p.getByRole('menuitem',{name,exact:true})
+const editor=(p:Page)=>field(p,'工作区会话输入框')
+
+test('随手记按项目保存，收录的知识可以带上下文引用到完整会话',async({page})=>{
+  await page.goto(harbor)
+  await field(page,'项目随手记').fill('潮汐与时间\n石堤淹没前还剩半个钟头。')
+  await button(page,'存入知识库').click()
+  await editor(page).fill('先保留这个想法')
+  await button(page,'引用 潮汐与时间').click()
+  await expect(page.locator('.wp-citation')).toContainText('潮汐与时间')
+  await expect(editor(page)).toBeFocused()
+  await button(page,'打开完整会话').click()
+  await expect(field(page,'会话输入框')).toHaveValue('先保留这个想法')
+  await expect(page.locator('.ref-line')).toContainText('潮汐与时间')
+  await page.goto(base+'#project/notes?section=desk')
+  await expect(field(page,'项目随手记')).toHaveValue('')
+  await expect(page.locator('.wp-entry').filter({hasText:'潮汐与时间'})).toHaveCount(0)
+  await page.goto(harbor)
+  await page.reload()
+  await expect(field(page,'项目随手记')).toHaveValue(/半个钟头/)
+  await expect(button(page,'已存入知识库')).toBeVisible()
+  await button(page,'发送工作区消息').click()
+  await expect(page.locator('.wp-stream .wp-question').last()).toContainText('先保留这个想法')
+  await expect(editor(page)).toHaveValue('')
+  await button(page,'打开完整会话').click()
+  await expect(page.locator('.turn .user-says').last()).toContainText('潮汐与时间')
+})
+
+test('大纲编排支持编辑、撤回删除、调整次序及按会话引用',async({page})=>{
+  await page.goto(harbor)
+  await button(page,'伏笔').click()
+  await button(page,'新建伏笔').click()
+  await field(page,'伏笔标题').fill('夜间的旧航标')
+  await field(page,'伏笔内容').fill('航标在大雾中亮过三次。')
+  await page.reload()
+  await expect(field(page,'伏笔标题')).toHaveValue('夜间的旧航标')
+  await button(page,'保存伏笔').click()
+  const entry=button(page,'夜间的旧航标')
+  await entry.press('Alt+ArrowUp')
+  await expect(page.locator('.wo-open').nth(1)).toHaveAccessibleName('夜间的旧航标')
+  await entry.click({button:'right'})
+  await menu(page,'删除伏笔').click()
+  await expect(entry).toHaveCount(0)
+  await button(page,'恢复删除的伏笔').click()
+  await expect(entry).toBeVisible()
+  await button(page,'在工作区新建会话').click()
+  await editor(page).fill('给这段加一个误导')
+  await entry.click({button:'right'})
+  await menu(page,'引用到会话').click()
+  await expect(page.locator('.wp-citation')).toContainText('夜间的旧航标')
+  await button(page,'工作区会话').click()
+  await page.getByRole('menuitemradio',{name:'第二卷大纲与人物'}).click()
+  await expect(editor(page)).toHaveValue('')
+  await button(page,'工作区会话').click()
+  await page.getByRole('menuitemradio',{name:'新会话'}).click()
+  await expect(editor(page)).toHaveValue('给这段加一个误导')
+  await page.reload()
+  await expect(page.locator('.wo-open').nth(1)).toHaveAccessibleName('夜间的旧航标')
+  for(const width of [320,390,870,1440]){
+    await page.setViewportSize({width,height:800})
+    for(const selector of ['.wp-chat','.wo-tools','.wp-notes','.wp-entry']){
+      expect(await page.locator(selector).first().evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+    }
+  }
+})

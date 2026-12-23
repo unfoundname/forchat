@@ -1,0 +1,73 @@
+import { expect, test, type Locator, type Page } from 'playwright/test'
+import { pathToFileURL } from 'node:url'
+const url=process.env.WORKBENCH_TEST_URL||pathToFileURL('dist/workbench.html').href
+const menu=(page:Page,label:string)=>page.getByRole('menuitem',{name:label,exact:true})
+const move=async (page:Page,from:Locator,to:Locator,drop=true)=>{
+  const a=(await from.boundingBox())!
+  const b=(await to.boundingBox())!
+  await page.mouse.move(a.x+45,a.y+a.height/2)
+  await page.mouse.down()
+  await page.mouse.move(b.x+45,b.y+b.height/2,{steps:9})
+  if(drop)await page.mouse.up()
+}
+test('左栏项目拖放时整组让位，落点持久化且不会误打开项目',async({page})=>{
+  await page.goto(url)
+  const names=page.locator('.folder-name')
+  const initial=await names.allTextContents()
+  expect(initial[0]).toBe('回声通讯')
+  await move(page,names.first(),names.nth(1),false)
+  await expect(page.locator('.projects [data-sort-item=active]')).toContainText('语音通话')
+  await expect.poll(()=>names.nth(1).evaluate(el=>el.closest('section')!.style.transform)).toContain('translate3d')
+  await page.mouse.up()
+  const expected=[initial[1],initial[0],...initial.slice(2)]
+  await expect(names).toHaveText(expected)
+  await expect(page).toHaveURL(url)
+  await page.reload()
+  await expect(names).toHaveText(expected)
+  await names.first().click({button:'right'})
+  await menu(page,'下移项目').click()
+  await expect(names).toHaveText(initial)
+})
+test('会话只能在原项目内拖动，取消和跨项目放下都不改动顺序',async({page})=>{
+  await page.goto(url)
+  const sessions=page.locator('.project').first().locator('.project-run')
+  const initial=await sessions.allTextContents()
+  expect(initial.length).toBeGreaterThan(2)
+  await move(page,sessions.first(),sessions.nth(1),false)
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  await expect(sessions).toHaveText(initial)
+  await expect(page).toHaveURL(url)
+  await move(page,sessions.first(),page.locator('.folder-name').nth(1))
+  await expect(sessions).toHaveText(initial)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await move(page,sessions.first(),sessions.nth(2))
+  const expected=[initial[1],initial[2],initial[0],...initial.slice(3)]
+  await expect(sessions).toHaveText(expected)
+  await page.reload()
+  await expect(sessions).toHaveText(expected)
+  await sessions.nth(2).press('Alt+ArrowUp')
+  await expect(sessions.nth(1)).toHaveText(initial[0])
+  await sessions.nth(1).click({button:'right'})
+  await menu(page,'置顶会话').click()
+  await expect(sessions.first()).toHaveText(initial[0])
+  await expect(sessions.first().locator('.side-pin')).toBeVisible()
+})
+test('侧栏右键、中键与 Ctrl 点击在新页打开，项目右键可直接创建会话',async({page})=>{
+  await page.goto(url)
+  const side=page.locator('.sidebar')
+  const nav=side.locator('.navigation')
+  await nav.getByText('知识库').click({button:'right'})
+  await menu(page,'在新标签页打开').click()
+  await expect(page).toHaveURL(/#knowledge/)
+  await side.locator('.project-run').first().click({button:'middle'})
+  await expect(page).toHaveURL(/#session\/voice$/)
+  await side.locator('.folder-name').first().click({modifiers:['Control']})
+  await expect(page).toHaveURL(/#project\/echo$/)
+  await side.locator('.folder-toggle').first().click({button:'right'})
+  await menu(page,'新建会话').click()
+  await expect(page.locator('.new-thread')).toContainText('回声通讯')
+  await nav.getByRole('button',{name:'搜索',exact:true}).click({button:'right'})
+  await expect(page.getByRole('menu')).toHaveCount(0)
+})
+

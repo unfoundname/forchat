@@ -1,0 +1,23 @@
+.page-tabs,.page-tab-strip,.page-tab,.page-tab [role=tab] { display:flex; align-items:center; min-width:0; }
+.page-tabs { flex:none; max-width:100%; height:calc(36px - 2 * var(--trim)); gap:4px; color:var(--secondary); font-size:13px; user-select:none; }
+.page-tab-strip { position:relative; gap:3px; height:100%; overflow:auto hidden; overscroll-behavior:contain; overflow-anchor:none; scrollbar-width:none; }
+.page-tab-strip::-webkit-scrollbar { display:none; }
+.page-tab-strip[data-fade-left] { --tab-start:transparent 0,#000 17px; }
+.page-tab-strip[data-fade-right] { --tab-end:#000 calc(100% - 17px),transparent 100%; }
+.page-tab-strip:is([data-fade-left],[data-fade-right]) { mask-image:linear-gradient(to right,var(--tab-start,#000 0),var(--tab-end,#000 100%)); }
+.page-tab { position:relative; height:calc(100% - 5px); flex:0 1 auto; max-width:200px; min-width:144px; border-radius:8px;
+  transition:background-color .13s,color .13s,transform .17s cubic-bezier(.2,.7,.3,1); }
+.page-tab:hover { color:var(--ink); background:var(--hover); }
+.page-tab[data-active=true] { color:var(--ink); background:var(--selected); font-weight:550; }
+.page-tab[data-moving=true] { z-index:2; background:var(--paper); color:var(--ink); box-shadow:0 2px 10px #0002; transition:none; }
+.page-tab[data-moving=true] [role=tab] { opacity:1; cursor:grabbing; }
+.page-tab [role=tab] { flex:1; height:100%; width:100%; padding:0 6px 0 10px; gap:7px; text-align:left; border-radius:inherit; touch-action:pan-y; }
+.page-tab-close,.page-tab-add,.page-tab-pin,.page-tab-list { flex:none; margin-inline-end:4px; color:var(--secondary); }
+.page-tab-close,.page-tab-add,.page-tab-list { display:grid; place-items:center; border-radius:6px; width:21px; height:21px; }
+.page-tab-add,.page-tab-list { width:26px; height:26px; margin:0; }
+.page-tab-close:hover,.page-tab-add:hover,.page-tab-list:hover,.page-tab-list[aria-expanded=true] { background:var(--selected); color:var(--ink); }
+.page-tab-close { opacity:0; }
+.page-tab:hover .page-tab-close,.page-tab[data-active=true] .page-tab-close,.page-tab:focus-within .page-tab-close { opacity:1; }
+.page-tab-pin { margin-inline:2px 8px; }
+.page-tab button:focus-visible { outline-offset:-2px; }
+@media(hover:none) { .page-tab-close { opacity:1; } }

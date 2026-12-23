@@ -1,0 +1,59 @@
+.pending-task,.task-record { font-size:13px; line-height:1.75; overflow-wrap:anywhere; }
+.pending-task { padding-top:14px; }
+.pending-task header,.pending-task footer,.plan-action,.plan-base,.record-base,.event-history summary,.execution-links,.check-line { display:flex; align-items:center; gap:8px; }
+.pending-task header b { font-size:14px; font-weight:600; flex:none; }
+.pending-task header span,.plan-base,.plan-checks small,.event-history summary,.execution-links,.task-record small { font-size:12px; color:var(--muted); }
+.pending-task header span { margin-left:auto; }
+.pending-task h3 { font-size:15px; margin-block:13px 3px; font-weight:550; }
+.pending-task p { white-space:pre-wrap; }
+.pending-task ol,.task-record ol { padding-left:20px; margin:2px 0 0; }
+.plan-checks,.plan-base,.task-record small:not(:first-child) { margin-top:11px; }
+.plan-base { gap:10px; flex-wrap:wrap; }
+.plan-action { border-radius:7px; padding:5px 8px; font-size:12.5px; color:var(--secondary); max-width:100%; }
+.plan-action:hover,.plan-action[aria-pressed=true]:hover { color:var(--ink); background:var(--hover); }
+.plan-action.start-plan { background:var(--ink); color:var(--paper); padding-inline:12px; }
+.pending-task footer { margin-block:12px 4px; gap:12px; padding-block:6px; }
+.pending-task { scroll-margin-block:8px; }
+.pending-task textarea { resize:none; }
+.turn-run+.turn-run { margin-top:22px; }
+.proposed-groups { margin-block:10px; }
+.proposed-groups>div { display:flex; flex-wrap:wrap; gap:3px 16px; padding-block:2px; }
+.proposed-groups b { font-weight:550; }
+.proposed-groups span { color:var(--secondary); }
+.expand-checks { display:flex; align-items:center; gap:5px; padding-block:4px; color:var(--secondary); font-size:12px; }
+.expand-checks[aria-expanded=true] svg { transform:rotate(180deg); }
+.plan-editor { margin-block:15px; display:grid; gap:10px; }
+.plan-editor>label,.plan-editor>div { display:grid; grid-template-columns:70px minmax(0,1fr); align-items:baseline; color:var(--muted); }
+.plan-editor input,.plan-editor textarea { field-sizing:content; width:100%; padding:3px 5px; resize:vertical; max-height:200px; color:var(--ink); background:transparent; border:0; font:inherit; white-space:pre-wrap; }
+.plan-editor input:focus-visible,.plan-editor textarea:focus-visible { outline:none; box-shadow:0 1px var(--subtle); }
+.event-history { margin-top:10px; }
+.event-history summary { cursor:pointer; padding-block:5px; }
+.event-history[open] summary svg { transform:rotate(180deg); }
+.event-history time { font-size:12px; font-variant-numeric:tabular-nums; margin-right:12px; color:var(--muted); }
+.execution-links { margin:6px 0 0 -6px; flex-wrap:wrap; gap:3px; }
+.execution-links button { font-size:12.5px; }
+.execution-links .plan-action[aria-pressed=true] { background:var(--hover); }
+.run-progress .check-error { color:var(--ink); padding-block:10px; font-weight:550; }
+.check-line { align-items:baseline; margin-top:8px; font-size:13px; line-height:1.7; }
+.check-line svg { flex:none; transform:translateY(2px); color:var(--secondary); }
+.check-line span { margin-right:10px; font-weight:550; }
+.check-line p { color:var(--secondary); }
+.evidence { margin-top:20px; }
+.evidence summary { cursor:pointer; list-style:none; display:flex; gap:7px; align-items:center; color:var(--secondary); font-size:13px; }
+.evidence summary::-webkit-details-marker { display:none; }
+.evidence[open] summary .lucide-chevron-down { transform:rotate(180deg); }
+.evidence small { color:var(--muted); font-size:12px; display:block; margin-top:8px; }
+.evidence+.preview-requirement { margin-top:20px; }
+.run-progress .execution-links button { margin-bottom:7px; }
+@container primary (max-width:480px) {
+  .compose-actions .pick { padding-inline:5px; }
+  .plan-editor>label,.plan-editor>div { grid-template-columns:62px minmax(0,1fr); }
+  .plan-editor { gap:7px; }
+  .run-summary { gap:4px; }
+}
+@container artifact (max-width:480px) {
+  .reading { padding:16px 20px; font-size:14px; line-height:1.75; }
+  .reading h2 { font-size:19px; }
+  .reading section { margin-top:17px; }
+}
+

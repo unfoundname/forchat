@@ -1,0 +1,4 @@
+.host-files { white-space:normal; }
+.host-files .attachment-open:disabled { opacity:.7; cursor:default; }
+.host-files .attachment-mark { color:var(--secondary); }
+.host-files .attachment-info small { display:block; margin:0; }

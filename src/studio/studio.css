@@ -1,0 +1,59 @@
+.workspace-panel[data-panel=workflow] { flex:1; min-height:0; }
+.wf-header { gap:7px; }
+.wf-views { display:flex; align-items:center; gap:3px; margin-left:clamp(11px,2.6cqw,40px); }
+.wf-views button {
+  color:var(--secondary); font-size:13px; padding:7px 13px; line-height:18px;
+  min-height:31px; border-radius:8px;
+}
+.wf-views button:hover { background:var(--tone); color:var(--ink); }
+.wf-views button[aria-current] { background:var(--hover); color:var(--ink); font-weight:600; }
+.wf-header .wf-picker { max-width:26%; }
+.wf-header .mod-actions { flex:none; }
+@container primary (max-width:900px) {
+  .wf-header { flex-wrap:wrap; row-gap:10px; }
+  .wf-header .wf-picker { max-width:36%; }
+  .wf-views { order:4; width:100%; margin-left:0; }
+  .wf-views button { padding:5px 10px; }
+  .wf-header .mod-actions { margin-left:auto; }
+}
+.wf-crumb { color:var(--muted); }
+.wf-picker { min-width:0; font-size:15px; color:var(--ink); font-weight:550; }
+.wf-rail { gap:5px; color:var(--muted); font-size:13px; padding-block:1px; }
+.wf-prompt { padding:calc(19px * var(--gap-scale)) var(--pad) calc(24px * var(--gap-scale)); }
+.wf-reply { display:flex; align-items:center; gap:10px; justify-content:space-between; max-width:750px; margin:0 auto 7px; font-size:13px; line-height:1.6; }
+.wf-worker { display:flex; align-items:center; gap:14px; margin-bottom:15px; }
+.wf-worker .glyph { width:50px; height:50px; }
+.wf-worker h3 { font-size:18px; margin-bottom:4px; }
+.wf-worker-actions { display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:18px; }
+.wf-copy, .wf-plan p,.wf-notice { font-size:13px; line-height:1.75; color:var(--secondary); white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:13px; }
+.wf-pass,.wf-problem { display:flex; align-items:center; gap:7px; color:var(--secondary); font-size:13px; margin-bottom:12px; }
+.wf-sim,.wf-plan { margin-top:24px; }
+@container primary (max-width:600px) {
+ .wf-add span { display:none; }
+ .wf-header { gap:4px; }
+ .wf-rail { font-size:12px; }
+ .wf-header .wf-picker { font-size:13px; max-width:31%; }
+ .wf-header .wf-views { margin-top:6px; }
+}
+@container primary (max-width:390px) {
+ .wf-header .wf-crumb { display:none; }
+ .wf-header h1 { font-size:16px; }
+ .wf-header .wf-picker { font-size:13px; padding-inline:5px; max-width:30%; }
+ .wf-header .mod-actions { gap:0; }
+ .wf-header .mod-actions .mod-button { padding-inline:5px; }
+ .wf-views button { font-size:12.5px; }
+ .wf-rail .mod-button { font-size:11px; padding-inline:2px; }
+ .wf-rail { gap:1px; }
+ .wf-prompt { padding-block:8px 12px; }
+}
+@container primary (max-width:350px) {
+ .wf-header > .spacer,.wf-header .mod-actions .wf-new-label { display:none; }
+ .wf-header .wf-picker { max-width:calc(100% - 196px); }
+ .wf-header .mod-actions .mod-button { gap:3px; padding-inline:3px; }
+ .wf-header .mod-actions .lucide-calendar-days { display:none; }
+}
+@media(max-width:800px) {
+ .workspace:has([data-panel=workflow]) .companion { height:38%; }
+ .workspace-panel[data-panel=workflow] .mod-chat { padding:7px 9px 7px 12px; }
+}
+

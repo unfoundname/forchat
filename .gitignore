@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-forchat/
+.vite/
+*.local
+*.log
+.DS_Store
+playwright-report/
+test-results/
+test-results-*/
+screenshots/
+

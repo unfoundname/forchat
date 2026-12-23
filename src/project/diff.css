@@ -1,0 +1,74 @@
+.diff { display: flex; flex-direction: column; height: 100%; container: diff / inline-size; --dx: clamp(15px, 1.6vw, 27px); }
+.diff-head, .file-location, .diff-tools, .line-counts, .line-counts span, .file-step, .hunks,
+.related, .source-requirement, .discuss { display: flex; align-items: center; }
+.diff-head { padding: calc(18px * var(--gap-scale)) calc(var(--dx) - 6px) 0 var(--dx); gap: 9px; }
+.diff-head h2 { font-size: 16px; font-weight: 600; }
+.file-step, .file-location { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.file-step { gap: 2px; }
+.file-location { padding-inline: var(--dx); gap: 6px; }
+.file-location span { user-select: text; }
+.diff-tools { padding: calc(19px * var(--gap-scale)) calc(var(--dx) - 6px) calc(16px * var(--gap-scale)) var(--dx); gap: 8px; }
+.diff-tools .switcher button { font-size: 12px; padding: 4px 10px; }
+.line-counts { gap: 10px; font-size: 12px; color: var(--secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.line-counts span { gap: 1px; }
+.line-counts span:first-child { color: var(--ink); }
+.line-counts span:last-child { color: var(--muted); }
+.line-counts svg { stroke-width: 2; }
+.file-lines { position: relative; flex: 1; overflow: auto; padding-bottom: 15px; user-select: text; }
+.code-content { width: max-content; min-width: 100%; font-size: 13px; padding-block: 5px; line-height: calc(23px - 2 * var(--trim)); }
+.file-lines.wrap .code-content { width: 100%; }
+.diff-line {
+  display: grid;
+  grid-template-columns: 27px 1fr;
+  padding-inline: 10px var(--dx);
+  gap: 8px;
+  min-height: calc(23px - 2 * var(--trim));
+  align-items: baseline;
+}
+.code-content.unified .diff-line { grid-template-columns: 25px 25px 13px minmax(0,1fr); gap: 6px; }
+.line-no, .diff-sign { user-select: none; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+.diff-sign { text-align: center; }
+.diff-sign svg { vertical-align: middle; stroke-width: 2.15; }
+.source-text { white-space: pre; font-variant-ligatures: none; tab-size: 2; }
+.wrap .source-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prose .diff-line { padding-block: calc(6px - var(--trim)); font-size: 14px; line-height: 1.95; }
+.diff-line.remove { background: var(--tone); color: var(--muted); }
+.remove .source-text { text-decoration: line-through; text-decoration-color: var(--subtle); }
+.diff-line.add { color: var(--ink); background: var(--selected); }
+.add .diff-sign { color: var(--ink); }
+.diff-line.jumped { box-shadow: inset 3px 0 var(--secondary); }
+.diff-footer { flex: none; padding: calc(14px * var(--gap-scale)) var(--dx) calc(18px * var(--gap-scale)); }
+.related { gap: 8px; }
+.source-requirement, .discuss { font-size: 13px; gap: 8px; padding: 7px 8px; border-radius: 8px; }
+.source-requirement { margin-left: -8px; min-width: 0; color: var(--secondary); text-align: left; }
+.source-requirement:hover { background: var(--hover); }
+.source-requirement[aria-expanded=true] .lucide-chevron-down { transform: rotate(180deg); }
+.discuss { padding-inline: 12px; color: var(--paper); background: var(--ink); }
+.discuss:hover { background: var(--shell-text); }
+.related-detail { user-select: text; font-size: 13px; max-height: min(20vh,150px); overflow-y: auto; padding-top: 11px; line-height: 1.8; }
+.related-detail small { font-size: 12px; color: var(--muted); }
+.related-detail p { margin-top: 4px; }
+@container diff (max-width: 490px) {
+  .diff-tools { gap: 3px; }
+  .diff-tools .icon-button, .file-step .icon-button { width: 25px; }
+  .diff-tools .switcher button { padding-inline: 7px; }
+  .code-content.unified .diff-line { grid-template-columns: 18px 18px 12px minmax(0,1fr); gap: 4px; }
+  .line-no { font-size: 10.5px; }
+  .related { gap: 4px; }
+  .diff-head { gap: 6px; }
+  .diff-head h2 { font-size: 14px; }
+  .diff-head .file-step span { font-size: 11px; }
+  .discuss { font-size: 12px; padding-inline: 9px; }
+}
+@container diff (max-width: 379px) {
+  .diff-tools .line-counts { display: none; }
+  .source-requirement, .discuss { gap: 4px; }
+  .related .discuss .lucide { display: none; }
+}
+@media (max-width: 800px) {
+  .diff-head { padding-top: 5px; }
+  .diff-tools { padding-block: 5px 7px; }
+  .diff-footer { padding-block: 5px; }
+  .diff .file-location { display: none; }
+  .related-detail { max-height: 85px; }
+}
