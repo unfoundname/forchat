@@ -40,7 +40,9 @@ def assert_invalid_workflow(raw: dict, expected: str) -> None:
 
 
 def tmpdir() -> Path:
-    return Path(tempfile.mkdtemp(prefix="forchat-test-"))
+    # Windows TEMP may contain an 8.3 user name. Match the canonical workspace
+    # spelling used by file receipts, Git worktrees and compact archives.
+    return Path(tempfile.mkdtemp(prefix="forchat-test-")).resolve()
 
 
 def git(tree: Path, *args: str) -> str:
