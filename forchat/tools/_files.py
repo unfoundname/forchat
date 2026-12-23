@@ -10,11 +10,18 @@
 from __future__ import annotations
 
 import hashlib
-import os
-import time
 from pathlib import Path
 
+from ..atomic_file import native_path, write_atomic_bytes, write_atomic_text
+
 BACKUP_DIR = ".forchat-backups"
+
+
+def file_target(path: str | Path = ".") -> Path:
+    """Use the same native spelling for reads, edits, digests and backup paths."""
+    from ..isolation import resolve_path
+
+    return Path(native_path(resolve_path(path)))
 
 
 def file_digest(target: Path) -> str:
@@ -35,13 +42,13 @@ def check_expected(
     if not expected_sha256 and not expected_mtime:
         return None
     if not target.is_file():
-        return f"错误：文件不存在 {target}（不能用 expected_* 声明一个不存在的文件）"
+        return f"错误：预期的文件已不存在 {target}。未写入，用 read 核对路径和现状后再决定是否新建。"
     state = current_state(target)
     if expected_sha256 and state["sha256"] != expected_sha256:
-        return (f"错误：文件已被别人修改（sha256 不匹配），请先 read 再改。"
+        return (f"错误：文件内容与已知版本不同，可能已被别人修改（sha256 不匹配）。未写入，用 read 补读要改的部分后重试。"
                 f"当前 sha256={state['sha256']}")
     if expected_mtime and abs(float(state["mtime"] or 0) - float(expected_mtime)) > 0.002:
-        return (f"错误：文件已被别人修改（mtime 不匹配），请先 read 再改。"
+        return (f"错误：文件时间与已知版本不同，可能已被别人修改（mtime 不匹配）。未写入，用 read 核对后重试。"
                 f"当前 mtime={state['mtime']}")
     return None
 
@@ -55,24 +62,28 @@ def backup_existing(target: Path, root: Path) -> str | None:
     except ValueError:
         rel = Path(target.name)
     backup = root / BACKUP_DIR / rel
-    backup.parent.mkdir(parents=True, exist_ok=True)
-    backup.write_text(target.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
+    write_atomic_bytes(backup, target.read_bytes())
     return str(backup.relative_to(root))
 
 
-def write_text(target: Path, content: str) -> str | None:
-    """原子写文件并返回"旧内容备份路径"（没有旧文件则为 None）。"""
-    root = Path.cwd().resolve()
+class VersionConflict(ValueError):
+    """An external writer changed the destination while the replacement was being prepared."""
+
+
+def write_text(target: Path, content: str, expected_sha256: str, expected_mtime: float) -> tuple[str | None, str]:
+    """Return the backup and the exact version published by this operation."""
+    root = file_target()
     backup = backup_existing(target, root)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_name(f"{target.name}.{os.getpid()}.{int(time.time() * 1000)}.tmp")
-    try:
-        tmp.write_text(content, encoding="utf-8")
-        os.replace(tmp, target)
-    finally:
-        if tmp.exists():
-            try:
-                tmp.unlink()
-            except OSError:
-                pass
-    return backup
+    digest = ""
+
+    def verify(temporary):
+        nonlocal digest
+        # Hash our staged bytes. Reopening the destination after replace can
+        # accidentally acknowledge another program's subsequent write.
+        digest = file_digest(temporary)
+        # Shell commands and editors do not acquire the cooperative Worker lock.
+        if problem := check_expected(target, expected_sha256, expected_mtime):
+            raise VersionConflict(problem)
+
+    write_atomic_text(target, content, before_replace=verify)
+    return backup, digest

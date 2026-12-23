@@ -1,0 +1,6 @@
+--- a/formatter.py
++++ b/formatter.py
+@@ -1,2 +1,2 @@
+ def export_rows(rows):
+-    return list(dict.fromkeys(rows))
++    return sorted(set(rows))

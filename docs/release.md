@@ -13,7 +13,8 @@ Docker：`Dockerfile` + `docker-compose.yml`（只读根、cap_drop、no-new-pri
 三层划分（详见 `CONTEXT.md`）：
 
 ```
-原语     forchat/primitives/ + tools/ + providers/
+原语     forchat/primitives/
+执行策略 forchat/workflows/ 与工具、模型插件
 workflow examples/workflows/<name>/（可加载配置，非代码）
 运行输入 用户目标（运行时的 spec/plan，不进仓库）
 ```
@@ -24,7 +25,7 @@ workflow examples/workflows/<name>/（可加载配置，非代码）
 |---|---|
 | 执行 | `spawn`（含 `paths` 授权）、`restart`（worker 自重启：同实例、清空对话、事实保留）、`wait_workers`、`stop_worker`（协作式）、hook（action/spawn）、`report` 完成信号、长会话上下文裁剪 |
 | 预算 | 单 worker tokens/墙钟/成本、整轮 `max_total_tokens/max_total_seconds/max_total_cost_usd`、深度/worker 数/并发上限；**预算只记账不中断**（超了继续跑，整轮超了只拦新派生） |
-| 能力工具 | `read(offset/limit)` `list_dir` `grep` `glob` `edit_file` `write_file`（覆盖前备份）`run_python(cwd)` `git`（子命令白名单）`web_fetch`（SSRF 防护）`web_search`（可配置后端）`screenshot`（视觉）`run_checks`（机器可判验收）+ MCP 工具 |
+| 能力工具 | `read(offset/limit)` `glob` `grep` `glob` `edit_file` `write_file`（覆盖前备份）`bash(cwd, shell?)` `git`（子命令白名单）`web_fetch`（SSRF 防护）`web_search`（可配置后端）`screenshot`（视觉）`run_checks`（机器可判验收）+ MCP 工具 |
 | 记忆 | 契约冻结（`write_contract` 写一次不可改，注入所有 agent、compact 不丢）；每 worker 一份事实库：`write_fact` / `read_facts`，落盘 `facts/<worker>.json`（可用 `FORCHAT_FACTS_DIR` 指到长期目录）；restart 沿用、新 agent 系统提示自动带 |
 | 记录 | 事件流分文件（`events.jsonl` 控制/文本、`tools.jsonl` 工具全文）、跨进程文件锁、分段、关键事件 fsync；`Replay.review/tree/summary/graph`、`--runs` / `--inspect` / `--resume` |
 | 安全 | `Policy`（根/敏感文件/scope/git 路径）、子进程脱敏环境、`.forchat-backups/`、受限子进程（超时/内存上限） |
@@ -54,20 +55,22 @@ resume 的历史恢复——都不是只信模型自述。
 ## 4. 测试与守卫
 
 ```
-pytest -q --cov=forchat --cov-fail-under=65   # 179 条用例 + 覆盖率门槛（CI 用这个；Linux + Windows 双平台）
+pytest -q --cov=forchat --cov-fail-under=65   # 204 条用例 + 覆盖率门槛（CI 用这个；Linux + Windows 双平台）
 python tests/run_all.py      # 同上 + 分层校验 + demo + MCP 自检
 ```
 
 - `tests/test_primitives.py`：14 条（预算/配置校验/跨进程事件流/工具事件分离/工具日志滚动）
-- `tests/test_primitives_flows.py`：16 条（派生/hook/并发/契约冻结/report 门禁/截断调用丢弃）
+- `tests/test_primitives_flows.py`：17 条（派生/hook/并发/契约冻结/report 门禁/截断调用丢弃/截断输出重试）
 - `tests/test_primitives_lifecycle.py`：3 条（restart/每 worker 事实）
 - `tests/test_primitives_resources.py`：10 条（compact/保留配置/资源感知/排队/心跳/看门狗）
 - `tests/test_primitives_state.py`：11 条（状态/续跑/自动恢复/运行图）
-- `tests/test_primitives_guards.py`：11 条（scope/停止/快照/重试/预算硬闸）
-- `tests/test_tools.py`：19 条（registry/provider/重试/成本/read/edit/grep/glob/web_fetch/run_checks）
-- `tests/test_policy.py`：10 条（policy/scope/脱敏/备份/run_checks 路径）
+- `tests/test_primitives_guards.py`：13 条（scope/停止/快照/重试/预算硬闸/轮次截止提醒/强制 report）
+- `tests/test_tools.py`：18 条（registry/provider/重试/成本/read/edit/grep/glob/web_fetch/run_checks/schema）
+- `tests/test_bash.py`：1 条（白名单 / cwd 越界）
+- `tests/test_run_shell.py`：1 条（兼容别名执行 / cwd）
+- `tests/test_policy.py`：11 条（policy/scope/脱敏/备份/run_checks 路径/git revision）
 - `tests/test_cli.py`：10 条（--check / --inspect / --runs / --prune / compact 清理 / --init / --demo / 全示例加载）
-- `tests/test_server.py`：13 条（HTTP / SSE 分段+断点续传 / metrics 缓存/卡死计数 / 摘要签名缓存 / artifacts 列表+下载 / 鉴权 / 限流 / 停止 / 单 worker 强停与替换 / 成本）
+- `tests/test_server.py`：14 条（HTTP / SSE 分段+断点续传 / metrics 缓存/卡死计数 / 摘要签名缓存 / artifacts 列表+下载 / plans 列表+历史 / 鉴权 / 限流 / 停止 / 单 worker 强停与替换 / 成本）
 - `tests/test_stream.py`：3 条（请求级子进程 / 超时硬杀 / 取消硬杀）
 - `tests/test_web.py`：11 条（web_search / DeepSeek schema / Fetch 后端 / 视觉 / SSRF 边界）
 - `tests/test_process_worker.py`：2 条（叶子 worker 子进程执行 / 子进程硬杀）
@@ -78,7 +81,11 @@ python tests/run_all.py      # 同上 + 分层校验 + demo + MCP 自检
 - `tests/test_remote.py`：5 条（队列/远程叶子/取消/fencing 幂等/重试上限）
 - `tests/test_contracts.py`：6 条（hash+checks / checks 失败拒绝 report / 篡改检测 / 变更协议 / 版本门禁 / 覆盖矩阵）
 - `tests/test_capture.py`：4 条（窗口截图无浏览器 / 无头网页截图 / 内网拒绝 / DPI；窗口测试需 `FORCHAT_TEST_WINDOW=1`；非 Windows 跳过）
-- `tests/test_visual.py`：5 条（read_image / image_diff / image_palette / page_text / page_outline）
+- `tests/test_visual.py`：9 条（read_image / image_diff / image_palette / page_text / page_outline / layout_diff / image_crop / page_components / image_validate）
+- `tests/test_workers.py`：5 条（模板加载 / use 合并覆盖 / 未知模板 / 无模板库 / spawn 目录与 enum）
+- `tests/test_plugins.py`：4 条（插件注册 / 禁用 / 错误回滚 / 禁止覆盖内置）
+- `tests/test_plan.py`：4 条（plan 隔离/revision / 注入自己 / notes 隔离与父读 / 校验与历史轮转）
+- `tests/test_tool_images.py`：2 条（多 tool call 图片顺序 / 超大图压缩）
 - `tests/test_supervision.py`：3 条（超时只标 suspect / inspect_worker 视察 / 看门狗默认不 stop）
 - `tests/test_crash.py`：1 条（worker 写到一半被杀，事件流/恢复仍可读）
 - `tests/test_recovery.py`：2 条（原子写 kill 下无半截 / 残行残 state 可恢复）
@@ -91,7 +98,7 @@ CI：`.github/workflows/ci.yml`（ubuntu + Python 3.12，pytest + 分层 + demo�
 
 | 边界 | 说明 |
 |---|---|
-| 无沙箱 | `run_python` 是任意代码；资源限制（超时/内存）不是文件系统隔离，见 `docs/sandbox.md` |
+| 无沙箱 | `bash` 是任意代码；资源限制（超时/内存）不是文件系统隔离，见 `docs/sandbox.md` |
 | 叫停是协作式 | 在途网络请求不会立刻断 |
 | 读不受 scope 限制 | 只受项目根约束（读无副作用） |
 | 崩溃恢复是"暴露"不是"复活" | 中断 worker 标 `interrupted` 并把任务交给新根，不自动重放在途执行 |
@@ -102,5 +109,5 @@ CI：`.github/workflows/ci.yml`（ubuntu + Python 3.12，pytest + 分层 + demo�
 ## 6. 仓库状态
 
 - 35+ 次提交，工作区干净（`git status` 为空）；
-- 单个执行循环（`primitives/runtime.py`），旧实现与草案契约已删除；
+- 单个执行循环（`primitives/runtime_worker.py`），旧实现与草案契约已删除；
 - 文档：`README.md`（用法）、`CONTEXT.md`（词汇）、`AGENTS.md`（规则与踩坑）、`docs/sandbox.md`（部署隔离）、`docs/decisions/`（ADR）。

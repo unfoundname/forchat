@@ -1,0 +1,6 @@
+{
+  "storage": "SQLite, file at db_path, committed before returning",
+  "write": "add(db_path: str, label: str) -> int, positive ID unique within this database even for duplicate labels",
+  "read": "get(db_path: str, item_id: int) -> str | None, exact label or None if absent",
+  "isolation": "separate database paths must remain independent; use no outside state"
+}

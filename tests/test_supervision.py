@@ -60,7 +60,7 @@ def test_inspect_worker_reports_running_child() -> None:
                                              "wait": False})]),
                     tool_chunks([("inspect_worker", {"worker_id": "n002-coder"})]),
                     tool_chunks([("wait_workers", {"timeout_seconds": 10})]),
-                    tool_chunks([("report", {"summary": "完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "完成"})]),
                 ],
                 "coder": [slow],
             }

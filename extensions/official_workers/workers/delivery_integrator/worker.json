@@ -1,0 +1,7 @@
+{
+  "description": "按显式交付清单整合已有产物，保留原始来源，缺失或冲突时阻塞。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": ["read", "glob", "write_file", "report"],
+  "max_rounds": 16
+}

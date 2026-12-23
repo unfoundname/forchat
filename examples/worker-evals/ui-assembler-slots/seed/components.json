@@ -1,0 +1,6 @@
+{
+  "slots": [
+    {"marker":"<!-- banner -->","path":"components/banner.html"},
+    {"marker":"<!-- summary -->","path":"components/summary.html"}
+  ]
+}

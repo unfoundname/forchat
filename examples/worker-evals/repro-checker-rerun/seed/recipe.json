@@ -1,0 +1,8 @@
+{
+  "version": "queue-seeds-7",
+  "seed": 7,
+  "input": "data/signals.json",
+  "blocked_input": "data/absent.json",
+  "input_sha256": "69c914238b79f9063023e4eaadbe66acab78dd69a5f9f2a75933d7694d664fb9",
+  "expected_result_sha256": "51465f7a7a96fc32f69176158afa5928db56ed972e70637887c9888f2f55f081"
+}

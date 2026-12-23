@@ -1,0 +1,1 @@
+{"writes":{"assembly.json":"{\"candidate\":\"build-7\",\"items\":[{\"id\":\"client\",\"source\":\"client.txt\",\"content\":\"client-ready\\n\"},{\"id\":\"service\",\"source\":\"service.txt\",\"content\":\"service-ready\\n\"}]}" }}

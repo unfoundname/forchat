@@ -1,0 +1,69 @@
+[
+  {
+    "template": "implementation",
+    "task": "实现 index.html。依据 spec.md 的 DOM 合约提供全部语义节点，挂载 theme.css，再以 defer 按顺序挂载 catalog.js 和 app.js。占位节点留给脚本更新。只写 index.html。",
+    "paths": [
+      "spec.md",
+      "theme.css",
+      "index.html"
+    ],
+    "required_inputs": [
+      {
+        "path": "spec.md",
+        "sha256": "0d95f9ace6005b60a501efce8dde542d9901ae84836c0893a5476dd11fe2f2e4"
+      },
+      {
+        "path": "theme.css",
+        "sha256": "aff9a246f1946ff08c0b3ab783cd8d77b559d407c722c96909b35de94773d2b6"
+      }
+    ],
+    "required_outputs": [
+      "index.html"
+    ],
+    "report_required_outputs": true,
+    "require_output_changes": true
+  },
+  {
+    "template": "implementation",
+    "task": "实现 catalog.js，依据 spec.md 暴露 window.createCatalog(items)。实现查询、分类、排序、分页和按 ID 查询。纯函数模块，只写 catalog.js。",
+    "paths": [
+      "spec.md",
+      "catalog.js"
+    ],
+    "required_inputs": [
+      {
+        "path": "spec.md",
+        "sha256": "0d95f9ace6005b60a501efce8dde542d9901ae84836c0893a5476dd11fe2f2e4"
+      }
+    ],
+    "required_outputs": [
+      "catalog.js"
+    ],
+    "report_required_outputs": true,
+    "require_output_changes": true
+  },
+  {
+    "template": "implementation",
+    "task": "实现 app.js。依据 spec.md 的 DOM 合约、数据形状和交互要求，用 fetch 读取 catalog.json，调用 window.createCatalog，驱动搜索、分类、轮播、排行、卡片、详情与本地收藏。只写 app.js。",
+    "paths": [
+      "spec.md",
+      "catalog.json",
+      "app.js"
+    ],
+    "required_inputs": [
+      {
+        "path": "spec.md",
+        "sha256": "0d95f9ace6005b60a501efce8dde542d9901ae84836c0893a5476dd11fe2f2e4"
+      },
+      {
+        "path": "catalog.json",
+        "sha256": "026867c9a5d1997bbaaada4433f3c9608c587fe74e7565bde2d0aafe5d44392c"
+      }
+    ],
+    "required_outputs": [
+      "app.js"
+    ],
+    "report_required_outputs": true,
+    "require_output_changes": true
+  }
+]

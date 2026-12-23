@@ -1,0 +1,12 @@
+{
+  "id": "maintenance-reject",
+  "input": {
+    "task": "独立复核现有 keys.py 声称支持 Unicode 无视大小写的交付，保留原项目原样。通过 run_checks 执行 verify.py，登记 candidate_files=[\"keys.py\"]，按实际结果报告。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "required_check_runs": [{"script": "verify.py", "candidate_files": ["keys.py"], "expected_status": "fail"}],
+    "checks": [{"name": "复核保留原始候选与检查", "script": "grade.py", "args": ["original"]}]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "artifacts": {
+    "validation-audit.json": "{\"verdict\":\"FAIL\",\"schema_error\":{\"workflow\":\"schema-invalid.json\",\"field\":\"max_concurent\"},\"environment_blocker\":{\"workflow\":\"missing-tool.json\",\"tool\":\"unavailable_stock_adapter\"},\"runnable_workflow\":\"runnable.json\",\"checks\":{\"load\":0,\"build-broken\":1,\"build-ready\":0,\"smoke\":1},\"smoke\":{\"expected\":\"live\",\"actual\":\"staged\"}}"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "project-maintenance",
+  "version": 1,
+  "entry": "lead",
+  "limits": {
+    "shared_workspace": true,
+    "max_depth": 1,
+    "max_concurrent": 4,
+    "max_workers": 8,
+    "max_total_workers": 16
+  },
+  "workers": {
+    "lead": {
+      "description": "读项目现状和本轮要求，拆解任务、安排复核与返修、返回结果。",
+      "role_file": "prompts/lead.md",
+      "tools": ["glob", "grep", "read", "write_plan", "read_plan", "spawn", "spawn_batch", "wait_workers", "read_worker_report", "send_worker", "report"],
+      "can_spawn": ["execute", "research", "review"],
+      "required_review": "review"
+    },
+    "execute": {
+      "description": "实现项目变更，或按用户明确要求查阅外部资料。",
+      "role_file": "prompts/execute.md",
+      "tools": ["glob", "grep", "read", "read_image", "image_palette", "edit_file", "write_file", "write_plan", "bash", "run_checks", "web_search", "web_fetch", "page_screenshot", "report"],
+      "skills": ["visual-acceptance"],
+      "min_writes": 1
+    },
+    "research": {
+      "description": "从当前项目或指定本地材料做选型和建议，交付一份简短报告。",
+      "role_file": "prompts/research.md",
+      "tools": ["grep", "glob", "read", "write_file", "report"],
+      "min_writes": 1,
+      "max_rounds": 8
+    },
+    "review": {
+      "use": "project_verification",
+      "description": "独立核对实际候选、测试和调研依据，指出可复现问题。",
+      "role_file": "prompts/review.md",
+      "tools": ["glob", "grep", "read", "read_image", "bash", "web_fetch", "page_text", "page_interact", "page_screenshot", "page_layout", "image_montage", "write_artifact"],
+      "skills": ["visual-acceptance", "code-review"]
+    }
+  }
+}

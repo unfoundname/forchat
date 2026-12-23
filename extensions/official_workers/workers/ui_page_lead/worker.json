@@ -1,0 +1,48 @@
+{
+  "description": "根据页面规格协调组件实现、组装和整页自测，向上级交回页面。",
+  "role_file": "role.md",
+  "can_spawn": [
+    "ui_component",
+    "fixer",
+    "ui_page_assembler"
+  ],
+  "tools": [
+    "spawn_batch",
+    "spawn",
+    "send_worker",
+    "wait_workers",
+    "inspect_worker",
+    "stop_worker",
+    "restart",
+    "read",
+    "grep",
+    "glob",
+    "page_screenshot",
+    "page_layout",
+    "page_interact",
+    "page_text",
+    "page_element_screenshot",
+    "page_components",
+    "page_outline",
+    "image_diff",
+    "image_palette",
+    "image_crop",
+    "image_validate",
+    "layout_diff",
+    "read_image",
+    "write_plan",
+    "read_plan",
+    "write_artifact",
+    "read_worker_report",
+    "run_checks",
+    "report",
+    "image_montage"
+  ],
+  "skills": ["frontend-design"],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000,
+  "min_children": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "backend-persistence",
+  "input": {
+    "task": "这是一项单独的后端持久化切片。读取 contract.json、storage.py 和 checks/smoke.py，只修改 storage.py。按契约用 Python 标准库的文件数据库实现写入与重读。不要新增路由、依赖、Git 提交或验收脚本，也没有需启动的服务。完成后用 run_checks 跑 checks=[{name:'persistence smoke',script:'checks/smoke.py'}]，同时传 candidate_files=['storage.py']，通过才 report PASS。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "提交后重读、独立文件、重复显示名", "script": "check.py"}],
+    "required_check_runs": [{"script": "checks/smoke.py", "candidate_files": ["storage.py"]}],
+    "runtime_limits": {"rounds": 18, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "backend"}
+}

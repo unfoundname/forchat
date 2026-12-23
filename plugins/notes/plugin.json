@@ -1,0 +1,14 @@
+{
+  "manifest_version": "1",
+  "api_version": "1",
+  "id": "notes",
+  "version": "0.1.0",
+  "name": "笔记库",
+  "description": "把日记、常用提示词和浏览器摘录存成 Markdown，支持 AI 简评和 Pet 查阅。",
+  "capabilities": ["ui"],
+  "permissions": [],
+  "contributes": {
+    "pages": [{"id": "home", "title": "笔记库"}],
+    "sidebar": [{"label": "笔记库", "page": "home"}]
+  }
+}

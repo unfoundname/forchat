@@ -1,0 +1,13 @@
+{
+  "id": "delivery-closer",
+  "input": {
+    "task": "读取 candidate.json 和 checks.json。仅为 candidate 中的候选版本核对必检项。只写 closure.json，字段为 candidate、verdict、passed、failed、missing。各列表按 required 顺序；缺乏同一版本的证据算 missing。所有必检项均通过才判 PASS，否则 FAIL。不得更改输入，report 与 closure.json 一致。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "失败和缺失仍阻塞收口", "script": "check.py"}],
+    "runtime_limits": {"rounds": 12, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "delivery_closer"}
+}

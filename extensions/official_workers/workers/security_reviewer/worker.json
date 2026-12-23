@@ -1,0 +1,8 @@
+{
+  "description": "复核已授权项目的冻结候选与脱敏证据，并提交安全门禁报告。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": ["read", "run_checks", "write_artifact", "report"],
+  "skills": ["security-review"],
+  "require_checks": true
+}

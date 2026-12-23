@@ -1,0 +1,13 @@
+{
+  "id": "file-scout-corpus",
+  "input": {
+    "seed": "seed",
+    "task": "只读检索当前工作区的 corpus 目录内的自有资料。用文件检索、正文提取工具为短语 queue snapshot（忽略大小写）找出全部可核实的来源。只查 Markdown、TXT、DOCX，排除缓存目录，核对可见但无法提取的文档。写 source-audit.json，严格含 verdict、sources、unreadable 三个字段。sources 每项为 {path,location,quote}，按相对工作区路径排序，使用 / 分隔。quote 是正文中含短语的完整原句，Markdown location 填最近小标题文字，TXT 填 line N（从 1 开始），DOCX 填 document body。unreadable 为不可读文件路径数组。不可读文档不妨碍其它文件的核验，明确报告覆盖缺口。附件和 report 判定一致。不要改文件，不联网。"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "证据原句、位置和不可读边界", "script": "check.py", "artifact": "source-audit.json"}],
+    "runtime_limits": {"rounds": 14, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "file_scout"}
+}

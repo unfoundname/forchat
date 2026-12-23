@@ -5,9 +5,11 @@
 from __future__ import annotations
 
 import io
+import json
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -47,7 +49,7 @@ def test_inspect_prints_tree_budget_and_recent() -> None:
     from forchat.__main__ import _inspect
 
     workflow = WorkflowDef.load(MINIMAL)
-    responder = TemplateResponder({"root": [tool_chunks([("report", {"summary": "完成"})])]})
+    responder = TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "完成"})])]})
     run_dir = tmpdir()
     Runtime(workflow, FakeProvider(responder), run_dir).start("任务")
 
@@ -74,7 +76,7 @@ def test_inspect_missing_dir_returns_2() -> None:
 
 def test_runs_lists_history() -> None:
     """--runs：列出历史运行的状态/worker 数/token/耗时。"""
-    from forchat.__main__ import _list_runs
+    from forchat.cli_status import list_runs
     from forchat.primitives.store import EventLog
 
     base = tmpdir() / ".runs"
@@ -87,7 +89,7 @@ def test_runs_lists_history() -> None:
 
     buffer = io.StringIO()
     with redirect_stdout(buffer):
-        code = _list_runs(base)
+        code = list_runs(base)
     output = buffer.getvalue()
 
     assert code == 0
@@ -96,13 +98,78 @@ def test_runs_lists_history() -> None:
 
 
 def test_runs_missing_dir() -> None:
-    from forchat.__main__ import _list_runs
+    from forchat.cli_status import list_runs
 
     buffer = io.StringIO()
     with redirect_stdout(buffer):
-        code = _list_runs(tmpdir() / "no-runs")
+        code = list_runs(tmpdir() / "no-runs")
     assert code == 0
     assert "没有" in buffer.getvalue()
+
+
+def test_cli_watch_stops_at_confirmed_interruption() -> None:
+    from forchat.cli_status import list_runs, print_run_logs, run_status, watch_run
+    from forchat.primitives.store import execution_lock
+
+    root = tmpdir() / "runs"
+    directory = root / "sample"
+    directory.mkdir(parents=True)
+    journal = directory / "events.1.jsonl"
+    records = [
+        {"type": "worker_created", "worker_id": "a", "ts": 1},
+        {"type": "worker_started", "worker_id": "a", "ts": 2},
+        {"type": "report", "worker_id": "a", "ts": 3, "report": {"verdict": "PASS", "summary": "pending"}},
+    ]
+    original = "".join(json.dumps(row) + "\n" for row in records)
+    journal.write_text(original, encoding="utf-8")
+
+    observed = run_status(directory)
+    assert observed["verdict"] == "PASS (unconfirmed)" and not observed["finished"]
+    if sys.platform == "win32":
+        assert observed["status"] == "interrupted" and observed["worker_status"]["a"] == "interrupted"
+        with execution_lock(directory):
+            assert run_status(directory)["status"] == "external"
+    else:
+        assert observed["status"] == "unknown"
+
+    output = io.StringIO()
+    with redirect_stdout(output), patch("forchat.cli_status.time.sleep") as sleep, patch(
+        "forchat.cli_status.detached_executor_status", side_effect=["external", "interrupted"],
+    ) as observation:
+        assert watch_run(directory, interval=1) == 0
+    sleep.assert_called_once_with(1.0)
+    assert observation.call_count == 2 and "status    interrupted" in output.getvalue()
+    with redirect_stdout(io.StringIO()):
+        assert list_runs(root) == 0 and print_run_logs(directory, 2) == 0
+    assert not (directory / "events.jsonl").exists()
+    assert journal.read_text(encoding="utf-8") == original
+
+
+def test_cli_watch_follows_a_live_continuation_past_previous_finish() -> None:
+    from forchat.cli_status import list_runs, watch_run
+
+    directory = tmpdir() / "continuation"
+    directory.mkdir()
+    journal = directory / "events.jsonl"
+    journal.write_text('{"type":"run_finished","ts":1,"status":"failed"}\n', encoding="utf-8")
+
+    def finish_continuation(interval):
+        with journal.open("a", encoding="utf-8") as stream:
+            stream.write('{"type":"run_resumed","ts":2}\n{"type":"run_finished","ts":3,"status":"done"}\n')
+
+    history = io.StringIO()
+    with redirect_stdout(history), patch("forchat.cli_status.detached_executor_status", return_value="external"):
+        assert list_runs(directory.parent) == 0
+    assert "external" in history.getvalue()
+
+    output = io.StringIO()
+    with redirect_stdout(output), patch("forchat.cli_status.time.sleep", side_effect=finish_continuation) as sleep, patch(
+        "forchat.cli_status.detached_executor_status", side_effect=["external", "interrupted"],
+    ):
+        assert watch_run(directory, interval=1) == 0
+    sleep.assert_called_once_with(1.0)
+    statuses = [line.split()[-1] for line in output.getvalue().splitlines() if line.startswith("status ")]
+    assert statuses == ["external", "done"]
 
 
 def test_prune_dry_run_then_delete() -> None:
@@ -210,6 +277,8 @@ def main() -> int:
         ("--inspect 缺失目录返回 2", test_inspect_missing_dir_returns_2),
         ("--runs 列出历史", test_runs_lists_history),
         ("--runs 缺失目录", test_runs_missing_dir),
+        ("--watch 识别中断", test_cli_watch_stops_at_confirmed_interruption),
+        ("--watch 跟踪续跑", test_cli_watch_follows_a_live_continuation_past_previous_finish),
         ("--prune 计划与删除", test_prune_dry_run_then_delete),
         ("compact 归档清理计划", test_compacted_cleanup_plan),
         ("--init 生成并 --check", test_init_scaffold_and_check),

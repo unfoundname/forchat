@@ -1,0 +1,4 @@
+{
+  "cart": "{count} 项（{customer}）",
+  "region": "区域 {zone}"
+}

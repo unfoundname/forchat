@@ -1,0 +1,6 @@
+{
+  "name": "queue-workbench-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "node checks/build.mjs"}
+}

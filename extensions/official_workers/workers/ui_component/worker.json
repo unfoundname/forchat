@@ -1,0 +1,33 @@
+{
+  "description": "按给定组件规格实现局部交互和样式，交付组件文件及自测结果。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "write_file",
+    "edit_file",
+    "page_text",
+    "page_layout",
+    "layout_diff",
+    "image_diff",
+    "image_palette",
+    "image_crop",
+    "page_element_screenshot",
+    "page_components",
+    "page_outline",
+    "read_image",
+    "image_validate",
+    "read_plan",
+    "write_plan",
+    "run_checks",
+    "report",
+    "bash"
+  ],
+  "skills": ["visual-acceptance"],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000,
+  "min_writes": 2
+}

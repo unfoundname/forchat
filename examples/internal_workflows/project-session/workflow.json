@@ -1,0 +1,23 @@
+{
+  "name": "project-session",
+  "version": 1,
+  "entry": "assistant",
+  "limits": {
+    "max_concurrent": 1,
+    "shared_workspace": true,
+    "max_depth": 0,
+    "max_workers": 1,
+    "max_total_workers": 1,
+    "max_wall_seconds": 240
+  },
+  "workers": {
+    "assistant": {
+      "role_file": "prompts/assistant.md",
+      "can_spawn": [],
+      "tools": ["read", "glob", "grep", "run_code", "read_image", "report"],
+      "max_rounds": 24,
+      "context_tokens": 128000,
+      "budget": {"tokens": 500000, "wall_seconds": 225}
+    }
+  }
+}

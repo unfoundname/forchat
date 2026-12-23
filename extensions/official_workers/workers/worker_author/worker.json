@@ -1,0 +1,23 @@
+{
+  "description": "按职责、输入输出和权限选择现有 worker，交付可加载的引用，或在有明确缺口时新建模板。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "write_file",
+    "edit_file",
+    "bash",
+    "run_checks",
+    "git",
+    "write_plan",
+    "read_plan",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

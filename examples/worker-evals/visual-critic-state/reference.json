@@ -1,0 +1,6 @@
+{
+  "writes": {},
+  "artifacts": {
+    "visual-review.json": "{\"verdict\":\"FAIL\",\"reason\":\"state_mismatch\",\"reference_state\":\"panel_closed\",\"candidate_state\":\"panel_open\",\"compared\":false}"
+  }
+}

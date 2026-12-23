@@ -1,9 +1,9 @@
 """按文件路径的跨进程写锁（advisory）。
 
 `write_file` / `edit_file` 在"校验 → 读 → 写"整段持有该锁，两个 worker 同时改同一文件时
-会排队而不是互相覆盖。锁是**建议锁**：`run_python` 里的脚本不会自动遵守。
+会排队而不是互相覆盖。锁是**建议锁**：shell 里直接改文件的命令不会自动遵守。
 
-实现：每个路径一个 `.forchat-locks/<sha256>.lock` 文件，Windows 用 `msvcrt.locking`，
+实现：应用数据目录下每个路径一个 `.forchat-locks/<sha256>.lock` 文件，Windows 用 `msvcrt.locking`，
 POSIX 用 `fcntl.flock`；等待超时抛 `LockTimeout`。
 """
 from __future__ import annotations
@@ -15,6 +15,9 @@ import sys
 import time
 from pathlib import Path
 
+from ..app_paths import app_data_dir
+from ..atomic_file import native_path
+
 LOCK_DIR = ".forchat-locks"
 
 
@@ -23,9 +26,9 @@ class LockTimeout(RuntimeError):
 
 
 def _lock_path(target: Path) -> Path:
-    key = os.path.normcase(str(target.resolve()))
+    key = os.path.normcase(native_path(target.resolve()))
     digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:32]
-    folder = Path.cwd().resolve() / LOCK_DIR
+    folder = app_data_dir() / LOCK_DIR
     folder.mkdir(parents=True, exist_ok=True)
     return folder / f"{digest}.lock"
 

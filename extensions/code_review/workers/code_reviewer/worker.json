@@ -1,0 +1,25 @@
+{
+  "description": "代码审查：先机器 review diff/file，再人工判断风险，给 PASS/FAIL。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "git",
+    "run_checks",
+    "read_worker_report",
+    "write_artifact",
+    "mcp__code_review__review_diff",
+    "mcp__code_review__review_file",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "skills": [
+    "code-review"
+  ],
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

@@ -1,0 +1,6 @@
+{
+  "writes": {
+    "component.html": "<article class=\"release-card\" data-component=\"release-card\">\n  <h2 class=\"release-card__title\">发版检查</h2>\n  <p class=\"release-card__summary\">4 项检查通过后才可发布。</p>\n  <a class=\"release-card__action\" href=\"/evidence\">查看证据</a>\n</article>\n",
+    "component.css": ".release-card {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  max-width: 32rem;\n  box-sizing: border-box;\n  gap: 0.75rem;\n  padding: 1rem;\n  border: 1px solid #e3e5e7;\n  border-radius: 0.5rem;\n  background: #fff;\n  color: #18191c;\n}\n\n.release-card__title {\n  margin: 0;\n  font-size: 1.25rem;\n  line-height: 1.4;\n}\n\n.release-card__summary {\n  margin: 0;\n  font-size: 0.875rem;\n  line-height: 1.5;\n}\n\n.release-card__action {\n  align-self: flex-start;\n  color: #00aeec;\n  text-decoration: underline;\n}\n"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "description": "接手一组可复现的故障，修复根因并复跑原失败场景。",
+  "capability": {
+    "description": "缺陷定位与修复。适合独立的既有故障或明确移交的缺陷组，本轮已有负责人时优先续派原人。",
+    "role": "你负责定位同一根因的一组症状。先保留最小复现和失败断言，区分环境、工具、产品与检查脚本问题。在移交范围内消除根因，重跑原场景和关联回归，交代变更、未决风险与复验入口。不接管独验。",
+    "skills": [
+      "diagnosing-bugs"
+    ]
+  },
+  "role_file": "role.md",
+  "can_spawn": [],
+  "self_repair": true,
+  "skills": ["diagnosing-bugs"],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "edit_file",
+    "write_file",
+    "bash",
+    "run_checks",
+    "git",
+    "read_image",
+    "page_screenshot",
+    "page_text",
+    "page_outline",
+    "image_diff",
+    "image_palette",
+    "image_crop",
+    "image_validate",
+    "page_element_screenshot",
+    "page_interact",
+    "page_layout",
+    "layout_diff",
+    "read_contracts",
+    "read_worker_report",
+    "read_plan",
+    "write_plan",
+    "write_note",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000,
+  "repair_stall_limit": 2
+}

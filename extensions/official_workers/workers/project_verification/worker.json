@@ -1,0 +1,6 @@
+{
+  "description": "执行工作流固定的项目验收，交付当前候选版本和独立证据的回执。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": ["run_checks", "report"]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "formatter-42",
+  "path": "formatter.py",
+  "sha256": "c9709b2c0f63238d8a11fedc159d9d8a200e044f7cad3bedcd7a08027c95a12a",
+  "contract": "去重后保留输入中的首次出现顺序"
+}

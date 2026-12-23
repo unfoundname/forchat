@@ -1,0 +1,23 @@
+{
+  "name": "forchat-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ForChat desktop workspace",
+  "author": "ForChat",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:dev": "electron . --dev",
+    "build:renderer": "node scripts/python_runtime.cjs --build-ui",
+    "package:sidecar": "node scripts/python_runtime.cjs",
+    "install:builder": "npm install --save-dev electron-builder",
+    "dist:win": "npm run build:renderer && npm run package:sidecar && electron-builder --win --config electron-builder.yml"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron": true
+  }
+}

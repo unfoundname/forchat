@@ -1,0 +1,14 @@
+{
+  "id": "official-workers",
+  "name": "Official Worker Pack",
+  "version": "0.2.0",
+  "official": true,
+  "description": "ForChat 官方 worker 扩展包：coder/reviewer/UI/validator 等通用角色，不再作为核心默认目录发布。",
+  "workers": [
+    "asset_fetcher", "backend", "coder", "delivery_integrator", "delivery_closer", "fixer", "frontend", "meta_analyst", "reviewer",
+    "security_reviewer", "server_validator", "skill_scout",
+    "ui_acceptance", "ui_component", "ui_page_assembler", "ui_page_lead",
+    "ui_planner", "ui_refs", "ui_scaffold", "validator", "visual_critic",
+    "workbench", "worker_author", "workflow_author"
+  ]
+}

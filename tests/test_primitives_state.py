@@ -13,7 +13,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _support import MINIMAL, run, tmpdir
 
 from forchat.primitives import Replay, Runtime, WorkflowDef
+from forchat.primitives.runtime_compact import sanitize_tool_messages
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
+
+
+def test_compaction_removes_orphan_tool_messages() -> None:
+    messages = [
+        {"role": "user", "content": "review"},
+        {
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [
+                {"id": "a", "type": "function", "function": {"name": "read", "arguments": "{}"}},
+                {"id": "b", "type": "function", "function": {"name": "read", "arguments": "{}"}},
+            ],
+        },
+        {"role": "tool", "tool_call_id": "a", "content": "ok"},
+        {"role": "user", "content": "next"},
+    ]
+    assert sanitize_tool_messages(messages) == 1
+    assert not any(item.get("role") == "tool" for item in messages)
+    assert not any(item.get("tool_calls") for item in messages)
 
 
 def test_runtime_serial_when_concurrency_one() -> None:
@@ -25,7 +45,7 @@ def test_runtime_serial_when_concurrency_one() -> None:
     raw["workers"]["coder"]["hooks"] = {}
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
-    coder_reply = tool_chunks([("report", {"summary": "分支完成"})])
+    coder_reply = tool_chunks([("report", {"verdict": "PASS", "summary": "分支完成"})])
     responder = TemplateResponder(
         {
             "root": [
@@ -35,7 +55,7 @@ def test_runtime_serial_when_concurrency_one() -> None:
                         ("spawn", {"template": "coder", "task": "B", "wait": False}),
                     ]
                 ),
-                tool_chunks([("report", {"summary": "两个分支已排队"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "两个分支已排队"})]),
             ],
             "coder": [coder_reply, coder_reply],
         }
@@ -53,21 +73,55 @@ def test_resume_restores_workers_and_seq() -> None:
     workflow = WorkflowDef.load(MINIMAL)
     run_dir = tmpdir()
 
-    first = TemplateResponder({"root": [tool_chunks([("report", {"summary": "第一轮"})])]})
+    first = TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "第一轮"})])]})
     Runtime(workflow, FakeProvider(first), run_dir).start("第一轮")
 
-    second = TemplateResponder({"root": [tool_chunks([("report", {"summary": "第二轮"})])]})
+    second = TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "第二轮"})])]})
     provider2 = FakeProvider(second)
     resumed = Runtime(workflow, provider2, run_dir)
     assert "n001-root" in resumed.workers
     assert resumed.workers["n001-root"].report.summary == "第一轮"
-    assert any(event["type"] == "run_resumed" for event in resumed.log.read())
+    # Merely inspecting/restoring state must not reopen the finished run.
+    assert not any(event["type"] == "run_resumed" for event in resumed.log.read())
 
     root2 = resumed.start("第二轮")
     assert root2.id.startswith("n002-"), root2.id
-    system_prompt = provider2.seen[0][0]["content"]
-    assert "历史运行" in system_prompt and "第一轮" in system_prompt
+    assert any("历史运行" in m["content"] and "第一轮" in m["content"]
+               for m in provider2.seen[0] if m["role"] == "user")
     assert root2.report.summary == "第二轮"
+
+
+def _resume_after_torn_checkpoint(tail: bytes) -> None:
+    workflow = WorkflowDef.load(MINIMAL)
+    run_dir = tmpdir()
+    first = tool_chunks([("report", {"verdict": "PASS", "summary": "第一轮完成"})])
+    original = Runtime(workflow, FakeProvider([first]), run_dir)
+    root = original.start("原任务")
+    original.log.close()
+    checkpoint = original._worker_state_path(root.id)
+    with checkpoint.open("ab") as stream:
+        stream.write(tail)
+
+    instruction = "续跑时保留第一轮的工作"
+    second = tool_chunks([("report", {"verdict": "PASS", "summary": "第二轮完成"})])
+    resumed = Runtime(workflow, FakeProvider([second]), run_dir)
+    try:
+        assert resumed.workers[root.id].report.summary == "第一轮完成"
+        assert resumed.auto_resume(instruction).report.summary == "第二轮完成"
+        state = resumed.load_worker_state(root.id)
+        assert state is not None and state["reported"]
+        assert any(instruction in (message.get("content") or "") for message in state["messages"])
+        assert state["execution"]["last_instruction"] == instruction
+    finally:
+        resumed.log.close()
+
+
+def test_checkpoint_recovery_keeps_first_write_after_torn_json() -> None:
+    _resume_after_torn_checkpoint(b'{"op":"append","messages":[')
+
+
+def test_checkpoint_recovery_ignores_torn_utf8() -> None:
+    _resume_after_torn_checkpoint(b'{"op":"append","messages":["' + "未".encode("utf-8")[:2])
 
 
 def test_artifact_indexed_into_report() -> None:
@@ -82,7 +136,7 @@ def test_artifact_indexed_into_report() -> None:
         {
             "root": [
                 tool_chunks([("write_artifact", {"name": "note.txt", "content": "hello"})]),
-                tool_chunks([("report", {"summary": "已交付"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "已交付"})]),
             ]
         }
     )
@@ -119,9 +173,9 @@ def test_summary_has_totals() -> None:
     workflow = WorkflowDef.load(MINIMAL)
     responder = TemplateResponder(
         {
-            "root": [tool_chunks([("report", {"summary": "完成"})])],
-            "coder": [tool_chunks([("report", {"summary": "子完成"})])],
-            "reviewer": [tool_chunks([("report", {"summary": "审查通过"})])],
+            "root": [tool_chunks([("report", {"verdict": "PASS", "summary": "完成"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "子完成"})])],
+            "reviewer": [tool_chunks([("report", {"verdict": "PASS", "summary": "审查通过"})])],
         }
     )
     runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
@@ -142,7 +196,7 @@ def test_budget_is_soft_accounting() -> None:
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
     responder = TemplateResponder(
-        {"root": [tool_chunks([("read_state", {})]), tool_chunks([("report", {"summary": "超额也完成"})])]}
+        {"root": [tool_chunks([("read_state", {})]), tool_chunks([("report", {"verdict": "PASS", "summary": "超额也完成"})])]}
     )
     runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
     root = runtime.start("任务")
@@ -168,6 +222,79 @@ def test_truncated_response_is_recorded() -> None:
     assert "写到一半" in root.report.summary
 
 
+def test_spawn_defaults_to_async() -> None:
+    """不写 wait 时必须异步返回，不能把父级阻塞到子 worker 结束。"""
+    raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
+    raw["workers"]["root"]["tools"] = ["spawn", "wait_workers", "report"]
+    raw["workers"]["root"]["hooks"] = {}
+    raw["workers"]["coder"]["hooks"] = {}
+    workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
+
+    coder_reply = tool_chunks([("report", {"verdict": "PASS", "summary": "异步完成"})])
+    responder = TemplateResponder(
+        {
+            "root": [
+                tool_chunks([("spawn", {"template": "coder", "task": "A"})]),
+                tool_chunks([("wait_workers", {"timeout_seconds": 30})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]),
+            ],
+            "coder": [coder_reply],
+        }
+    )
+    runtime = Runtime(workflow, FakeProvider(responder, delay=0.02), tmpdir())
+    root = runtime.start("默认异步")
+    assert root.report.summary == "ok"
+    assert any(w.template == "coder" and w.status == "done" for w in runtime.workers.values())
+
+
+def test_live_snapshot_has_worker_context() -> None:
+    """前端状态快照：worker、上下文规模、输出、当前工具字段必须存在。"""
+    raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
+    raw["workers"]["root"]["tools"] = ["read_state", "report"]
+    raw["workers"]["root"]["can_spawn"] = []
+    raw["workers"]["root"]["hooks"] = {}
+    workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
+    responder = TemplateResponder({
+        "root": [
+            tool_chunks([("read_state", {})]),
+            tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]),
+        ]
+    })
+    runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
+    runtime.start("快照")
+    snap = runtime.live_snapshot()
+    assert snap["workers"]
+    item = snap["workers"][0]
+    for key in ("id", "status", "context", "current_tool", "waiting_tool", "output", "budget"):
+        assert key in item, item
+    assert "messages" in item["context"]
+
+
+def test_unlimited_workers_when_max_is_zero() -> None:
+    """max_workers=0 表示不限制；完成/并发都不按历史总数拒绝。"""
+    raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
+    raw["limits"]["max_workers"] = 0
+    raw["workers"]["root"]["hooks"] = {}
+    raw["workers"]["root"]["tools"] = ["spawn", "report"]
+    raw["workers"]["coder"]["hooks"] = {}
+    workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
+
+    responder = TemplateResponder(
+        {
+            "root": [
+                tool_chunks([("spawn", {"template": "coder", "task": "A", "wait": True})]),
+                tool_chunks([("spawn", {"template": "coder", "task": "B", "wait": True})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]),
+            ],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "子完成"})])],
+        }
+    )
+    runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
+    runtime.start("任务")
+    assert not runtime.log.query(type="spawn_rejected"), runtime.log.query(type="spawn_rejected")
+    assert len(runtime.workers) == 3
+
+
 def test_wait_workers_joins_async_branches() -> None:
     """spawn(wait=false) 之后用 wait_workers 汇合：root 的报告必须晚于所有子 worker 完成。"""
     raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
@@ -176,7 +303,7 @@ def test_wait_workers_joins_async_branches() -> None:
     raw["workers"]["coder"]["hooks"] = {}
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
-    coder_reply = tool_chunks([("report", {"summary": "分支完成"})])
+    coder_reply = tool_chunks([("report", {"verdict": "PASS", "summary": "分支完成"})])
     responder = TemplateResponder(
         {
             "root": [
@@ -187,7 +314,7 @@ def test_wait_workers_joins_async_branches() -> None:
                     ]
                 ),
                 tool_chunks([("wait_workers", {"timeout_seconds": 30})]),
-                tool_chunks([("report", {"summary": "两个都完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "两个都完成"})]),
             ],
             "coder": [coder_reply, coder_reply],
         }
@@ -221,7 +348,7 @@ def test_total_budget_stops_new_workers_only() -> None:
             "root": [
                 tool_chunks([("read_state", {})]),
                 tool_chunks([("read_state", {})]),
-                tool_chunks([("report", {"summary": "跑完收尾"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "跑完收尾"})]),
             ]
         }
     )
@@ -256,9 +383,9 @@ def test_auto_resume_restores_tree_from_snapshots() -> None:
         {
             "root": [
                 tool_chunks([("spawn", {"template": "coder", "task": "子任务", "wait": False})]),
-                tool_chunks([("report", {"summary": "原来就完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "原来就完成"})]),
             ],
-            "coder": [tool_chunks([("report", {"summary": "子完成"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "子完成"})])],
         }
     )
     original = Runtime(workflow, FakeProvider(first), run_dir)
@@ -279,7 +406,7 @@ def test_auto_resume_restores_tree_from_snapshots() -> None:
     events_path.write_text("\n".join(kept) + "\n", encoding="utf-8")
 
     second = TemplateResponder(
-        {"root": [tool_chunks([("report", {"summary": "恢复后完成"})])]}
+        {"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "恢复后完成"})])]}
     )
     resumed = Runtime(workflow, FakeProvider(second), run_dir)
     assert resumed.interrupted == ["n001-root"], resumed.interrupted
@@ -304,10 +431,10 @@ def test_replay_graph_exposes_mesh() -> None:
         {
             "root": [
                 tool_chunks([("spawn", {"template": "coder", "task": "子任务"})]),
-                tool_chunks([("report", {"summary": "根完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "根完成"})]),
             ],
-            "coder": [tool_chunks([("report", {"summary": "子完成"})])],
-            "reviewer": [tool_chunks([("report", {"summary": "审完"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "子完成"})])],
+            "reviewer": [tool_chunks([("report", {"verdict": "PASS", "summary": "审完"})])],
         }
     )
     runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
@@ -325,8 +452,11 @@ def test_replay_graph_exposes_mesh() -> None:
 
 def main() -> int:
     checks = [
+        ("工具消息配对清理", test_compaction_removes_orphan_tool_messages),
         ("并发=1 时串行", test_runtime_serial_when_concurrency_one),
         ("续跑恢复历史 worker", test_resume_restores_workers_and_seq),
+        ("断开的 JSON 快照可继续写入", test_checkpoint_recovery_keeps_first_write_after_torn_json),
+        ("断开的 UTF-8 快照可续跑", test_checkpoint_recovery_ignores_torn_utf8),
         ("附件自动进报告", test_artifact_indexed_into_report),
         ("崩溃后自动恢复整棵树", test_auto_resume_restores_tree_from_snapshots),
         ("运行图（节点+边）", test_replay_graph_exposes_mesh),

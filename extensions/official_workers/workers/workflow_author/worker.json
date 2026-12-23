@@ -1,0 +1,23 @@
+{
+  "description": "写一个可加载的 workflow 包：workflow.json + prompts；worker 模板复用 workers/。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "write_file",
+    "edit_file",
+    "bash",
+    "run_checks",
+    "git",
+    "write_plan",
+    "read_plan",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

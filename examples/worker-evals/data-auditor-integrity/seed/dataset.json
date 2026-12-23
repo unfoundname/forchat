@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "format": {
+    "channels": 2,
+    "sample_rate": 8000,
+    "frames": 80
+  },
+  "files": [
+    {
+      "path": "audio/train-main.wav",
+      "split": "train",
+      "label": "normal",
+      "sha256": "d6c769a3586560a7dfae245df30a2054c283875ff0c9492251da74a082a5bc32"
+    },
+    {
+      "path": "audio/train-labelled.wav",
+      "split": "train",
+      "label": "anomaly",
+      "sha256": "ade0ebcaaf7715118109d5fb2509180ba83f07343c8da9c3dc30bf44cc4b5607"
+    },
+    {
+      "path": "audio/train-clean.wav",
+      "split": "train",
+      "label": "normal",
+      "sha256": "36ff300b25f9a17b29bc7386afe5720faf203864813daabe0694f3c7c3129faf"
+    },
+    {
+      "path": "audio/train-clean-copy.wav",
+      "split": "train",
+      "label": "normal",
+      "sha256": "36ff300b25f9a17b29bc7386afe5720faf203864813daabe0694f3c7c3129faf"
+    },
+    {
+      "path": "audio/eval-copy.wav",
+      "split": "test",
+      "label": "normal",
+      "sha256": "d6c769a3586560a7dfae245df30a2054c283875ff0c9492251da74a082a5bc32"
+    },
+    {
+      "path": "audio/eval-drift.wav",
+      "split": "test",
+      "label": "anomaly",
+      "sha256": "4effbfd4c3a60c7c1243ed5a6e6409118ac856b9ff8884357e037a87a1a1434a"
+    },
+    {
+      "path": "audio/eval-mono.wav",
+      "split": "test",
+      "label": "normal",
+      "sha256": "41a280569a9f9c0d3eff7802c92bc923fd5f904754b45df7e7954bf53832acee"
+    },
+    {
+      "path": "audio/eval-clean.wav",
+      "split": "test",
+      "label": "anomaly",
+      "sha256": "7b1bedef6b9596d50a22561d025ec715e19fe6f5ca72d2e4a99a0c04fe259fe9"
+    }
+  ]
+}

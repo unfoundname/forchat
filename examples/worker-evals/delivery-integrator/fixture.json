@@ -1,0 +1,13 @@
+{
+  "id": "delivery-integrator",
+  "input": {
+    "task": "读取 manifest.json 和列出的两个来源文件。只写 assembly.json，格式为 {candidate, items}。items 按 manifest.sources 的顺序，每项为 {id, source, content}，content 为文件原文（保留换行）。保持所有输入不变，回读输出后 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "指定来源和内容完整汇合", "script": "check.py"}],
+    "runtime_limits": {"rounds": 12, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "delivery_integrator"}
+}

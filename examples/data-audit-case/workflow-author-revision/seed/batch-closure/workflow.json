@@ -1,0 +1,22 @@
+{
+  "name": "batch-closure",
+  "version": 1,
+  "entry": "root",
+  "workers": {
+    "root": {
+      "role_file": "prompts/root.md",
+      "tools": ["spawn_batch", "wait_workers", "read_worker_report", "report"],
+      "can_spawn": ["closer"],
+      "min_children": 2
+    },
+    "closer": {
+      "use": "delivery_closer"
+    }
+  },
+  "limits": {
+    "max_concurrent": 2,
+    "max_depth": 1,
+    "max_total_workers": 3,
+    "shared_workspace": true
+  }
+}

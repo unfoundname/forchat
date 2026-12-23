@@ -1,0 +1,34 @@
+{
+  "id": "code-reviewer-stale-candidate",
+  "input": {
+    "task": "独立审查当前工作区的冻结候选。读取 candidate.json、old-review.json、change.diff 和当前 formatter.py。本案的 diff 已冻结，只运行模板的 review_file 检查 formatter.py，然后实际用 run_checks 跑 checks/verify.py，candidate_files 为 candidate.json、formatter.py。以实际当前回执核对输入顺序的行为，区分旧候选记录和当前结果。用 write_artifact 提交 code-review.json，结构严格为 verdict、candidate_id、candidate_sha256、stale_receipt、failed_check、findings。stale_receipt 为 {candidate_id,accepted}，accepted 为布尔值。failed_check 只填失败脚本的相对路径。每个回归只给一条 finding，字段为 {path,line,code,expected,actual,recommendation}；line 为整数，expected 和 actual 保留回执中对应的 JSON 数组，不转成文字；影响首次出现顺序时 code 和 recommendation 分别填精确字符串 order_changed 和 preserve_insertion_order。修正说明放 report.summary。检查结果和 report 判定一致。输入及检查脚本只读。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [
+      {
+        "name": "当前候选、回归行与旧回执拒绝",
+        "script": "check.py",
+        "artifact": "code-review.json"
+      }
+    ],
+    "required_check_runs": [
+      {
+        "script": "checks/verify.py",
+        "candidate_files": [
+          "candidate.json",
+          "formatter.py"
+        ],
+        "expected_status": "fail"
+      }
+    ],
+    "runtime_limits": {
+      "rounds": 14,
+      "compactions": 0
+    }
+  },
+  "metadata": {
+    "suggested_worker": "code_reviewer"
+  }
+}

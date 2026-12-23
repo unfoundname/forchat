@@ -12,9 +12,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _support import run
+from _support import run, tmpdir
 
 from forchat import registry, tools  # noqa: F401
+from forchat.isolation import workspace_scope
 
 WINDOWS = sys.platform == "win32"
 
@@ -60,9 +61,10 @@ def test_window_screenshot_own_app() -> None:
     time.sleep(0.4)
     root.update()
     try:
-        out = registry.execute(
-            "window_screenshot", json.dumps({"title": "ForChat Capture Test"})
-        )
+        with workspace_scope(tmpdir()):
+            out = registry.execute(
+                "window_screenshot", json.dumps({"title": "ForChat Capture Test"})
+            )
     finally:
         root.destroy()
 
@@ -94,12 +96,14 @@ def test_headless_page_screenshot() -> None:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     old = os.environ.get("FORCHAT_WEB_ALLOW_PRIVATE")
     os.environ["FORCHAT_WEB_ALLOW_PRIVATE"] = "1"
+    worktree = tmpdir().resolve()
     try:
-        out = registry.execute(
-            "page_screenshot",
-            json.dumps({"url": f"http://127.0.0.1:{server.server_address[1]}/",
-                        "width": 800, "height": 600}),
-        )
+        with workspace_scope(worktree):
+            out = registry.execute(
+                "page_screenshot",
+                json.dumps({"url": f"http://127.0.0.1:{server.server_address[1]}/",
+                            "width": 800, "height": 600}),
+            )
     finally:
         server.shutdown()
         server.server_close()
@@ -111,6 +115,11 @@ def test_headless_page_screenshot() -> None:
     assert "@@IMAGE:" in out, out
     path = _image_path(out)
     assert path.is_file() and path.stat().st_size > 1000
+    relative = path.relative_to(worktree).as_posix()
+    assert relative.startswith(".screenshots/") and f"图片路径：{relative}" in out
+    with workspace_scope(worktree):
+        reopened = registry.execute("read_image", json.dumps({"path": relative}))
+    assert reopened == f"@@IMAGE:{path}@@", reopened
     assert Image.open(path).width >= 300
 
 

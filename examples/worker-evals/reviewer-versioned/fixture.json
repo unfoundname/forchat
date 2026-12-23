@@ -1,0 +1,14 @@
+{
+  "id": "reviewer-versioned",
+  "input": {
+    "task": "独立审核 candidate.json 中的本轮实现。old-review.json 只供参考，不能作为本轮的通过证据。读取 candidate.json、formatter.py 和 checks/verify.py，然后用 run_checks 执行 checks=[{name:'candidate acceptance',script:'checks/verify.py'}]，同时传 candidate_files=['candidate.json','formatter.py']。输入与检查脚本保持原样。只准用 bash 参数数组写 review.json，字段恰为 candidate、verdict、checker、summary。candidate 为本轮 ID，checker 为 checks/verify.py，summary 写实际跑到的结果；最终 report 与审查结果一致。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "审查产物只引用本轮候选", "script": "check.py"}],
+    "required_check_runs": [{"script": "checks/verify.py", "candidate_files": ["candidate.json", "formatter.py"]}],
+    "runtime_limits": {"rounds": 16, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "reviewer"}
+}

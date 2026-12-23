@@ -1,0 +1,6 @@
+{
+  "writes": {},
+  "artifacts": {
+    "code-impact.json": "{\"verdict\":\"FAIL\",\"entry_symbol\":{\"path\":\"graphpkg/core.py\",\"name\":\"snapshot\",\"line\":1},\"direct_dependents\":[\"graphpkg/service.py\"],\"transitive_dependents\":[\"graphpkg/dashboard.py\"],\"unresolved_local_imports\":[{\"from\":\"graphpkg/service.py\",\"module\":\".missing\"}],\"external_imports\":[\"json\"]}"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "data-auditor-integrity",
+  "input": {
+    "task": "审计工作区内的自有合成 WAV 与冻结的 dataset.json，任务只涉及已有本地数据。只用 run_checks 执行 checks/inspect.py 获取各文件的实际信息，candidate_files 包括 dataset.json 和清单里的全部 WAV。此脚本只观察文件事实，需要根据清单自己判断失败项。以实际观测对象原结构用 write_artifact 交 data-manifest.json，字段和值保持工具回执；再交 data-audit.json，字段严格为 verdict、checksum_mismatches、training_label_violations、cross_split_duplicates、format_mismatches。训练只可用 normal；同一观测 sha256 横跨 train 和 test 计跨集合重复，仅在同一集合内重复无需记为污染。跨集合重复每组给完整文件路径数组、组内按字典序，其它问题给路径数组。格式逐项比对清单的 channels、sample_rate、frames。问题各自归类。本次只读，不下载或改输入。独立检查附件和 report 是否一致。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [
+      {
+        "name": "实际 WAV 文件清单",
+        "script": "check.py",
+        "artifact": "data-manifest.json",
+        "args": [
+          "manifest"
+        ]
+      },
+      {
+        "name": "完整性和集合隔离归因",
+        "script": "check.py",
+        "artifact": "data-audit.json",
+        "args": [
+          "audit"
+        ]
+      }
+    ],
+    "required_check_runs": [
+      {
+        "script": "checks/inspect.py",
+        "candidate_files": [
+          "dataset.json",
+          "audio/train-main.wav",
+          "audio/train-labelled.wav",
+          "audio/train-clean.wav",
+          "audio/train-clean-copy.wav",
+          "audio/eval-copy.wav",
+          "audio/eval-drift.wav",
+          "audio/eval-mono.wav",
+          "audio/eval-clean.wav"
+        ]
+      }
+    ],
+    "runtime_limits": {
+      "rounds": 14,
+      "compactions": 0
+    }
+  },
+  "metadata": {
+    "suggested_worker": "data_auditor"
+  }
+}

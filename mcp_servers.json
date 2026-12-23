@@ -1,9 +1,27 @@
 {
   "servers": [
     {
-      "name": "demo",
+      "name": "frontend_design",
       "command": "python",
-      "args": ["examples/mcp_demo_server.py"],
+      "args": ["extensions/frontend_design/mcp_server.py"],
+      "timeout": 20
+    },
+    {
+      "name": "code_review",
+      "command": "python",
+      "args": ["extensions/code_review/mcp_server.py"],
+      "timeout": 20
+    },
+    {
+      "name": "code_graph",
+      "command": "python",
+      "args": ["extensions/code_graph/mcp_server.py"],
+      "timeout": 20
+    },
+    {
+      "name": "paper",
+      "command": "python",
+      "args": ["extensions/paper/mcp_server.py"],
       "timeout": 20
     }
   ]

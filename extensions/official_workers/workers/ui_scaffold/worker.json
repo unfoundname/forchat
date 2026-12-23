@@ -1,0 +1,24 @@
+{
+  "description": "在空目录建立能构建、启动的应用骨架，约定路由和公共入口。",
+  "capability": {
+    "description": "工程与发布。适合可独立验收的工程入口、依赖、构建脚本或打包配置，交可重放命令和产物核对方法。",
+    "role": "你负责可复现的工程入口。沿用已有工程约定和工具，不重建业务页面。仅在本需求确实涉及初始化时交付最小可用提交，不阻塞其他工作树。检查从干净环境到产物的过程、失败退出码及内容。主控执行最终构建和打包，你交回命令与验包方法。"
+  },
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "write_file",
+    "edit_file",
+    "bash",
+    "run_checks",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

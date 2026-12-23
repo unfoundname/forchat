@@ -1,0 +1,43 @@
+{
+  "description": "在 Vite 和 React 项目中复刻或改进页面与组件，检查真实交互和画面。",
+  "capability": {
+    "description": "整页交付。适合一个完整页面、交互流程或共用界面，含布局、关键状态、键盘与窄窗实测。",
+    "role": "你负责一个连贯的用户体验。先确认应用外壳和页面分别拥有的导航、顶栏、状态和操作，每个入口只留一处。把共享状态、主操作和尺寸变化放在同一页面验证。可独立交付的部分才往下拆，收回后从真实入口操作，核对常用和窄窗口截图、焦点与错误恢复。沿用项目技术栈。",
+    "skills": [
+      "frontend-design"
+    ]
+  },
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "edit_file",
+    "write_file",
+    "bash",
+    "run_checks",
+    "page_screenshot",
+    "page_text",
+    "page_layout",
+    "layout_diff",
+    "image_diff",
+    "image_palette",
+    "image_crop",
+    "image_validate",
+    "page_outline",
+    "page_components",
+    "page_element_screenshot",
+    "page_interact",
+    "read_image",
+    "read_plan",
+    "write_plan",
+    "report"
+  ],
+  "skills": ["frontend-design", "visual-acceptance"],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

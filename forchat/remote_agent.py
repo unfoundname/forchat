@@ -15,54 +15,56 @@ import sys
 import threading
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from . import exec as exec_mod
 from .remote_queue import RemoteQueue
 
 
-def _run_task(task_id: str, payload: dict, queue: RemoteQueue, agent_id: str) -> dict:
-    result_path = queue.root / "results" / f"{task_id}.worker.json"
-    payload = dict(payload)
-    payload["result_path"] = str(result_path)
+def _run_task(task_id: str, payload: dict, queue: RemoteQueue, agent_id: str, token: str) -> dict:
+    with TemporaryDirectory(prefix=f"forchat-remote-{token}-") as staging:
+        result_path = Path(staging) / "worker.json"
+        payload = {**payload, "result_path": str(result_path)}
+        stop = threading.Event()
 
-    stop = threading.Event()
+        def _beat() -> None:
+            while not stop.wait(5.0):
+                queue.heartbeat(task_id, agent_id, token)
 
-    def _beat() -> None:
-        while not stop.wait(5.0):
-            queue.heartbeat(task_id, agent_id)
+        threading.Thread(target=_beat, daemon=True).start()
+        cancelled = False
+        try:
+            with exec_mod.spawn(
+                [sys.executable, "-m", "forchat.worker_proc"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=dict(os.environ),
+                scrub=False,
+            ) as proc:
+                try:
+                    assert proc.stdin
+                    proc.stdin.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
+                    proc.stdin.flush()
+                    while proc.poll() is None:
+                        if queue.cancelled(task_id):
+                            cancelled = True
+                            proc.kill()
+                            break
+                        time.sleep(0.2)
+                    proc.communicate()
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+        finally:
+            stop.set()
 
-    threading.Thread(target=_beat, daemon=True).start()
-    proc = exec_mod.spawn(
-        [sys.executable, "-m", "forchat.worker_proc"],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        env=dict(os.environ),
-        scrub=False,
-    )
-    assert proc.stdin
-    proc.stdin.write(json.dumps(payload, ensure_ascii=False, default=str) + "\n")
-    proc.stdin.flush()
-
-    cancelled = False
-    while proc.poll() is None:
-        if queue.cancelled(task_id):
-            cancelled = True
-            proc.kill()
-            break
-        time.sleep(0.2)
-    stop.set()
-    proc.communicate()
-
-    if cancelled:
-        result_path.unlink(missing_ok=True)
-        return {"status": "killed", "report": {}}
-    if result_path.is_file():
+        if cancelled:
+            return {"status": "killed", "report": {}}
         try:
             return json.loads(result_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            pass
-    return {"status": "failed", "report": {"summary": "remote worker 没有产出结果"}}
+        except (OSError, ValueError):
+            return {"status": "failed", "report": {"summary": "remote worker 没有产出结果"}}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -86,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(args.poll)
             continue
         task_id, payload, token = leased
-        result = _run_task(task_id, payload, queue, args.agent_id)
+        result = _run_task(task_id, payload, queue, args.agent_id, token)
         if not queue.complete(task_id, args.agent_id, token, result):
             print(f"[remote_agent] lease lost for {task_id}; result discarded",
                   file=sys.stderr)

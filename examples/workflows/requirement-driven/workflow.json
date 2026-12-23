@@ -1,0 +1,64 @@
+{
+  "name": "requirement-driven",
+  "version": 5,
+  "entry": "root",
+  "limits": {
+    "shared_workspace": true,
+    "max_depth": 4,
+    "max_concurrent": 16,
+    "max_workers": 24
+  },
+  "workers": {
+    "root": {
+      "role_file": "prompts/root.md",
+      "budget": {"wall_seconds": 0},
+      "description": "负责项目初始化、依赖、按需求派工、整合、构建、打包和验包，独验通过后签发最终报告。",
+      "explicit_tools": true,
+      "tools": [
+        "rename", "read", "write", "edit", "run_code", "memory", "glob", "read_image", "write_artifact", "write_contract", "read_contracts", "decide_contract_change",
+        "dispatch", "board", "wait", "send", "inspect", "bash", "run_checks", "browser", "report"
+      ],
+      "can_spawn": ["work", "page", "service", "test", "docs", "repair", "reviewer"],
+      "coordination_only": true,
+      "self_repair": true,
+      "defer_acceptance": true,
+      "preflight_before_package": true,
+      "require_acceptance_plan": true,
+      "dispatch_acceptance": "requirement",
+      "require_delegated_pass": true,
+      "require_checks": true,
+      "required_review": "reviewer",
+      "min_children": 1
+    },
+    "work": {
+      "role_file": "prompts/work.md",
+      "description": "通用实现。适合一人能闭环的跨层行为、业务逻辑和没有专门模板的需求，交可复验的完整结果。",
+      "explicit_tools": true,
+      "tools": [
+        "rename", "read", "run_code", "memory", "edit", "write", "bash", "dispatch", "board", "report",
+        "wait", "send", "inspect", "run_checks", "browser", "read_image",
+        "write_contract", "read_contracts", "propose_contract_change"
+      ],
+      "can_spawn": ["work", "page", "service", "test", "docs", "repair"],
+      "implementation_worktree": true,
+      "dispatch_acceptance": "requirement",
+      "require_delegated_pass": true,
+      "require_checks": true
+    },
+    "page":    {"use": "frontend", "specialize": "work"},
+    "service": {"use": "backend", "specialize": "work"},
+    "test":    {"use": "server_validator", "specialize": "work"},
+    "docs":    {"use": "doc_editor", "specialize": "work"},
+    "repair":  {"use": "fixer", "specialize": "work"},
+    "reviewer": {
+      "role_file": "prompts/reviewer.md",
+      "description": "从合并后的产品入口复核主需求，交付独立检查结果与界面观察。",
+      "explicit_tools": true,
+      "tools": ["rename", "read", "run_code", "memory", "read_contracts", "bash", "run_checks", "read_image", "browser", "report"],
+      "dispatch_acceptance": "review",
+      "require_dispatch_check_scope": true,
+      "require_checks": true,
+      "one_per_parent": true
+    }
+  }
+}

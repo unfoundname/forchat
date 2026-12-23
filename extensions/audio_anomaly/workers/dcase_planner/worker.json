@@ -1,0 +1,18 @@
+{
+  "description": "DCASE Task2 实验规划：数据、baseline、消融矩阵、指标和阶段 gate。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "web_fetch",
+    "write_plan",
+    "read_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {"wall_seconds": 86400},
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

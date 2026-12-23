@@ -1,0 +1,21 @@
+{
+  "description": "Baseline 复现：拉取官方 baseline、安装依赖、训练/推理、生成分数 CSV，不把一次失败当结论。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "edit_file",
+    "write_file",
+    "git",
+    "bash",
+    "run_checks",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {"wall_seconds": 86400},
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

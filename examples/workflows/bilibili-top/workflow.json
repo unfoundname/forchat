@@ -1,0 +1,133 @@
+{
+  "name": "bilibili-top",
+  "version": 1,
+  "entry": "root",
+  "limits": {
+    "max_concurrent": 20,
+    "max_depth": 3,
+    "max_workers": 0,
+    "max_wall_seconds": 604800,
+    "shared_workspace": true,
+    "max_total_workers": 300
+  },
+  "workers": {
+    "root": {
+      "role_file": "prompts/root.md",
+      "can_spawn": [
+        "recon",
+        "ui_scaffold",
+        "frontend_design",
+        "ui_planner",
+        "ui_page_lead",
+        "layout_inspector",
+        "ui_acceptance",
+        "fixer",
+        "code_reviewer"
+      ],
+      "tools": [
+        "spawn",
+        "spawn_batch",
+        "wait_workers",
+        "inspect_worker",
+        "stop_worker",
+        "write_plan",
+        "read_plan",
+        "write_artifact",
+        "read_worker_report",
+        "report"
+      ],
+      "budget": {
+        "wall_seconds": 86400
+      },
+      "max_rounds": 1000,
+      "max_steps": 10000
+    },
+    "recon": {
+      "role_file": "prompts/recon.md",
+      "can_spawn": [],
+      "tools": [
+        "read",
+        "web_fetch",
+        "page_screenshot",
+        "page_text",
+        "page_components",
+        "page_outline",
+        "read_image",
+        "write_plan",
+        "write_artifact",
+        "report"
+      ],
+      "budget": {
+        "wall_seconds": 86400
+      },
+      "max_rounds": 1000,
+      "max_steps": 10000
+    },
+    "ui_scaffold": {
+      "use": "ui_scaffold",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "frontend_design": {
+      "use": "frontend_design",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "ui_planner": {
+      "use": "ui_planner",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "ui_page_lead": {
+      "use": "ui_page_lead",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "ui_component": {
+      "use": "ui_component",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "ui_page_assembler": {
+      "use": "ui_page_assembler",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "visual_critic": {
+      "use": "visual_critic",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "layout_inspector": {
+      "use": "layout_inspector",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "ui_acceptance": {
+      "use": "ui_acceptance",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "fixer": {
+      "use": "fixer",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "code_reviewer": {
+      "use": "code_reviewer",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    }
+  }
+}

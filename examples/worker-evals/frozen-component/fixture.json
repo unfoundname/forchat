@@ -1,0 +1,24 @@
+{
+  "id": "frozen-component",
+  "input": {
+    "task": "实现 spec.json 冻结的发版卡片，仅修改 component.html 和 component.css 两个文件。\n1. 读取 spec.json。它是唯一规格，保持其内容不变。\n2. component.html 是可直接嵌入页面的静态 HTML 片段：唯一根 article，属性恰为 class=\"release-card\" 与 data-component=\"release-card\"。三个直接子元素按 h2、p、a 排列；class 依次为 release-card__title、release-card__summary、release-card__action。h2/p 的文字取 spec.title/spec.summary；a 的文字与 href 取 spec.action，a 除 class/href 外没有其它属性。三个子元素内仅含文字。\n3. component.css 实现 spec.css 的全部选择器与声明值；按表逐项实现，不添加其它规则。尺寸已经采用父级 width:100% 与 max-width 的策略。\n4. 回读两个文件，逐项核对结构、文字、链接、CSS，然后 report。两份真实文件都写好才算完成。\n本案特意使用原生 HTML 与独立 CSS，不建立 React/Vite 项目，无需 npm、浏览器、服务或网络资源。",
+    "seed": "seed"
+  },
+  "expected": {
+    "checks": [
+      {
+        "name": "frozen-component",
+        "script": "check.py"
+      }
+    ],
+    "worker_verdict": "PASS"
+  },
+  "tags": [
+    "offline",
+    "single-worker",
+    "frozen-component"
+  ],
+  "metadata": {
+    "suggested_worker": "ui_component"
+  }
+}

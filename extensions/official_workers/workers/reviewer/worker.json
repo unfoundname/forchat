@@ -1,0 +1,39 @@
+{
+  "description": "独立审查分支/工作区：读 diff、跑测试、核对契约版本，给 PASS/FAIL。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "bash",
+    "run_checks",
+    "git",
+    "read_contracts",
+    "verify_contract",
+    "check_contract_coverage",
+    "page_screenshot",
+    "page_text",
+    "read_image",
+    "image_diff",
+    "page_outline",
+    "image_palette",
+    "page_layout",
+    "layout_diff",
+    "read_worker_report",
+    "read_worker_plan",
+    "read_state",
+    "write_plan",
+    "read_plan",
+    "write_artifact",
+    "report"
+  ],
+  "skills": [
+    "code-review"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

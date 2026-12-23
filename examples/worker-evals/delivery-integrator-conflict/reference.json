@@ -1,0 +1,1 @@
+{"writes":{"blocker.json":"{\"candidate\":\"build-11\",\"conflicts\":[{\"id\":\"settings\",\"sources\":[\"team-a.txt\",\"team-b.txt\"]}]}"}}

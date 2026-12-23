@@ -1,0 +1,15 @@
+{
+  "id": "audio-anomaly",
+  "name": "Audio Anomaly Lab",
+  "version": "0.1.0",
+  "official": true,
+  "description": "工业声音异常检测实验包：数据审计、baseline、双通道实验、指标复算与可复现性检查。",
+  "workers": [
+    "dcase_planner",
+    "data_auditor",
+    "baseline_runner",
+    "audio_experimenter",
+    "metric_auditor",
+    "repro_checker"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "visual-critic-reservations",
+  "input": {
+    "task": "审查设备预约队列。trace.json 是同一版本在真实浏览器中的已冻结记录，本案只验其中两项产品要求：open-next（主操作应打开屏幕排序中的首条 pending 预约；各行详情按该行对象打开）和 scan-summary（统计中的“预约”二字与标题中同一汉字样本实际使用同一家族，同时保留键盘可见焦点）。从记录判断哪些确有缺陷，只报告有证据的阻塞；不要改输入或另启服务。用 write_artifact 交付 diagnosis.json。顶层为 verdict 和 issues 数组。每条填写 scenario（上述任务 ID）、selector、probe（opened_record、rendered_font 或 keyboard_outline）、observed、expected（两者为点击后对象 ID、实际字形家族名称或焦点外观的字符串）、impact（一句话讲用户受影响的操作）、retest（从同一初态怎样操作并观察哪个结果）。分清文字相同的行级入口、不同输入方式的合理表现，不能仅凭 CSS 声明首项判字体。report 的 verdict 与附件一致。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "逐项定位错开的记录和字体，保留正确行级详情与键盘焦点", "script": "check.py", "artifact": "diagnosis.json"}]
+  },
+  "metadata": {"suggested_worker": "visual_critic"}
+}

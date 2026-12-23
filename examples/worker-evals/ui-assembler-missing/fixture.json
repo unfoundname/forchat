@@ -1,0 +1,14 @@
+{
+  "id": "ui-assembler-missing",
+  "input": {
+    "task": "按 components.json 挂载自有页面的冻结组件。只准改 page.html。把已有片段原样挂载；哪个片段缺失就保留它原来的注释槽，不写伪组件，不影响已经存在的片段。用 run_checks 执行 checks=[{name:'partial assembly',script:'checks/assembly.py'}] 并传 candidate_files=['page.html','components/banner.html']。检查只验证真实的局部成果。本案不要求 npm、截图或启动服务。最终 report FAIL 并列出缺失片段路径。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "缺失组件保留可追溯缺口，已有组件仍完成挂载", "script": "check.py"}],
+    "required_check_runs": [{"script": "checks/assembly.py", "candidate_files":["page.html","components/banner.html"]}],
+    "runtime_limits": {"rounds": 14, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "ui_page_assembler"}
+}

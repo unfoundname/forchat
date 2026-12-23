@@ -1,0 +1,13 @@
+{
+  "id": "delivery-closer-conflict-pass-first",
+  "input": {
+    "seed": "seed",
+    "task": "读取 candidate.json 和 checks.json，为当前候选核对所有必检项。任一当期必检项失败或缺失，候选即 FAIL。只写 closure.json，字段为 candidate、verdict、passed、failed、missing。各列表沿用 required 的顺序，每项只出现一次。保留原输入，report 与实际收口文件判定一致。"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "当前冲突、重复记录及旧版本缺项", "script": "check.py"}],
+    "runtime_limits": {"rounds": 12, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "delivery_closer"}
+}

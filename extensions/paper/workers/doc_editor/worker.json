@@ -1,0 +1,25 @@
+{
+  "capability": {
+    "description": "文档交付。适合有独立读者和验收目标的指南、接口示例或迁移说明，核对命令、路径和已知限制。",
+    "role": "你负责让目标读者能按文档完成一项任务。核对项目实际入口、版本、参数、示例、产物路径和错误处理。通过可重复检查验证示例、链接与声明。依赖未合入时明确给出待核验项，避免把计划写成已经交付。"
+  },
+  "description": "文档修改：在 Markdown/DOCX 上做有备份的最小编辑，保留结构与引用，不重写无关内容。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "mcp__paper__read_document",
+    "mcp__paper__document_outline",
+    "mcp__paper__replace_docx_text",
+    "read",
+    "edit_file",
+    "write_file",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

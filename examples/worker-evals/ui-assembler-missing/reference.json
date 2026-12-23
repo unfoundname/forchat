@@ -1,0 +1,5 @@
+{
+  "writes": {
+    "page.html": "<!doctype html>\n<html lang=\"en\">\n<head><title>Workshop timetable</title></head>\n<body><main>\n<header data-slot=\"banner\"><h1>Workshop timetable</h1></header>\n<!-- timetable -->\n<p>Questions? Ask the workshop desk.</p>\n</main></body>\n</html>\n"
+  }
+}

@@ -1,0 +1,10 @@
+[
+  {"candidate":"train-44","id":"compile","status":"PASS"},
+  {"candidate":"train-44","id":"smoke","status":"PASS"},
+  {"candidate":"train-44","id":"smoke","status":"FAIL"},
+  {"candidate":"train-44","id":"compile","status":"PASS"},
+  {"candidate":"train-43","id":"start","status":"PASS"},
+  {"candidate":"train-44","id":"start","status":"FAIL"},
+  {"candidate":"train-43","id":"rollback","status":"PASS"},
+  {"candidate":"train-44","id":"extra","status":"PASS"}
+]

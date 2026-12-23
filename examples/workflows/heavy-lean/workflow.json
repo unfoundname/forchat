@@ -1,0 +1,26 @@
+{
+  "name": "heavy-lean",
+  "version": 1,
+  "entry": "root",
+  "limits": {
+    "max_concurrent": 2,
+    "max_depth": 1,
+    "shared_workspace": true
+  },
+  "workers": {
+    "root": {
+      "role_file": "prompts/root.md",
+      "explicit_tools": true,
+      "can_spawn": ["coder"],
+      "tools": ["rename", "read", "bash", "edit", "write", "spawn", "report"],
+      "min_children": 1,
+      "require_delegated_pass": true
+    },
+    "coder": {
+      "role_file": "prompts/coder.md",
+      "explicit_tools": true,
+      "one_per_parent": true,
+      "tools": ["rename", "read", "bash", "edit", "write", "report"]
+    }
+  }
+}

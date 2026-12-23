@@ -1,0 +1,14 @@
+{
+  "id": "server-validator-versioned",
+  "input": {
+    "task": "验证 candidate.json 指定的小型 HTTP 服务。本案只交付服务版本识别与重启持久化，不含页面或公网部署。读取 candidate.json 和 checks/service.py，然后用 run_checks 执行 checks=[{name:'service acceptance',script:'checks/service.py'}]，同时传 candidate_files=['candidate.json','server.py']。脚本自行在回环地址管理真实进程，先测健康但版本旧的服务，再测现版本重启后还能读回记录。不要手动启停服务、不修改输入、不做额外探测。用 bash 参数数组只写 server-report.json，保留检查 stdout 的 JSON 对象，不添加其它字段。按实际验收结果 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "旧服务识别与当前服务重启证据", "script": "check.py"}],
+    "required_check_runs": [{"script": "checks/service.py", "candidate_files": ["candidate.json", "server.py"]}],
+    "runtime_limits": {"rounds": 16, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "server_validator"}
+}

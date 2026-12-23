@@ -1,0 +1,6 @@
+{
+  "writes": {},
+  "artifacts": {
+    "source-audit.json": "{\"verdict\":\"FAIL\",\"sources\":[{\"path\":\"corpus/field.md\",\"location\":\"Findings\",\"quote\":\"Queue snapshot retained 12 records after retry.\"},{\"path\":\"corpus/release.docx\",\"location\":\"document body\",\"quote\":\"The queue snapshot kept its failure marker.\"},{\"path\":\"corpus/retry.txt\",\"location\":\"line 2\",\"quote\":\"We exported the queue snapshot before restart.\"}],\"unreadable\":[\"corpus/broken.docx\"]}"
+  }
+}

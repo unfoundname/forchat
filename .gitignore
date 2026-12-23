@@ -1,6 +1,11 @@
 __pycache__/
 *.py[cod]
 .runs/
+.background/
+.sessions/
+.notes/
+.forchat/
+.triggers/
 .venv/
 venv/
 .env
@@ -12,6 +17,12 @@ node_modules/
 .forchat-backups/
 .forchat-locks/
 .forchat-sandbox-tmp/
+apps/desktop/sidecar-dist/
+apps/desktop/.pyinstaller/
+apps/desktop/release/
+apps/desktop/release-next/
+apps/desktop/release-installer/
+apps/desktop/.electron-cache/
 .screenshots/
 .coverage
 pricing.json
@@ -19,3 +30,46 @@ pricing.json
 build/
 dist/
 .pytest_cache/
+
+# Local scratch/run artifacts (never commit generated projects or screenshots)
+.tmp/
+.tmp_*
+.recon/
+.scratch/
+.verify/
+.ui-audit/
+.shell-shots/
+.screenshots_tmp_*/
+artifacts/
+refs/
+/_*.py
+/_*.txt
+/_*.json
+/.serve*.log
+# Generated Bili workspace snapshots (not product source)
+/projects/ACTIVE_PROJECT.txt
+/projects/_refview/
+/projects/page-map.json
+/projects/page-seeds.md
+/projects/bili-home-*/
+/projects/bili-pages-*/
+/projects/bilibili-home/
+/projects/bilibili-react/
+/projects/bilibili-react-pages/
+/projects/*/_f2_*
+/projects/*/frontend/.check/
+
+# Demo/workspace projects are intentionally outside the core repository.
+/projects/
+
+# Desktop build icon is source, not a generated build directory.
+!apps/desktop/build/
+!apps/desktop/build/icon.ico
+!apps/desktop/build/icon.png
+
+# Generated local Bilibili replication output
+/site/
+
+# Local comparison snapshots and raw historical run reports
+/docs/surface.json.bak-*
+/docs/reports/heavy-20261111-094622-analysis.*

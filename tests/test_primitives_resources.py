@@ -28,8 +28,13 @@ def test_context_trimmed_for_long_sessions() -> None:
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
     turns = [tool_chunks([("read_state", {})]) for _ in range(20)]
-    turns.append(tool_chunks([("report", {"summary": "裁剪后完成"})]))
-    provider = FakeProvider(TemplateResponder({"root": turns}))
+    turns.append(tool_chunks([("report", {"verdict": "PASS", "summary": "裁剪后完成"})]))
+    responder = TemplateResponder({"root": turns})
+    def respond(messages):
+        if messages[-1]["role"] == "user" and "交接摘要" in str(messages[-1]["content"]):
+            return [{"choices": [{"delta": {"content": "已查状态"}}]}]
+        return responder(messages)
+    provider = FakeProvider(respond)
 
     old = os.environ.get("FORCHAT_CONTEXT_MESSAGES")
     os.environ["FORCHAT_CONTEXT_MESSAGES"] = "10"
@@ -66,7 +71,7 @@ def test_thinking_logging_is_opt_in() -> None:
         {"choices": [{"delta": {"reasoning_content": "想"}}]},
         {"choices": [{"delta": {"reasoning_content": "一下"}}]},
         {"choices": [{"delta": {"reasoning_content": "。"}}]},
-        *tool_chunks([("report", {"summary": "ok"})]),
+        *tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]),
     ]
 
     def run_once() -> Runtime:
@@ -92,6 +97,7 @@ def test_thinking_logging_is_opt_in() -> None:
 def test_resources_visible_to_worker() -> None:
     """read_state 要带资源余量，模型派活前能看见。"""
     raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
+    raw["limits"].update(max_workers=3, max_total_workers=7)
     raw["workers"]["root"]["tools"] = ["read_state", "report"]
     raw["workers"]["root"]["can_spawn"] = []
     raw["workers"]["root"]["hooks"] = {}
@@ -102,7 +108,7 @@ def test_resources_visible_to_worker() -> None:
             {
                 "root": [
                     tool_chunks([("read_state", {})]),
-                    tool_chunks([("report", {"summary": "ok"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]),
                 ]
             }
         )
@@ -110,10 +116,12 @@ def test_resources_visible_to_worker() -> None:
     runtime = Runtime(workflow, provider, tmpdir())
     runtime.start("任务")
     results = [event.get("result", "") for event in runtime.log.query(type="tool_result")]
-    assert any("剩余总预算" in item for item in results), results
+    assert any("已用" in item and "tokens" in item and "None" not in item for item in results), results
+    assert any("活跃 worker 1 / 3；累计创建 1 / 7" in item for item in results)
+    assert runtime.resources()["workers"] == {"active": 0, "limit": 3, "created": 1, "total_limit": 7}
 
-def test_context_trim_tightens_when_budget_low() -> None:
-    """整轮预算剩下 <20% 时，裁剪要收紧并标记 tight。"""
+def test_small_context_does_not_trim_when_run_budget_is_low() -> None:
+    """全 run 累计预算不能改变当前 worker 的模型窗口。"""
     import os
 
     raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
@@ -124,11 +132,11 @@ def test_context_trim_tightens_when_budget_low() -> None:
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
     turns = [tool_chunks([("read_state", {})]) for _ in range(20)]
-    turns.append(tool_chunks([("report", {"summary": "ok"})]))
+    turns.append(tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]))
     provider = FakeProvider(TemplateResponder({"root": turns}))
 
     old = os.environ.get("FORCHAT_CONTEXT_MESSAGES")
-    os.environ["FORCHAT_CONTEXT_MESSAGES"] = "6"
+    os.environ["FORCHAT_CONTEXT_MESSAGES"] = "0"
     try:
         runtime = Runtime(workflow, provider, tmpdir())
         runtime.start("任务")
@@ -138,8 +146,53 @@ def test_context_trim_tightens_when_budget_low() -> None:
         else:
             os.environ["FORCHAT_CONTEXT_MESSAGES"] = old
 
-    trimmed = runtime.log.query(type="context_compacted")
-    assert any(event.get("tight") for event in trimmed), trimmed
+    assert runtime.total_tokens > 0.8 * runtime.max_total_tokens
+    assert not runtime.log.query(type="context_compacted")
+
+
+def test_full_image_window_preserves_reference_and_batches_candidate_eviction():
+    from forchat.primitives.runtime_compact import _strip_images
+    from forchat.primitives.runtime_images import has_image
+    def image(index):
+        label = "（固定参考图 reference）" if index == 0 else f"candidate {index}"
+        return {"role": "user", "content": [{"type": "text", "text": label},
+                {"type": "image_url", "image_url": {"url": str(index)}}]}
+    messages = [image(i) for i in range(13)]
+    assert _strip_images(messages, keep_last=12) == 4
+    assert has_image(messages[0]) and has_image(messages[-1])
+    for i in range(3):
+        messages.append(image(13+i))
+        assert _strip_images(messages, keep_last=12) == 0
+
+
+def test_reference_survives_compaction_and_subsequent_candidates() -> None:
+    import os
+    from unittest.mock import patch
+
+    runtime = Runtime(WorkflowDef.load(MINIMAL), FakeProvider([]), tmpdir(),
+                      compact_summarizer=lambda _: "继续对比参考图。")
+    worker = runtime._create_worker("root", "对比参考图和候选图", None, 0)
+    messages = runtime._initial_messages(worker, runtime.wf.workers["root"])
+    for name in ("reference", "older", "latest"):
+        messages.extend({"role": "assistant", "content": f"step {idx}"} for idx in range(6))
+        messages.append({"role": "user", "content": [
+            {"type": "text", "text": "（固定参考图 reference）" if name == "reference" else name},
+            {"type": "image_url", "image_url": {"url": name}},
+        ]})
+    from forchat.primitives.runtime_compact import _strip_images
+
+    _strip_images(messages, keep_last=2)
+    with patch.dict(os.environ, {"FORCHAT_CONTEXT_MESSAGES": "10"}):
+        runtime._trim_context(worker, messages)
+        assert len(runtime.log.query(type="context_compacted")) == 1
+        assert len(messages) < 10
+        retained = [part["image_url"]["url"] for msg in messages if isinstance(msg["content"], list)
+                    for part in msg["content"] if part["type"] == "image_url"]
+        assert retained == ["reference", "latest"]
+        runtime._trim_context(worker, messages)
+        assert len(runtime.log.query(type="context_compacted")) == 1
+    runtime.scheduler.shutdown()
+    runtime.log.close()
 
 def test_queued_state_visible() -> None:
     """并发槽不够时，后派的 worker 状态是 queued，并留事件（前端要显示排队数）。"""
@@ -153,7 +206,7 @@ def test_queued_state_visible() -> None:
 
     slow = [{"choices": [{"delta": {"content": "x"}}]} for _ in range(40)]
     slow.append({"choices": [{"delta": {}, "finish_reason": "stop"}]})
-    coder_turn = slow + tool_chunks([("report", {"summary": "子完成"})])
+    coder_turn = slow + tool_chunks([("report", {"verdict": "PASS", "summary": "子完成"})])
 
     responder = TemplateResponder(
         {
@@ -161,7 +214,7 @@ def test_queued_state_visible() -> None:
                 tool_chunks([("spawn", {"template": "coder", "task": "a", "wait": False}),
                              ("spawn", {"template": "coder", "task": "b", "wait": False})]),
                 tool_chunks([("wait_workers", {"timeout_seconds": 30})]),
-                tool_chunks([("report", {"summary": "根完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "根完成"})]),
             ],
             "coder": [coder_turn, coder_turn],
         }
@@ -174,6 +227,23 @@ def test_queued_state_visible() -> None:
     assert all("pending" in event for event in queued)
     assert all(event.get("max_concurrent") == 1 for event in queued)
 
+def test_image_context_cost_and_pruning() -> None:
+    """图片 base64 按固定成本计，紧凑时移除历史图片，不能把 base64 当文本。"""
+    from forchat.primitives.runtime_compact import _content_chars, _strip_images
+
+    image = {"type": "image_url", "image_url": {"url": "data:image/png;base64," + "A" * 2_000_000}}
+    messages = [
+        {"role": "user", "content": [{"type": "text", "text": "看截图"}, image]},
+        {"role": "assistant", "content": "收到"},
+        {"role": "user", "content": [{"type": "text", "text": "再看一张"}, image]},
+    ]
+    assert _content_chars(messages[0]["content"]) < 6000
+    removed = _strip_images(messages, keep_last=1)
+    assert removed == 1
+    assert isinstance(messages[0]["content"], str)
+    assert isinstance(messages[2]["content"], list)
+
+
 def test_compact_uses_llm_summary_when_available() -> None:
     """compact 默认走 LLM 摘要；摘要器失败时退回确定性摘要。"""
     import os
@@ -185,7 +255,7 @@ def test_compact_uses_llm_summary_when_available() -> None:
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
     turns = [tool_chunks([("read_state", {})]) for _ in range(20)]
-    turns.append(tool_chunks([("report", {"summary": "ok"})]))
+    turns.append(tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]))
     old = os.environ.get("FORCHAT_CONTEXT_MESSAGES")
     os.environ["FORCHAT_CONTEXT_MESSAGES"] = "10"
     try:
@@ -207,7 +277,7 @@ def test_compact_uses_llm_summary_when_available() -> None:
     assert compacted[0]["summary_source"] == "llm"
 
     turns2 = [tool_chunks([("read_state", {})]) for _ in range(20)]
-    turns2.append(tool_chunks([("report", {"summary": "ok"})]))
+    turns2.append(tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]))
     os.environ["FORCHAT_CONTEXT_MESSAGES"] = "10"
     try:
         fallback = Runtime(
@@ -237,7 +307,7 @@ def test_compact_archive_retention_configurable() -> None:
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
     turns = [tool_chunks([("read_state", {})]) for _ in range(24)]
-    turns.append(tool_chunks([("report", {"summary": "ok"})]))
+    turns.append(tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]))
     old_messages = os.environ.get("FORCHAT_CONTEXT_MESSAGES")
     old_keep = os.environ.get("FORCHAT_COMPACT_KEEP")
     os.environ["FORCHAT_CONTEXT_MESSAGES"] = "6"
@@ -285,7 +355,7 @@ def test_heartbeat_recorded_during_run() -> None:
     """正常跑一轮也会留下心跳，服务端据此判断卡死。"""
     workflow = WorkflowDef.load(MINIMAL)
     provider = FakeProvider(
-        TemplateResponder({"root": [tool_chunks([("report", {"summary": "ok"})])]})
+        TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})])]})
     )
     runtime = Runtime(workflow, provider, tmpdir())
     runtime.start("任务")
@@ -337,7 +407,8 @@ def main() -> int:
         ("看门狗自动停卡死", test_stuck_watchdog_auto_stops),
         ("thinking 日志默认关闭", test_thinking_logging_is_opt_in),
         ("资源余量可见", test_resources_visible_to_worker),
-        ("预算低时裁剪收紧", test_context_trim_tightens_when_budget_low),
+        ("全局预算不改变上下文裁剪", test_small_context_does_not_trim_when_run_budget_is_low),
+        ("压缩保留参考图和候选图", test_reference_survives_compaction_and_subsequent_candidates),
         ("排队状态可见", test_queued_state_visible),
     ]
     return run("原语资源/上下文自检", checks)

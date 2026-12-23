@@ -1,0 +1,37 @@
+{
+  "schema_version": "1",
+  "id": "minimal",
+  "name": "最小可运行 Workflow",
+  "version": "1.1.0",
+  "description": "ForChat 官方参考 workflow：root 派发 coder，coder 完成后触发 reviewer，最后由 root 汇总 report。",
+  "category": "official",
+  "tags": ["reference", "starter", "official"],
+  "author": "ForChat",
+  "license": "MIT",
+  "entry": "workflow.json",
+  "examples": ["example.input.json"],
+  "inputs": {
+    "goal": {
+      "type": "string",
+      "required": true,
+      "description": "这次执行要完成的目标",
+      "default": "把最小系统跑通：一个 coder 写一个 hello 函数，一个 reviewer 审查"
+    }
+  },
+  "outputs": {
+    "report": {
+      "type": "object",
+      "description": "root worker 的结构化交付报告"
+    },
+    "artifacts": {
+      "type": "array",
+      "description": "运行过程中写入的产物"
+    }
+  },
+  "triggers": ["manual"],
+  "permissions": ["filesystem"],
+  "checks": [
+    "python examples/workflows/minimal/acceptance.py",
+    "python -m forchat --check examples/workflows/minimal/workflow.json"
+  ]
+}

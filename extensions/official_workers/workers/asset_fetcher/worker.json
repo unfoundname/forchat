@@ -1,0 +1,22 @@
+{
+  "description": "按项目用途搜集获授权的素材，核对本地文件、来源和许可，分批交接可用原件。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "write_file",
+    "bash",
+    "web_fetch",
+    "web_search",
+    "read_image",
+    "write_plan",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

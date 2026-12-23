@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "id": "requirement-driven",
+  "name": "需求驱动开发",
+  "version": "5.8.1",
+  "entry": "workflow.json",
+  "description": "主控管理初始化、依赖和发布。各层按可独立验收的需求并行认领、自测与合并。主控核对功能、构建和验包，在独验通过后签发最终报告。",
+  "category": "development",
+  "inputs": {
+    "goal": {"type": "string", "required": true, "description": "用户想完成的目标、约束及可观察的验收结果"}
+  },
+  "permissions": ["filesystem", "process", "browser", "network"],
+  "checks": ["派工锁定本轮目标，关键路径合入后预检", "交付命令成功或已核对原始构建输入和产物", "有界面的交付需要实测交互、截图和读图", "整合后的候选经过独立复核"]
+}

@@ -1,10 +1,18 @@
-"""ForChat —— 一个最小的 agent 基座示例。
+"""ForChat application composition and compatibility with published examples."""
 
-分层：
-    client.py    模型客户端与配置
-    registry.py  工具注册 / schema 生成 / 统一执行
-    tools/       具体工具（放一个文件就自动注册）
-    skills/      技能加载器（skills/ 目录下的 SKILL.md）
-    agent.py     主循环：流式解析 + 工具回填
-"""
+from . import primitives
+
 __version__ = "0.1.0"
+
+
+def _legacy_workflow_export(name):
+    """Old clients imported the four high-level entry points from primitives."""
+    if name not in {"Runtime", "WorkflowDef", "WorkflowError", "WorkerTemplate"}:
+        raise AttributeError(name)
+    from . import workflows
+
+    return getattr(workflows, name)
+
+
+# Expose the previous names only on demand. Loading primitives never starts a workflow.
+primitives.__getattr__ = _legacy_workflow_export

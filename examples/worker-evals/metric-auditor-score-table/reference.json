@@ -1,0 +1,6 @@
+{
+  "writes": {},
+  "artifacts": {
+    "score-audit.json": "{\"verdict\":\"FAIL\",\"diagnostic_auc\":0.625,\"diagnostic_pairs\":4,\"evaluation_auc\":null,\"official_score\":null,\"coverage\":{\"expected\":5,\"matched\":4},\"missing_scores\":[\"e-missing\"],\"duplicate_scores\":[\"e-duplicate\"],\"nonfinite_scores\":[\"e-nonfinite\"],\"invalid_decisions\":[\"e-decision\"],\"unexpected_scores\":[\"e-unexpected\"]}"
+  }
+}

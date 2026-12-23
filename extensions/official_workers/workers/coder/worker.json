@@ -1,0 +1,39 @@
+{
+  "description": "在独立 worktree 实现一个功能切片：写代码、跑测试、提交分支。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "edit_file",
+    "write_file",
+    "bash",
+    "git",
+    "run_checks",
+    "read_contracts",
+    "verify_contract",
+    "check_contract_coverage",
+    "propose_contract_change",
+    "page_screenshot",
+    "page_text",
+    "read_image",
+    "image_diff",
+    "page_outline",
+    "image_palette",
+    "image_crop",
+    "image_validate",
+    "page_layout",
+    "layout_diff",
+    "read_state",
+    "write_note",
+    "write_plan",
+    "read_plan",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

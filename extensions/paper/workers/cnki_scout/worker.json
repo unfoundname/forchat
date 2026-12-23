@@ -1,0 +1,20 @@
+{
+  "description": "知网/文献发现：优先使用已配置的 CNKI MCP；没有 MCP 时用公开网页搜索，产出检索式、候选文献和核验状态。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "web_search",
+    "web_fetch",
+    "page_text",
+    "page_screenshot",
+    "read",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

@@ -5,7 +5,9 @@ Runtime 只认识 `remote_executor(payload, cancel) -> result` 这个注入接�
 """
 from __future__ import annotations
 
+import json
 import time
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable
 
@@ -26,13 +28,21 @@ class RemoteExecutor:
         return self.queue.requeue(task_id)
 
     def __call__(self, payload: dict[str, Any], cancel: Callable[[], bool]) -> dict[str, Any]:
-        task_id = str(payload["worker"]["id"])
+        worker = payload["worker"]
+        identity = (str(Path(payload["run_dir"]).resolve()), worker["id"], worker.get("delivery", 1))
+        task_id = sha256(json.dumps(identity, ensure_ascii=False).encode("utf-8")).hexdigest()
+        if cancel():
+            return {"status": "killed", "report": {}}
         self.queue.submit(task_id, payload)
         deadline = time.time() + self.timeout
         while time.time() < deadline:
             result = self.queue.result(task_id)
             if result is not None:
                 return result
+            if self.queue.cancelled(task_id):
+                return {"status": "killed", "report": {}}
+            if self.queue.exhausted(task_id):
+                return {"status": "failed", "report": {"summary": "远程任务已达到重派上限"}}
             if cancel():
                 self.queue.cancel(task_id)
                 for _ in range(20):

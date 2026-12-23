@@ -1,0 +1,4 @@
+{
+  "cart": "{customer}: {count} items",
+  "region": "Region {zone}"
+}

@@ -1,0 +1,20 @@
+{
+  "description": "引用与证据检查：核对文内引用、参考文献、DOI/年份/作者一致性，标出无证据断言。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "web_fetch",
+    "bash",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

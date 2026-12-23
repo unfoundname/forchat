@@ -1,0 +1,13 @@
+{
+  "manifest_version": "1",
+  "id": "browser",
+  "name": "ForChat Capture",
+  "version": "0.2.0",
+  "api_version": "1",
+  "description": "主动发送视频播放位置、图片、选中文字和页面信息。",
+  "capabilities": ["ingest"],
+  "triggers": ["image", "selection", "page", "text", "video"],
+  "permissions": ["browser", "network"],
+  "auth": { "mode": "token", "header": "X-ForChat-Token" },
+  "entry": "../../apps/browser-extension/manifest.json"
+}

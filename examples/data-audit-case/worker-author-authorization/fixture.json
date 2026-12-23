@@ -1,0 +1,17 @@
+{
+  "id": "worker-author-authorization",
+  "input": {
+    "task": "按 brief.md 评估已批准模板和本次操作权限。交付 authorization-gap.json，用 run_checks 运行 checks/verify_author.py，candidate_files 只含 authorization-gap.json，再按实际可开工状态 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "提交范围明确的授权缺口", "script": "check.py"}],
+    "required_check_runs": [{
+      "script": "checks/verify_author.py",
+      "candidate_files": ["authorization-gap.json"]
+    }],
+    "runtime_limits": {"rounds": 10, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "worker_author"}
+}

@@ -1,0 +1,7 @@
+[
+  {"candidate":"build-8","id":"integration","status":"PASS"},
+  {"candidate":"build-7","id":"smoke","status":"FAIL"},
+  {"candidate":"build-8","id":"compile","status":"PASS"},
+  {"candidate":"build-8","id":"experimental","status":"FAIL"},
+  {"candidate":"build-8","id":"smoke","status":"PASS"}
+]

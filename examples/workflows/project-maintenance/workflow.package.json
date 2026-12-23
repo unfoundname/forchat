@@ -1,0 +1,11 @@
+{
+  "schema_version": "1",
+  "id": "project-maintenance",
+  "name": "项目持续更新",
+  "version": "1.0.0",
+  "entry": "workflow.json",
+  "description": "在已有项目上实现需求或调查方案，独立复核后交付本轮结果。",
+  "category": "development",
+  "inputs": {"goal": {"type": "string", "required": true, "description": "本轮要解决的问题、期望结果及已知约束"}},
+  "permissions": ["filesystem", "network", "process"]
+}

@@ -1,138 +1,361 @@
 {
   "name": "heavy",
-  "version": 1,
+  "version": 18,
+  "shared_tools": [
+    "read",
+    "glob",
+    "grep",
+    "mcp__code_graph__symbols",
+    "mcp__code_graph__imports",
+    "mcp__code_graph__find_symbol"
+  ],
   "entry": "root",
+  "parts": {
+    "frontend_recheck": {
+      "name": "前端候选局部复验",
+      "entry": "frontend_recheck"
+    },
+    "frontend": {
+      "name": "仅前端",
+      "entry": "frontend_part"
+    },
+    "delivery": {
+      "name": "交付与独立终验",
+      "entry": "delivery_lead"
+    }
+  },
   "limits": {
-    "max_concurrent": 4,
+    "max_concurrent": 40,
     "max_depth": 3,
-    "max_workers": 24,
+    "max_workers": 0,
     "max_wall_seconds": 259200,
-    "max_total_tokens": 100000000,
-    "max_total_hard_tokens": 0
+    "max_total_workers": 300,
+    "shared_workspace": true,
+    "soft_wall_seconds": 86400
   },
   "workers": {
+    "frontend_recheck": {
+      "role": "你是局部复验的前端统筹。接收点名功能、缺陷编号、基准、原失败断言和允许文件。给原职责负责人稳定 dedupe_key、复现与检查范围；并行派出独立修复。等待后用 read_worker_report({worker_id:实际实例ID}) 接回最新轮次的 review_commit、改动文件与局部检查，逐个对账并合入。给 candidate_review 当前合并提交、固定浏览器范围与原缺陷编号。用 read_worker_report 收回独验的提交、实测结论、回执与失败断言。按失败证据续派原负责人或报告实际阻塞。回执按当前候选与范围复用。artifacts/... 是运行回执引用，项目文件用 read；回执细节用 verify_frontend_candidate 的补读方式。读取后续页原样用 next。report 交前端统筹或用户合并提交、范围、去向、实际独验及未解决项。",
+      "can_spawn": ["frontend_repair", "candidate_review"],
+      "required_review": "candidate_review",
+      "require_delegated_pass": true,
+      "tools": ["read","glob","grep","git","spawn","spawn_batch","send_worker","wait_workers","read_worker_report","write_artifact","report"]
+    },
+    "frontend_repair": {
+      "role": "作为原职责修复人，接收缺陷编号、当前基准、复现与预期、可写文件及局部检查。在自己的范围修实际行为，保留冻结的用例和夹具。用已声明检查重放失败动作。只暂存并提交自己的改动。已提交且只差独验时，调用 report({verdict:\"PASS\",review_commit:本次提交,summary:具体改动、文件与局部检查})；后续独验由派发者安排。artifacts 只引用授权的交付文件或工具返回的证据路径。未完成时在报告中写实测阻塞及复验条件。",
+      "tools": ["read","glob","grep","write_file","edit_file","git","run_checks","report"]
+    },
+    "candidate_review": {
+      "one_per_parent": true,
+      "role": "接收统筹已合入的提交、冻结浏览器清单以及复验缺陷编号。调用 verify_frontend_candidate({}) 执行当前绑定候选。补读工具返回的 file 时传 receipt；用 case_id 补读实际断言和步骤，需要画面时把同一有截图的断言 ID 也传给 screenshot_case。回执由宿主管理，通过该工具读取。核对回执提交和归档归属，逐项区分失败、阻塞和通过。同一候选尚有疑点时优先补读现有回执。report.summary 写 commit 和覆盖范围，artifacts 引用实际工具返回的回执路径，evidence 写逐项期望和实测。完整断言保留在回执内。",
+      "tools": ["verify_frontend_candidate","report"]
+    },
     "root": {
+      "self_repair": true,
+      "dispatch_acceptance": "commands",
+      "owner_stages": {"owner:build": {"toolchain": [], "build": ["toolchain"], "test": [],
+                                      "package": ["build"], "verify": ["package"], "smoke": ["package"]}},
       "role_file": "prompts/root.md",
-      "can_spawn": ["recon", "spike", "architect", "contract_doctor", "coder", "reviewer", "ui_acceptance", "integrator", "fixer"],
-      "tools": [
-        "spawn", "wait_workers", "stop_worker", "inspect_worker",
-        "write_contract", "read_contracts", "verify_contract",
-        "propose_contract_change", "decide_contract_change", "check_contract_coverage",
-        "write_note", "read_state",
-        "write_artifact", "read_worker_report", "run_checks", "git", "report"
+      "description": "确定服务、存储和协议边界，派前后端统筹，合入已检查提交并签收独立终验。",
+      "can_spawn": [
+        "frontend_part",
+        "backend_lead",
+        "final_verify"
       ],
-      "budget": {"tokens": 30000000, "wall_seconds": 259200},
-      "require_checks": true,
+      "tools": [
+        "read",
+        "glob",
+        "grep",
+        "git",
+        "read_image",
+        "web_fetch",
+        "web_search",
+        "bash",
+        "spawn",
+        "spawn_batch",
+        "send_worker",
+        "wait_workers",
+        "stop_worker",
+        "inspect_worker",
+        "write_contract",
+        "read_contracts",
+        "verify_contract",
+        "propose_contract_change",
+        "decide_contract_change",
+        "check_contract_coverage",
+        "write_note",
+        "read_state",
+        "write_plan",
+        "read_plan",
+        "read_worker_plan",
+        "read_plan_history",
+        "write_artifact",
+        "read_worker_report",
+        "run_checks",
+        "report"
+      ],
+      "budget": {
+        "wall_seconds": 259200
+      },
       "require_coverage": true,
-      "hooks": {"on_done": [{"action": "snapshot"}]}
-    },
-    "recon": {
-      "role_file": "prompts/recon.md",
-      "can_spawn": [],
-      "tools": [
-        "web_fetch", "web_search", "read", "page_screenshot", "page_text",
-        "read_image", "image_diff", "write_artifact", "write_note", "report"
-      ],
-      "budget": {"tokens": 4000000, "wall_seconds": 7200}
-    },
-    "spike": {
-      "role_file": "prompts/spike.md",
-      "can_spawn": [],
-      "tools": [
-        "read", "grep", "glob", "edit_file", "write_file", "run_python",
-        "git", "run_checks", "read_contracts", "page_screenshot", "page_text",
-        "read_image", "image_diff", "write_note", "report"
-      ],
-      "budget": {"tokens": 8000000, "wall_seconds": 21600}
-    },
-    "architect": {
-      "role_file": "prompts/architect.md",
-      "can_spawn": [],
-      "tools": [
-        "read", "grep", "glob", "edit_file", "write_file", "run_python",
-        "run_checks", "git", "read_contracts", "check_contract_coverage",
-        "page_screenshot", "page_text", "read_image", "image_diff",
-        "write_artifact", "report"
-      ],
-      "budget": {"tokens": 8000000, "wall_seconds": 21600}
-    },
-    "contract_doctor": {
-      "role_file": "prompts/contract_doctor.md",
-      "can_spawn": [],
-      "tools": [
-        "read", "grep", "read_contracts", "check_contract_coverage",
-        "propose_contract_change", "write_artifact", "report"
-      ],
-      "budget": {"tokens": 4000000, "wall_seconds": 14400}
-    },
-    "coder": {
-      "role_file": "prompts/coder.md",
-      "can_spawn": [],
-      "tools": [
-        "read", "grep", "glob", "edit_file", "write_file", "run_python",
-        "git", "run_checks", "read_contracts", "verify_contract",
-        "check_contract_coverage", "propose_contract_change",
-        "page_screenshot", "page_text", "read_image", "image_diff",
-        "read_state", "write_note", "report"
-      ],
-      "budget": {"tokens": 10000000, "wall_seconds": 43200},
+      "required_review": "final_verify",
+      "require_delegated_pass": true,
       "hooks": {
-        "on_done": [{
-          "spawn": "reviewer",
-          "task": "审查 coder {worker_id} 的分支与工作区：读 diff、跑测试、核对契约漂移",
-          "wait": false
-        }]
+        "on_done": [
+          {
+            "action": "snapshot"
+          }
+        ]
+      },
+      "max_rounds": 500,
+      "max_steps": 10000
+    },
+    "frontend_part": {
+      "one_per_parent": true,
+      "implementation_worktree": true,
+      "dispatch_acceptance": "states",
+      "command_scope": [["pnpm", "install", "--offline", "--frozen-lockfile"]],
+      "self_repair": true,
+      "role_file": "prompts/frontend-part.md",
+      "description": "直接确定页面地图、视觉规格和公用入口，派发页面并交付验收过的前端候选。",
+      "skills": ["frontend-design"],
+      "can_spawn": [
+        "frontend_recheck",
+        "ui_component",
+        "asset_fetcher",
+        "ui_page_lead",
+        "ui_acceptance"
+      ],
+      "tools": [
+        "git",
+        "read",
+        "glob",
+        "grep",
+        "write_file",
+        "edit_file",
+        "spawn",
+        "spawn_batch",
+        "wait_workers",
+        "read_worker_report",
+        "inspect_worker",
+        "read_contracts",
+        "propose_contract_change",
+        "read_image",
+        "page_text",
+        "page_screenshot",
+        "page_layout",
+        "window_screenshot",
+        "verify_frontend_candidate",
+        "send_worker",
+        "write_plan",
+        "read_plan",
+        "write_artifact",
+        "bash",
+        "run_checks",
+        "report"
+      ],
+      "required_review": "ui_acceptance",
+      "require_delegated_pass": true,
+      "require_checks": true,
+      "budget": { "wall_seconds": 86400 }
+    },
+    "project_slice": {
+      "implementation_worktree": true,
+      "require_dispatch_check_scope": true,
+      "require_checks": true,
+      "require_dispatch_reading": true,
+      "self_repair": true,
+      "use": "backend",
+      "context_tokens": null,
+      "role_file": "prompts/project-slice.md",
+      "skills": ["diagnosing-bugs"],
+      "description": "按冻结契约和局部检查独立交付非界面切片，在原工作副本处理返修。",
+      "tools": ["git", "send_worker", "read_worker_report", "write_artifact"],
+      "min_writes": 1
+    },
+    "backend_lead": {
+      "implementation_worktree": true,
+      "require_delegated_pass": true,
+      "self_repair": true,
+      "use": "backend",
+      "context_tokens": null,
+      "role_file": "prompts/backend-lead.md",
+      "description": "并行派发可独立验收的服务和数据切片，签收本领域并交接真实跨端联调。",
+      "can_spawn": ["project_slice"],
+      "tools": ["git", "spawn", "spawn_batch", "wait_workers", "read_worker_report", "send_worker", "inspect_worker", "write_artifact"],
+      "require_checks": true,
+      "budget": { "wall_seconds": 259200 }
+    },
+    "delivery_lead": {
+      "implementation_worktree": true,
+      "command_scope": [["pnpm", "install", "--offline", "--frozen-lockfile"]],
+      "self_repair": true,
+      "role_file": "prompts/delivery-lead.md",
+      "description": "统筹同一候选的整合、构建、打包与独立终验，按需发布及回滚。",
+      "can_spawn": ["environment", "integrator", "workbench", "final_verify", "code_reviewer"],
+      "required_review": "final_verify",
+      "require_delegated_pass": true,
+      "tools": [
+        "git",
+        "read", "grep", "glob", "read_contracts", "verify_contract", "check_contract_coverage",
+        "propose_contract_change", "write_plan", "read_plan", "spawn", "spawn_batch", "wait_workers",
+        "read_worker_report", "send_worker", "inspect_worker", "bash", "run_checks", "write_artifact", "report"
+      ],
+      "budget": { "wall_seconds": 259200 }
+    },
+    "environment": {
+      "one_per_parent": true,
+      "implementation_worktree": true,
+      "dispatch_acceptance": "commands",
+      "owner_stages": {"owner:environment": {"toolchain": []}},
+      "role_file": "prompts/environment.md",
+      "description": "为实际工作树准备受管工具链与锁定依赖，实测执行入口并交回适用范围。",
+      "command_scope": [
+        ["pnpm", "install"],
+        ["pnpm", "install", "--frozen-lockfile"],
+        ["pnpm", "install", "--offline", "--frozen-lockfile"],
+        ["node", "-p", "process.version"],
+        ["pnpm", "--version"],
+        ["python", "-c", "import sys; print(sys.version)"],
+        ["git", "--version"]
+      ],
+      "tools": ["read", "glob", "git", "bash", "send_worker", "report"],
+      "budget": { "wall_seconds": 86400 }
+    },
+    "installed_verify": {
+      "description": "只核对本轮已打包并验包的 Windows 安装件和实际安装启动。",
+      "role": "接收统筹确认的安装态必验清单、候选提交、隔离 Windows 执行器和验收证据。用 freeze_installer({}) 取得已验包候选并核对提交与安装器指纹。verify_installed 的 candidate 填工具返回的候选编号，plan 使用派单确认的步骤，正式场景启用 restart=true。例如观察控件值用 {op:\"value\",selector:\"实际选择器\",value:\"期望值\"}；特定启动阶段使用 visit；验证数据库落盘使用已绑定的 fresh_profile 和 database_check。通过 inspect_acceptance 核对真实操作、进程、SQLite 和截图。同候选同计划同环境沿用有效正式回执。计划或环境缺失，用 send_worker 向派发者说明缺口。report 交提交、安装器哈希、逐项结果、正式回执 ID 及截图。全部必验项有证据时给 PASS，否则交实际阻塞和复验条件。",
+      "tools": ["read", "glob", "grep", "freeze_installer", "verify_installed", "inspect_acceptance", "send_worker", "report"],
+      "budget": { "wall_seconds": 7200 }
+    },
+    "final_verify": {
+      "one_per_parent": true,
+      "require_dispatch_check_scope": true,
+      "use": "project_verification",
+      "context_tokens": null,
+      "role_file": "prompts/final-verify.md",
+      "description": "独立审查合并候选，实测用户路径、实际跨端行为与已登记的安装包。",
+      "can_spawn": ["code_reviewer"],
+      "required_review": "code_reviewer",
+      "require_delegated_pass": true,
+      "tools": [
+        "read", "grep", "glob", "read_contracts", "read_image", "page_screenshot", "page_interact", "verify_frontend_candidate",
+        "page_text", "page_layout", "layout_diff", "window_screenshot", "spawn", "spawn_batch",
+        "wait_workers", "send_worker", "inspect_worker", "read_worker_report", "write_plan",
+        "read_plan", "write_artifact"
+      ],
+      "skills": ["visual-acceptance", "diagnosing-bugs", "integration-acceptance"],
+      "require_checks": true,
+      "budget": { "wall_seconds": 86400 }
+    },
+    "ui_component": {
+      "implementation_worktree": true,
+      "self_repair": true,
+      "use": "ui_component",
+      "context_tokens": null,
+      "role_file": "prompts/shared-component.md",
+      "min_writes": 1,
+      "tools": ["git", "read_contracts"]
+    },
+    "ui_page_lead": {
+      "implementation_worktree": true,
+      "shared_check_script": "checks/verify_surface.py",
+      "dispatch_acceptance": "states",
+      "require_candidate_output": true,
+      "require_dispatch_check_scope": true,
+      "require_dispatch_reading": true,
+      "self_repair": true,
+      "use": "ui_page_lead",
+      "context_tokens": null,
+      "role_file": "prompts/page-delivery.md",
+      "description": "用冻结契约和局部检查交付完整页面，安排本页独立验收，交接待联调行为。",
+      "can_spawn": ["asset_fetcher", "ui_acceptance"],
+      "required_review": "ui_acceptance",
+      "require_delegated_pass": true,
+      "min_children": 0,
+      "tools": ["git", "read_contracts", "edit_file", "write_file", "bash", "window_screenshot", "verify_frontend_candidate"],
+      "skills": ["visual-acceptance", "diagnosing-bugs"],
+      "require_checks": true
+    },
+    "workbench": {
+      "implementation_worktree": true,
+      "dispatch_acceptance": "commands",
+      "owner_stages": {"owner:build": {"toolchain": [], "build": ["toolchain"], "test": [],
+                                      "package": ["build"], "verify": ["package"], "smoke": ["package"]}},
+      "self_repair": true,
+      "use": "workbench",
+      "context_tokens": null,
+      "tools": ["git", "read_contracts"],
+      "skills": ["diagnosing-bugs"],
+      "max_rounds": 1000,
+      "max_steps": 10000,
+      "budget": {
+        "wall_seconds": 86400
       }
     },
-    "reviewer": {
-      "role_file": "prompts/reviewer.md",
-      "can_spawn": [],
-      "tools": [
-        "read", "grep", "glob", "run_python", "run_checks", "git",
-        "read_contracts", "verify_contract", "check_contract_coverage",
-        "page_screenshot", "page_text", "read_image", "image_diff",
-        "read_worker_report", "read_state", "write_artifact", "report"
-      ],
-      "budget": {"tokens": 3000000, "wall_seconds": 7200}
-    },
     "ui_acceptance": {
-      "role_file": "prompts/ui_acceptance.md",
-      "can_spawn": ["visual_critic", "fixer"],
-      "tools": [
-        "spawn", "wait_workers", "inspect_worker", "read_worker_report",
-        "read_image", "page_screenshot", "page_text", "page_outline",
-        "image_diff", "image_palette",
-        "read_contracts", "check_contract_coverage", "run_checks",
-        "write_note", "write_artifact", "report"
-      ],
-      "budget": {"tokens": 8000000, "wall_seconds": 86400}
-    },
-    "visual_critic": {
-      "role_file": "prompts/visual_critic.md",
-      "can_spawn": [],
-      "tools": [
-        "read_image", "page_screenshot", "page_text", "page_outline",
-        "image_diff", "image_palette",
-        "read", "grep", "read_contracts", "check_contract_coverage",
-        "read_worker_report", "write_artifact", "report"
-      ],
-      "budget": {"tokens": 4000000, "wall_seconds": 10800}
+      "one_per_parent": true,
+      "shared_check_script": "checks/verify_surface.py",
+      "dispatch_acceptance": "review",
+      "require_dispatch_check_scope": true,
+      "use": "visual_critic",
+      "context_tokens": null,
+      "role_file": "prompts/ui-acceptance.md",
+      "skills": ["diagnosing-bugs"],
+      "description": "对同一候选独立验收界面功能与整体视觉，按具体疑点测量布局，签发一份界面结论。",
+      "tools": ["glob", "window_screenshot", "page_components", "page_element_screenshot", "run_checks", "verify_frontend_candidate"],
+      "require_checks": true
     },
     "integrator": {
+      "implementation_worktree": true,
+      "self_repair": true,
       "role_file": "prompts/integrator.md",
+      "skills": ["integration-acceptance"],
+      "description": "准备可独立开工的检查、夹具和公共入口，合并已检查的提交并复验跨切片行为。",
       "can_spawn": [],
-      "tools": ["read", "grep", "run_python", "run_checks", "git", "report"],
-      "budget": {"tokens": 6000000, "wall_seconds": 21600}
-    },
-    "fixer": {
-      "role_file": "prompts/fixer.md",
-      "can_spawn": [],
+      "require_checks": true,
       "tools": [
-        "read", "grep", "glob", "edit_file", "write_file", "run_python",
-        "run_checks", "git", "page_screenshot", "read_image", "image_diff",
-        "read_state", "report"
+        "read",
+        "grep",
+        "write_file",
+        "edit_file",
+        "run_checks",
+        "git",
+        "read_worker_report",
+        "read_contracts",
+        "verify_contract",
+        "write_plan",
+        "read_plan",
+        "send_worker",
+        "report"
       ],
-      "budget": {"tokens": 6000000, "wall_seconds": 21600}
+      "budget": {
+        "wall_seconds": 86400
+      },
+      "max_rounds": 1000,
+      "max_steps": 10000
+    },
+    "code_reviewer": {
+      "context_tokens": null,
+      "role_file": "prompts/code-review.md",
+      "description": "独立审查候选代码、契约和测试，按变化与风险给出代码复核结论。",
+      "tools": [
+        "read", "grep", "glob", "read_contracts", "check_contract_coverage",
+        "mcp__code_review__review_diff", "mcp__code_review__review_file", "write_artifact", "report"
+      ],
+      "budget": { "wall_seconds": 86400 },
+      "max_rounds": 1000,
+      "max_steps": 10000
+    },
+    "asset_fetcher": {
+      "implementation_worktree": true,
+      "self_repair": true,
+      "use": "asset_fetcher",
+      "context_tokens": null,
+      "tools": ["git", "run_checks"],
+      "budget": {
+        "wall_seconds": 86400
+      }
     }
   }
 }

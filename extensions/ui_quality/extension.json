@@ -1,0 +1,8 @@
+{
+  "id": "ui-quality",
+  "name": "UI Quality",
+  "version": "0.1.0",
+  "official": true,
+  "description": "细小布局/组件级视觉检查 worker；不用整页大图代替局部测量。",
+  "workers": ["layout_inspector"]
+}

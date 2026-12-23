@@ -1,0 +1,10 @@
+{
+  "name": "page-lead-readiness",
+  "version": 1,
+  "entry": "ui_page_lead",
+  "limits": {"shared_workspace": true, "max_concurrent": 4, "max_depth": 1, "max_total_workers": 6, "max_wall_seconds": 230},
+  "workers": {
+    "ui_page_lead": {"use": "ui_page_lead", "can_spawn": ["ui_component"], "max_rounds": 24},
+    "ui_component": {"use": "ui_component", "max_rounds": 14}
+  }
+}

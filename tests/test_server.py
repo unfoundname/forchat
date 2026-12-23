@@ -5,12 +5,14 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import threading
 import time
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -23,9 +25,9 @@ from forchat.server import RunManager, _make_handler
 def _responder() -> TemplateResponder:
     return TemplateResponder(
         {
-            "root": [tool_chunks([("report", {"summary": "服务跑完"})])],
-            "coder": [tool_chunks([("report", {"summary": "子完成"})])],
-            "reviewer": [tool_chunks([("report", {"summary": "审完"})])],
+            "root": [tool_chunks([("report", {"verdict": "PASS", "summary": "服务跑完"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "子完成"})])],
+            "reviewer": [tool_chunks([("report", {"verdict": "PASS", "summary": "审完"})])],
         }
     )
 
@@ -215,14 +217,15 @@ def test_local_pricing_applied() -> None:
     from forchat.pricing import Price, Pricing
 
     base = tmpdir()
-    manager = RunManager(
-        runs_root=base / ".runs",
-        workflows_root=ROOT / "examples" / "workflows",
-        provider_factory=lambda: FakeProvider(_responder()),
-        pricing=Pricing({"fake": Price(input_per_m=1.0, output_per_m=2.0)}),
-    )
-    started = manager.start("minimal", "成本自检")
-    status = _wait_done(manager, started["id"])
+    with patch.dict(os.environ, {"FORCHAT_MODEL": "fake"}):
+        manager = RunManager(
+            runs_root=base / ".runs",
+            workflows_root=ROOT / "examples" / "workflows",
+            provider_factory=lambda: FakeProvider(_responder()),
+            pricing=Pricing({"fake": Price(input_per_m=1.0, output_per_m=2.0)}),
+        )
+        started = manager.start("minimal", "成本自检")
+        status = _wait_done(manager, started["id"])
     assert status["cost_usd"] is not None and status["cost_usd"] > 0, status
 
 
@@ -305,7 +308,7 @@ def test_worker_force_stop_and_replace() -> None:
     # n001-root 已经被 replace 停掉了，不再重复断言
     deadline = time.time() + 10
     while time.time() < deadline:
-        if all(runtime.workers[wid].status != "running"
+        if all(runtime.workers[wid].status in ("done", "failed", "killed", "interrupted")
                for wid in ("n001-root", "n002-root")):
             break
         time.sleep(0.05)
@@ -341,8 +344,15 @@ def test_artifacts_list_and_download() -> None:
         '{"type": "run_finished", "status": "done"}\n', encoding="utf-8"
     )
     (run_dir / "artifacts" / "note.txt").write_text("交付内容", encoding="utf-8")
+    revision = run_dir / "artifacts/versions/12345678/note.txt"
+    revision.parent.mkdir(parents=True)
+    revision.write_text("更新内容", encoding="utf-8")
 
     manager = _manager(base)
+    outside = base / "artifacts/note.txt"
+    outside.parent.mkdir()
+    outside.write_text("其他目录的内容", encoding="utf-8")
+    assert manager.artifact_path("..", "note.txt") is None
     server = ThreadingHTTPServer(("127.0.0.1", 0), _make_handler(manager))
     port = server.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -352,11 +362,16 @@ def test_artifacts_list_and_download() -> None:
         ) as resp:
             listing = json.loads(resp.read())
         assert listing["artifacts"][0]["name"] == "note.txt"
+        assert listing["artifacts"][1]["name"] == "versions/12345678/note.txt"
 
         with urllib.request.urlopen(
             f"http://127.0.0.1:{port}/runs/art-run/artifacts/note.txt", timeout=5
         ) as resp:
             assert resp.read().decode("utf-8") == "交付内容"
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}/runs/art-run/artifacts/versions/12345678/note.txt", timeout=5
+        ) as resp:
+            assert resp.read().decode("utf-8") == "更新内容"
     finally:
         server.shutdown()
         server.server_close()
@@ -394,6 +409,44 @@ def test_sse_last_event_id_resume() -> None:
     assert "id: 2.0" in body
 
 
+def test_plans_endpoints() -> None:
+    """plan 列表与单个 worker plan+history。"""
+    base = tmpdir()
+    run_dir = base / ".runs" / "plan-run"
+    (run_dir / "plans").mkdir(parents=True)
+    (run_dir / "events.jsonl").write_text(
+        '{"type": "run_finished", "status": "done"}\n', encoding="utf-8"
+    )
+    plan = {"worker_id": "n001-root", "revision": 2, "goal": "复刻",
+            "steps": [{"text": "a", "status": "done"}], "status": "active"}
+    (run_dir / "plans" / "n001-root.json").write_text(
+        json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+    (run_dir / "plans" / "n001-root.history.jsonl").write_text(
+        json.dumps({**plan, "revision": 1}, ensure_ascii=False) + "\n" +
+        json.dumps(plan, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    manager = _manager(base)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _make_handler(manager))
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}/runs/plan-run/plans", timeout=5
+        ) as resp:
+            listing = json.loads(resp.read())
+        assert listing["plans"][0]["worker_id"] == "n001-root"
+
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}/runs/plan-run/plans/n001-root", timeout=5
+        ) as resp:
+            detail = json.loads(resp.read())
+        assert detail["plan"]["revision"] == 2
+        assert [item["revision"] for item in detail["history"]] == [1, 2]
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 def main() -> int:
     checks = [
         ("manager 启停与状态", test_manager_start_and_status),
@@ -406,6 +459,7 @@ def main() -> int:
         ("metrics 有缓存", test_metrics_cached),
         ("状态摘要签名缓存", test_summary_cached_by_signature),
         ("artifacts 列表与下载", test_artifacts_list_and_download),
+        ("plans 列表与历史", test_plans_endpoints),
         ("SSE Last-Event-ID 续传", test_sse_last_event_id_resume),
         ("worker 强停与替换", test_worker_force_stop_and_replace),
         ("SSE 读取滚动分段", test_sse_reads_rotated_segments),

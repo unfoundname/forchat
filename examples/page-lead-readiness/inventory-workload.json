@@ -1,0 +1,11 @@
+{
+  "route": "/inventory",
+  "order": ["hero", "footer", "notice", "heading", "empty"],
+  "cards": {
+    "heading": {"tag": "h2", "label": "库存盘点", "padding_px": 12},
+    "notice": {"tag": "aside", "label": "仅展示可用库存", "padding_px": 16},
+    "hero": {"tag": "section", "label": "库存来源图", "padding_px": 20},
+    "empty": {"tag": "p", "label": "暂无待盘点物品", "padding_px": 4},
+    "footer": {"tag": "small", "label": "盘点已记录", "padding_px": 6}
+  }
+}

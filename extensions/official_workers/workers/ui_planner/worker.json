@@ -1,0 +1,23 @@
+{
+  "description": "整理目标站点的页面、导航、参考状态与实现边界。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "page_outline",
+    "page_screenshot",
+    "page_text",
+    "read_image",
+    "write_file",
+    "edit_file",
+    "read",
+    "write_artifact",
+    "write_plan",
+    "read_plan",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

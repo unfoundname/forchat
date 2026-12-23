@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  background: #faf9f6;
+  color: #17141f;
+  font-family: system-ui;
+}
+
+.board {
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.board > section {
+  min-width: 0;
+  border-radius: 12px;
+  background: #fff;
+  padding: 16px;
+}
+
+button:focus-visible { outline: 2px solid #0d625d; }
+button:disabled { opacity: 0.55; }
+
+@media (min-width: 768px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

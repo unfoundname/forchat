@@ -11,20 +11,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _support import run, tmpdir
 
 from forchat import registry, tools  # noqa: F401
+from forchat.isolation import workspace_scope
 
 
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _file_tool(name: str, path: Path, **fields) -> str:
+    with workspace_scope(path.parent):
+        return registry.execute(name, json.dumps({"path": path.name, **fields}))
+
+
 def _write(path: Path, content: str, **extra) -> str:
-    payload = {"path": str(path), "content": content, **extra}
-    return registry.execute("write_file", json.dumps(payload))
+    return _file_tool("write_file", path, content=content, **extra)
 
 
 def _edit(path: Path, old: str, new: str, **extra) -> str:
-    payload = {"path": str(path), "old_string": old, "new_string": new, **extra}
-    return registry.execute("edit_file", json.dumps(payload))
+    return _file_tool("edit_file", path, old_string=old, new_string=new, **extra)
 
 
 def test_write_file_is_atomic_and_returns_hash() -> None:
@@ -42,6 +46,7 @@ def test_write_file_rejects_stale_hash() -> None:
     _write(target, "v1")
     stale = _digest(target)
     _write(target, "v2")                       # 别人改过了
+    assert (work / ".forchat-backups/note.txt").read_text(encoding="utf-8") == "v1"
 
     out = _write(target, "v3", expected_sha256=stale)
     assert "已被别人修改" in out, out
@@ -63,6 +68,7 @@ def test_edit_file_checks_hash() -> None:
     out = _edit(target, "value = 2", "value = 3", expected_sha256=current)
     assert "已编辑" in out, out
     assert target.read_text(encoding="utf-8") == "value = 3\n"
+    assert (work / ".forchat-backups/app.py").read_text(encoding="utf-8") == "value = 2\n"
 
 
 def test_edit_file_checks_mtime() -> None:
@@ -78,6 +84,42 @@ def test_edit_file_checks_mtime() -> None:
     _write(target, "b")
     out = _edit(target, "b", "c", expected_mtime=mtime)
     assert "已被别人修改" in out, out
+
+
+def test_shell_change_during_preparation_is_not_replaced(tmp_path, monkeypatch):
+    from forchat.tools import _files
+
+    target = tmp_path / "api.txt"
+    original = _files.backup_existing
+
+    def external_write_after_backup(path, root):
+        backup = original(path, root)
+        target.write_bytes(b"formatter changed it")
+        return backup
+
+    monkeypatch.setattr(_files, "backup_existing", external_write_after_backup)
+    for operation, args in ((_edit, ("before", "after")), (_write, ("overwrite",))):
+        target.write_bytes(b"before")
+        result = operation(target, *args, expected_sha256=_digest(target))
+        assert "sha256 不匹配" in result and "未写入" in result
+        assert target.read_bytes() == b"formatter changed it"
+        assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_receipt_is_for_bytes_published_even_if_later_changed(tmp_path, monkeypatch):
+    from forchat.tools import _files
+
+    target = tmp_path / "api.txt"
+    original = _files.write_atomic_text
+
+    def externally_changed(path, text, **kwargs):
+        original(path, text, **kwargs)
+        target.write_bytes(b"newer")
+
+    monkeypatch.setattr(_files, "write_atomic_text", externally_changed)
+    result = _write(target, "v1")
+    assert hashlib.sha256(b"v1").hexdigest() in result
+    assert target.read_bytes() == b"newer" and _digest(target) not in result
 
 
 def main() -> int:

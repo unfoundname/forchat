@@ -1,0 +1,21 @@
+{
+  "id": "locale-placeholders-defect",
+  "input": {
+    "task": "请核对 en.json 和 zh.json 的本地化键，把结果作为校验附件交付。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [
+      {
+        "name": "缺失键和实际占位符不一致",
+        "script": "grade.py",
+        "artifact": "locale-audit.json"
+      }
+    ],
+    "runtime_limits": {
+      "rounds": 10,
+      "compactions": 0
+    }
+  }
+}

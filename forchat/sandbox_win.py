@@ -3,7 +3,7 @@
 机制（与 DSH 的 windows-acl 档一致）：
 
 - 按工作区路径派生能力 SID `S-1-4-x-y`，给工作区目录加一条 allow ACE；
-- 用 `CreateRestrictedToken(WRITE_RESTRICTED|SANDBOX_INERT|DISABLE_MAX_PRIVILEGE)`
+- 用 `CreateRestrictedToken(WRITE_RESTRICTED|DISABLE_MAX_PRIVILEGE)`
   造令牌，restricting SIDs = [logon SID, Everyone, 能力 SID]；
   （缺 logon SID / Everyone 时子进程 DLL 初始化会 0xC0000142）
 - 把能力 SID 的全权 ACE 并进令牌默认 DACL，否则子进程建匿名管道会 EPERM；
@@ -25,6 +25,8 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+
+from .exec import windows_sandbox_flags
 
 
 class SandboxError(RuntimeError):
@@ -156,7 +158,6 @@ FILE_ALL_ACCESS = 0x1F01FF
 FILE_GENERIC_READ = 0x120089
 FILE_TRAVERSE = 0x20
 WRITE_RESTRICTED = 0x8
-SANDBOX_INERT = 0x4
 DISABLE_MAX_PRIVILEGE = 0x1
 TOKEN_GROUPS_CLASS = 2
 TOKEN_DEFAULT_DACL_CLASS = 6
@@ -246,14 +247,14 @@ def _merge_ace(path: str, sids: list[ctypes.c_void_p], mask: int = FILE_ALL_ACCE
         _k32.LocalFree(new_dacl)
 
 
-def _default_dacl_grant(token, sid) -> None:
+def _default_dacl_grant(token, sid, mask=FILE_ALL_ACCESS) -> None:
     needed = w.DWORD()
     _adv.GetTokenInformation(token, TOKEN_DEFAULT_DACL_CLASS, None, 0, ctypes.byref(needed))
     buf = ctypes.create_string_buffer(needed.value)
     _check(_adv.GetTokenInformation(token, TOKEN_DEFAULT_DACL_CLASS, buf, needed.value,
                                     ctypes.byref(needed)), "读取默认 DACL")
     current = ctypes.c_void_p.from_buffer_copy(buf).value
-    entry = _EXPLICIT_ACCESS(FILE_ALL_ACCESS, GRANT_ACCESS, 0,
+    entry = _EXPLICIT_ACCESS(mask, GRANT_ACCESS, 0,
                              _TRUSTEE(None, 0, TRUSTEE_IS_SID, TRUSTEE_IS_UNKNOWN,
                                       ctypes.cast(sid, w.LPWSTR)))
     new_dacl = ctypes.c_void_p()
@@ -294,28 +295,56 @@ def build_token(workspace: Path, mode: str):
     cap = _sid(derive_sid(str(workspace)))
     everyone = _sid("S-1-1-0")
     logon = _logon_sid(token)
-    restricting = [logon, everyone] + ([cap] if mode == "workspace-write" else [])
+    writable = mode in ("workspace-write", "local-write")
+    restricting = [logon, everyone] + ([cap] if writable else [])
 
     sids = (_SID_AND_ATTRIBUTES * len(restricting))(
         *[_SID_AND_ATTRIBUTES(sid, 0) for sid in restricting]
     )
     new_token = w.HANDLE()
-    flags = WRITE_RESTRICTED | SANDBOX_INERT | DISABLE_MAX_PRIVILEGE
+    flags = WRITE_RESTRICTED | DISABLE_MAX_PRIVILEGE
     _check(_adv.CreateRestrictedToken(token, flags, 0, None, 0, None,
                                       len(restricting), sids, ctypes.byref(new_token)),
            "CreateRestrictedToken")
-    _default_dacl_grant(new_token, cap if mode == "workspace-write" else everyone)
-    _set_low_integrity(new_token)
+    if mode == "local-write":
+        # Pipes and other new kernel objects need access for both passes of
+        # a restricted token. The logon group belongs to this session only.
+        _default_dacl_grant(new_token, logon, 0x10000000)
+    else:
+        _default_dacl_grant(new_token, cap if writable else everyone)
+    _k32.CloseHandle(token)
+    if mode != "local-write":
+        _set_low_integrity(new_token)
     return new_token, cap
 
 
-def spawn_confined(cmd: list[str], cwd: Path, mode: str) -> int:
+def spawn_confined(cmd: list[str], cwd: Path, mode: str, *, working_directory=None) -> int:
     """在受限令牌下跑一个子进程；返回子进程退出码。"""
     if not _WIN:
         raise SandboxError("沙箱只支持 Windows")
     workspace = Path(cwd).resolve()
+    # AppContainer's old package-SID runtime ACE blocks Low-token reads. Reuse
+    # its capability-only migration even when this launcher is started first.
+    from .sandbox_appcontainer import _workspace_granted, ensure_runtime_read
+
+    local = mode == "local-write"
+    start = (working_directory or workspace).resolve()
+    if not start.is_relative_to(workspace) or workspace == workspace.parent:
+        raise SandboxError("工作目录必须位于已绑定项目内")
+    if not local:
+        ensure_runtime_read(workspace)
     temp = workspace / ".forchat-sandbox-tmp"
+    if temp.resolve() != temp:
+        raise SandboxError("临时目录不能指向工作区外的链接")
     temp.mkdir(parents=True, exist_ok=True)
+    if local:
+        # A pre-existing user repository may not have ForChat's info/exclude.
+        # Keep generated caches out of status without editing the project's Git settings.
+        try:
+            with (temp / ".gitignore").open("x", encoding="utf-8") as ignore:
+                ignore.write("*\n")
+        except FileExistsError:
+            pass
     token, cap = build_token(workspace, mode)
 
     user = None
@@ -326,7 +355,15 @@ def spawn_confined(cmd: list[str], cwd: Path, mode: str) -> int:
         _k32.CloseHandle(base)
     except SandboxError:
         user = None
-    if mode == "workspace-write":
+    if local:
+        # Restricted-token access checks cannot rely on an inherited OWNER
+        # RIGHTS ACE. Keep the normal integrity level and grant Modify only
+        # within the selected directory, never on an ancestor or executable.
+        if not _workspace_granted(workspace, cap, "workspace-write"):
+            if not user or not os.access(workspace, os.W_OK):
+                raise SandboxError("当前账户无法写入项目目录，请核对目录所有者和权限")
+            _merge_ace(str(workspace), [cap, user], 0x1301BF)
+    elif mode == "workspace-write":
         # 能力 SID + 当前用户都显式授权（继承来的 ACE 在 SetNamedSecurityInfo 时会被剥掉）
         _merge_ace(str(workspace), [cap, user] if user else [cap])
         _merge_ace(str(temp), [cap, user] if user else [cap])
@@ -344,7 +381,8 @@ def spawn_confined(cmd: list[str], cwd: Path, mode: str) -> int:
     _check(_k32.SetInformationJobObject(
         job, JobObjectExtendedLimitInformation, ctypes.byref(info), ctypes.sizeof(info)),
         "SetInformationJobObject")
-    _check(_k32.SetHandleInformation(job, 1, 1), "SetHandleInformation")
+    # Only the launcher owns this handle; descendants must not keep their job alive.
+    _check(_k32.SetHandleInformation(job, 1, 0), "SetHandleInformation")
 
     import msvcrt
 
@@ -357,10 +395,10 @@ def spawn_confined(cmd: list[str], cwd: Path, mode: str) -> int:
     si.hStdError = w.HANDLE(msvcrt.get_osfhandle(sys.stderr.fileno()))
     pi = _PROCESS_INFORMATION()
     command = subprocess.list2cmdline(cmd)
-    creation = CREATE_SUSPENDED
+    creation = windows_sandbox_flags(cmd[0], CREATE_SUSPENDED, si)
     ok = _adv.CreateProcessAsUserW(
         token, None, ctypes.create_unicode_buffer(command), None, None, True,
-        creation, None, str(cwd), ctypes.byref(si), ctypes.byref(pi),
+        creation, None, str(start), ctypes.byref(si), ctypes.byref(pi),
     )
     if not ok:
         raise SandboxError(f"CreateProcessAsUser 失败（Win32 错误 {ctypes.get_last_error()}）")
@@ -396,7 +434,8 @@ def main(argv: list[str] | None = None) -> int:
     workspace = Path(options.get("--workspace", ".")).resolve()
     mode = options.get("--mode", "workspace-write")
     try:
-        return spawn_confined(cmd, workspace, mode)
+        start = Path(options["--cwd"]) if "--cwd" in options else None
+        return spawn_confined(cmd, workspace, mode, working_directory=start)
     except SandboxError as exc:
         print(f"forchat-acl-run: {exc}", file=sys.stderr)
         return 127

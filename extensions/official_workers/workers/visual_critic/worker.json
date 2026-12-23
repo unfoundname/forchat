@@ -1,0 +1,37 @@
+{
+  "description": "以独立截图和可复现步骤核对整页布局与交互，指出影响使用的具体缺陷。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read_image",
+    "page_screenshot",
+    "page_text",
+    "page_outline",
+    "page_interact",
+    "image_diff",
+    "image_palette",
+    "image_crop",
+    "image_montage",
+    "image_validate",
+    "page_layout",
+    "layout_diff",
+    "read",
+    "grep",
+    "read_contracts",
+    "check_contract_coverage",
+    "read_worker_report",
+    "read_worker_plan",
+    "write_plan",
+    "read_plan",
+    "write_artifact",
+    "report"
+  ],
+  "skills": [
+    "visual-acceptance"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

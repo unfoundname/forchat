@@ -1,0 +1,73 @@
+{
+  "outputs": [
+    "index.html",
+    "catalog.js",
+    "app.js"
+  ],
+  "acceptance": {
+    "checks": [
+      {
+        "name": "桌面和手机浏览器验收",
+        "script": "browser_acceptance.py"
+      }
+    ],
+    "timeout_seconds": 60,
+    "baseline_files": [
+      "spec.md",
+      "theme.css",
+      "catalog.json",
+      "media/city.webp",
+      "media/lake.webp",
+      "media/ridge.webp",
+      "media/sky.webp",
+      "media/woods.webp"
+    ],
+    "candidate_files": [
+      "index.html",
+      "catalog.js",
+      "app.js"
+    ]
+  },
+  "acceptance_inputs": [
+    {
+      "path": "browser_acceptance.py",
+      "sha256": "72b722a698b4a0ecc2141927e8349a7d180d42d60c709b3473ef89f68c685cc8"
+    },
+    {
+      "path": "spec.md",
+      "sha256": "0d95f9ace6005b60a501efce8dde542d9901ae84836c0893a5476dd11fe2f2e4"
+    },
+    {
+      "path": "theme.css",
+      "sha256": "aff9a246f1946ff08c0b3ab783cd8d77b559d407c722c96909b35de94773d2b6"
+    },
+    {
+      "path": "catalog.json",
+      "sha256": "026867c9a5d1997bbaaada4433f3c9608c587fe74e7565bde2d0aafe5d44392c"
+    },
+    {
+      "path": "media/city.webp",
+      "sha256": "bf400e8fca562a34263a7aa21f1238967a45e56411cf94d7c7e0a21ab5edb836"
+    },
+    {
+      "path": "media/lake.webp",
+      "sha256": "52d065ff746322102319595ae3d090d097141fdd835bca1768464e173fc6490b"
+    },
+    {
+      "path": "media/ridge.webp",
+      "sha256": "5ac6b3c68098d25aab8368a1d898de3fb793e4fc0d29cf0cdaea74a4c116a438"
+    },
+    {
+      "path": "media/sky.webp",
+      "sha256": "d73560395a1187bfdac59c08a2faadde3581241bea0f6fb6106afed9b37cc081"
+    },
+    {
+      "path": "media/woods.webp",
+      "sha256": "527aa16e3e060676318b7e7684147be6ee03baa501dd8a4c27e71410c2b508d2"
+    }
+  ],
+  "manifest": {
+    "path": "dispatch.json",
+    "sha256": "f3a9e548baf392211008f424e81244021d38dbe4a307e1222160c10e4201a09e"
+  }
+}

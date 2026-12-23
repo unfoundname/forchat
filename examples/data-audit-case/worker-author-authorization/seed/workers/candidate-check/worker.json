@@ -1,0 +1,12 @@
+{
+  "description": "按任务给定的 checks 与 candidate_files 执行 run_checks，只依据工具回执 report PASS/FAIL。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": ["run_checks", "report"],
+  "context_tokens": 1000000,
+  "budget": {
+    "tokens": 30000000,
+    "wall_seconds": 86400
+  },
+  "max_rounds": 16
+}

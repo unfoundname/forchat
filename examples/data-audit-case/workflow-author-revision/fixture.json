@@ -1,0 +1,17 @@
+{
+  "id": "workflow-author-revision",
+  "input": {
+    "task": "按 revision-spec.md 修改提供的 batch-closure 草稿，仅在 prompts/root.md 末尾增加本次收口要求。用 run_checks 执行 checks/verify_author.py，用 candidate_files 绑定这一个变更文件，再 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "目标节点追加规则且原工作流和权限保持一致", "script": "check.py"}],
+    "required_check_runs": [{
+      "script": "checks/verify_author.py",
+      "candidate_files": ["batch-closure/prompts/root.md"]
+    }],
+    "runtime_limits": {"rounds": 10, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "workflow_author"}
+}

@@ -49,9 +49,9 @@ def test_hook_child_status_surfaced() -> None:
         {
             "root": [
                 tool_chunks([("spawn", {"template": "coder", "task": "干活", "wait": True})]),
-                tool_chunks([("report", {"summary": "收尾"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "收尾"})]),
             ],
-            "coder": [tool_chunks([("report", {"summary": "coder 完成"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "coder 完成"})])],
             "reviewer": [text_only],
         }
     )
@@ -83,9 +83,9 @@ def test_spawn_cannot_grant_beyond_scope() -> None:
                     {"template": "coder", "task": "越权授权", "wait": True,
                      "paths": [".worktrees/b"]},
                 )]),
-                tool_chunks([("report", {"summary": "授权被拒后收尾"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "授权被拒后收尾"})]),
             ],
-            "coder": [tool_chunks([("report", {"summary": "不该被创建"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "不该被创建"})])],
         }
     )
     runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
@@ -114,7 +114,7 @@ def test_stop_worker_kills_running_child() -> None:
                 tool_chunks([("spawn", {"template": "coder", "task": "慢任务", "wait": False})]),
                 tool_chunks([("stop_worker", {"worker_id": "n002-coder"})]),
                 tool_chunks([("wait_workers", {"timeout_seconds": 20})]),
-                tool_chunks([("report", {"summary": "已叫停慢分支"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "已叫停慢分支"})]),
             ],
             "coder": [long_stream],
         }
@@ -144,7 +144,7 @@ def test_interrupted_worker_recovered_on_resume() -> None:
 
     workflow = WorkflowDef.load(MINIMAL)
     provider = FakeProvider(
-        TemplateResponder({"root": [tool_chunks([("report", {"summary": "续跑完成"})])]})
+        TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "续跑完成"})])]})
     )
     runtime = Runtime(workflow, provider, run_dir)
 
@@ -152,9 +152,8 @@ def test_interrupted_worker_recovered_on_resume() -> None:
     assert runtime.interrupted == ["n001-root"]
 
     runtime.start("继续")
-    system = provider.seen[0][0]["content"]
-    assert "上次运行中断" in system
-    assert "上次没跑完的任务" in system
+    assert any("上次运行中断" in m["content"] and "上次没跑完的任务" in m["content"]
+               for m in provider.seen[0] if m["role"] == "user")
 
 
 def test_event_log_rotation_and_integrity() -> None:
@@ -201,7 +200,7 @@ def test_worker_retries_transient_error() -> None:
             self.calls += 1
             if self.calls == 1:
                 raise RuntimeError("瞬时错误")
-            yield from tool_chunks([("report", {"summary": "重试后成功"})])
+            yield from tool_chunks([("report", {"verdict": "PASS", "summary": "重试后成功"})])
 
     provider = Flaky()
     runtime = Runtime(workflow, provider, tmpdir())
@@ -239,7 +238,7 @@ def test_resume_worker_from_snapshot() -> None:
     assert all(len(record["messages"]) <= 3 for record in records[1:]), records
 
     second = FakeProvider(
-        TemplateResponder({"root": [tool_chunks([("report", {"summary": "断点续跑完成"})])]})
+        TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "断点续跑完成"})])]})
     )
     resumed = Runtime(workflow, second, run_dir)
     worker = resumed.resume_worker("n001-root")
@@ -304,7 +303,7 @@ def test_budget_hard_gate_off_by_default() -> None:
             {
                 "root": [
                     _usage_round(),
-                    tool_chunks([("report", {"summary": "完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "完成"})]),
                 ]
             }
         )
@@ -313,6 +312,41 @@ def test_budget_hard_gate_off_by_default() -> None:
     root = runtime.start("任务")
     assert root.status == "done"
     assert not runtime.log.query(type="budget_hard_stop")
+
+
+def test_report_deadline_nudge() -> None:
+    """只剩 2 轮时必须提醒 worker 交 report，不能闷头跑到上限。"""
+    raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
+    raw["workers"]["root"]["tools"] = ["read_state", "report"]
+    raw["workers"]["root"]["can_spawn"] = []
+    raw["workers"]["root"]["hooks"] = {}
+    raw["workers"]["root"]["max_rounds"] = 4
+    workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
+    one = tool_chunks([("read_state", {})])
+    provider = FakeProvider(TemplateResponder({"root": [one, one, one, one]}))
+    runtime = Runtime(workflow, provider, tmpdir())
+    root = runtime.start("任务")
+    nudges = runtime.log.query(type="report_deadline_nudge")
+    assert nudges and nudges[0]["rounds_left"] == 2, nudges
+    assert root.status == "failed"
+
+
+def test_max_rounds_forces_final_report() -> None:
+    """到轮次上限时给最后一次 report 机会，而不是直接 no_done。"""
+    raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
+    raw["workers"]["root"]["tools"] = ["read_state", "report"]
+    raw["workers"]["root"]["can_spawn"] = []
+    raw["workers"]["root"]["hooks"] = {}
+    raw["workers"]["root"]["max_rounds"] = 1
+    workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
+    responder = TemplateResponder({"root": [
+        tool_chunks([("read_state", {})]),
+        tool_chunks([("report", {"verdict": "PASS", "summary": "最后交回"})]),
+    ]})
+    runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
+    root = runtime.start("任务")
+    assert runtime.log.query(type="report_forced_round")
+    assert root.status == "done" and root.report.summary == "最后交回"
 
 
 def main() -> int:
@@ -328,6 +362,8 @@ def main() -> int:
         ("预算硬闸-worker", test_budget_hard_stop_worker),
         ("预算硬闸-run", test_budget_hard_stop_run),
         ("预算硬闸默认关闭", test_budget_hard_gate_off_by_default),
+        ("轮次截止提醒 report", test_report_deadline_nudge),
+        ("轮次上限强制 report", test_max_rounds_forces_final_report),
     ]
     return run("原语围栏自检", checks)
 

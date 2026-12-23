@@ -1,0 +1,23 @@
+{
+  "name": "discussion-chat",
+  "version": 11,
+  "entry": "assistant",
+  "limits": {
+    "max_concurrent": 1,
+    "shared_workspace": true,
+    "max_depth": 0,
+    "max_workers": 1,
+    "max_total_workers": 1,
+    "max_wall_seconds": 120
+  },
+  "workers": {
+    "assistant": {
+      "role_file": "prompts/assistant.md",
+      "can_spawn": [],
+      "tools": ["read", "glob", "grep", "read_image", "image_palette", "image_validate", "web_search", "web_fetch", "write_file", "edit_file", "edit_workflow", "create_worker", "dot_projects", "dot_automations", "bash", "report"],
+      "max_rounds": 10,
+      "context_tokens": 128000,
+      "budget": {"tokens": 450000, "wall_seconds": 110}
+    }
+  }
+}

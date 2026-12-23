@@ -1,0 +1,16 @@
+{
+  "id": "paper",
+  "name": "Paper Research",
+  "version": "0.1.0",
+  "official": true,
+  "description": "论文研究工作台：知网/文献发现、文件检索、阅读抽取、思考归纳、文档编辑与引用检查。",
+  "workers": [
+    "paper_planner",
+    "cnki_scout",
+    "file_scout",
+    "insight_synth",
+    "doc_editor",
+    "citation_checker",
+    "paper_reviewer"
+  ]
+}

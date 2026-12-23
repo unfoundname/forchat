@@ -1,0 +1,43 @@
+{
+  "schema_version": "1",
+  "id": "frontend-reconstruction",
+  "name": "通用前端复刻",
+  "version": "1.0.0",
+  "description": "用可替换的设计参考、交互规格和独立检查，构建与验收纯前端页面。",
+  "category": "reference",
+  "tags": [
+    "frontend",
+    "browser",
+    "validation"
+  ],
+  "entry": "workflow.json",
+  "inputs": {
+    "manifest": {
+      "type": "object",
+      "required": true,
+      "description": "包含冻结派发清单和产物路径的 intake.json。"
+    }
+  },
+  "outputs": {
+    "files": {
+      "type": "array",
+      "description": "页面、样式、前端数据模块和交互文件。"
+    },
+    "report": {
+      "type": "object",
+      "description": "独立检查结果及未通过项。"
+    }
+  },
+  "triggers": [
+    "manual"
+  ],
+  "permissions": [
+    "filesystem",
+    "browser",
+    "process"
+  ],
+  "checks": [
+    "已声明产物、HTML 节点、样式与前端数据合约",
+    "浏览器交互、视口适配、网络边界与静态资源"
+  ]
+}

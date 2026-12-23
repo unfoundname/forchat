@@ -1,0 +1,23 @@
+{
+  "description": "发现与思考：把来源卡片整理成主题、共识、分歧、空白、假设和下一步检索，不写论文正文。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "mcp__paper__search_documents",
+    "mcp__paper__read_document",
+    "read",
+    "grep",
+    "glob",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "skills": [
+    "research-synthesis"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

@@ -1,0 +1,38 @@
+{
+  "title": "发版检查",
+  "summary": "4 项检查通过后才可发布。",
+  "action": {
+    "label": "查看证据",
+    "href": "/evidence"
+  },
+  "css": {
+    ".release-card": {
+      "display": "flex",
+      "flex-direction": "column",
+      "width": "100%",
+      "max-width": "32rem",
+      "box-sizing": "border-box",
+      "gap": "0.75rem",
+      "padding": "1rem",
+      "border": "1px solid #e3e5e7",
+      "border-radius": "0.5rem",
+      "background": "#fff",
+      "color": "#18191c"
+    },
+    ".release-card__title": {
+      "margin": "0",
+      "font-size": "1.25rem",
+      "line-height": "1.4"
+    },
+    ".release-card__summary": {
+      "margin": "0",
+      "font-size": "0.875rem",
+      "line-height": "1.5"
+    },
+    ".release-card__action": {
+      "align-self": "flex-start",
+      "color": "#00aeec",
+      "text-decoration": "underline"
+    }
+  }
+}

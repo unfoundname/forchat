@@ -1,0 +1,28 @@
+{
+  "id": "frontend-reconstruction-team",
+  "input": {
+    "task": "阅读 intake.json，按冻结清单派发并交付一个完整可交互的纯前端页面。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [
+      {
+        "name": "整页浏览器交互与响应式",
+        "script": "grade.py",
+        "args": [
+          "team"
+        ]
+      }
+    ],
+    "report_artifacts": [
+      "index.html",
+      "catalog.js",
+      "app.js",
+      "delivery.json"
+    ]
+  },
+  "metadata": {
+    "suggested_worker": ""
+  }
+}

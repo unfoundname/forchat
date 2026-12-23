@@ -1,25 +1,18 @@
-"""技能（skill）：一段按需加载的说明文本，不是可执行代码。
-
-工具 vs 技能
-------------
-- 工具：模型调用它来「做一件事」，参数结构化、有副作用，返回值是结果。
-- 技能：模型调用它来「学会怎么做一件事」，返回值是 instructions，
-  进了上下文之后，后续行为按它来。没有副作用。
-
-相同点：都靠 name + description 出现在提示里，由模型自己决定何时取用。
-不同点：工具扩展「能力」，技能扩展「行为习惯 / 领域知识」。
-
-这就是「渐进式披露」：技能正文不常驻上下文，只常驻一句话介绍，
-用到时才整段注入 —— 相当于给模型一个可以自己查的手册。
-"""
+"""Load instructions for the workers that explicitly mount a named skill."""
 from __future__ import annotations
 
 import os
 import re
+import shutil
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-_FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", re.S)
+from ..workflow_package import SAFE_ID
+from ..workflow_package_files import workflow_file_stat, workflow_package_file
+
+_FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)(.*)\Z", re.S)
+_TOOL_NAME = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*\Z")
 
 
 @dataclass
@@ -28,43 +21,104 @@ class Skill:
     description: str
     body: str
     path: Path
+    required_tools: tuple[str, ...] = ()
 
 
 def skills_dir() -> Path:
-    """默认读项目根下的 skills/，可用 FORCHAT_SKILLS 覆盖。"""
     return Path(os.environ.get("FORCHAT_SKILLS", Path.cwd() / "skills"))
 
 
-def _parse(text: str, fallback_name: str) -> tuple[str, str, str]:
-    """解析极简 frontmatter（只有 key: value 形式的行）。"""
-    matched = _FRONTMATTER.match(text)
-    if not matched:
-        return fallback_name, "", text.strip()
+def _required_tools(value: str) -> tuple[str, ...]:
+    if value.startswith("[") and value.endswith("]"):
+        value = value[1:-1].strip()
+        if not value:
+            return ()
+    words = [word.strip("\"'") for word in re.split(r"[,\s]+", value)]
+    if any(not _TOOL_NAME.fullmatch(word) for word in words):
+        raise ValueError("required-tools 需要工具名称列表。")
+    return tuple(dict.fromkeys(words))
 
-    meta: dict[str, str] = {}
-    for line in matched.group(1).splitlines():
-        if ":" in line:
-            key, value = line.split(":", 1)
-            value = value.strip()
+
+def parse_skill(text: str, path: Path, *, require_name: bool = False) -> Skill:
+    text = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    match = _FRONTMATTER.match(text)
+    body, meta = text.strip(), {}
+    if match:
+        body = match[2].strip()
+        lines = match[1].splitlines()
+        for i, line in enumerate(lines):
+            if line[:1].isspace() or ":" not in line:
+                continue
+            key, value = (part.strip() for part in line.split(":", 1))
+            if key not in {"name", "description", "required-tools"}:
+                continue
+            if key in meta:
+                raise ValueError(f"SKILL.md 字段重复：{key}")
+            if key == "required-tools" and not value:
+                items = []
+                for item in lines[i + 1:]:
+                    if not item.strip().startswith("- "):
+                        break
+                    items.append(item.strip()[2:].strip())
+                value = ",".join(items)
             if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-                value = value[1:-1]          # 兼容 YAML 的 quoted string
-            meta[key.strip()] = value
-    return meta.get("name", fallback_name), meta.get("description", ""), matched.group(2).strip()
+                value = value[1:-1]
+            meta[key] = value
+    name = meta.get("name", path.parent.name)
+    if require_name and ("name" not in meta or not SAFE_ID.fullmatch(name) or not body
+                         or name.endswith(".") or Path(name).is_reserved()):
+        raise ValueError("提供的 SKILL.md 须包含有效的 name 和技能正文。")
+    tools = _required_tools(meta["required-tools"]) if "required-tools" in meta else ()
+    return Skill(name, meta.get("description", ""), body, path, tools)
 
 
-def load_skills() -> dict[str, Skill]:
-    """扫描 skills/<name>/SKILL.md，每次调用都重新读盘（改完立刻生效）。"""
+def _read_skills(root: Path, package: Path | None = None) -> dict[str, Skill]:
     found: dict[str, Skill] = {}
-    root = skills_dir()
     if not root.is_dir():
         return found
-
+    if package is not None:
+        workflow_file_stat(root)
     for child in sorted(root.iterdir()):
         manifest = child / "SKILL.md"
         if not (child.is_dir() and manifest.is_file()):
             continue
-        name, description, body = _parse(
-            manifest.read_text(encoding="utf-8", errors="replace"), child.name
-        )
-        found[name] = Skill(name=name, description=description, body=body, path=manifest)
+        if package is not None:
+            manifest = workflow_package_file(package, manifest.relative_to(package))
+        skill = parse_skill(manifest.read_text(encoding="utf-8", errors="strict" if package else "replace"), manifest)
+        if package is not None and skill.name in found:
+            raise ValueError(f"工作流包内有同名技能：{skill.name}")
+        found[skill.name] = skill
     return found
+
+
+def load_skills() -> dict[str, Skill]:
+    return _read_skills(skills_dir())
+
+
+def available_skills(package: Path | None = None) -> dict[str, Skill]:
+    skills = load_skills()
+    if package is not None:
+        skills.update(_read_skills(package / "skills", package))
+    return skills
+
+
+def package_skill_loader(package: Path, fallback: Callable[[str], str | None] | None) -> Callable[[str], str | None]:
+    local = _read_skills(package / "skills", package)
+
+    def load(name: str) -> str | None:
+        if name in local:
+            return local[name].body
+        return fallback(name) if fallback is not None else None
+
+    return load
+
+
+def copy_package_skills(source: Path, destination: Path, names: set[str]) -> None:
+    """Carry referenced package instructions when materializing a portable workflow."""
+    if not names:
+        return
+    for name, skill in _read_skills(source / "skills", source).items():
+        if name in names:
+            target = destination / skill.path.relative_to(source)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(skill.path, target)

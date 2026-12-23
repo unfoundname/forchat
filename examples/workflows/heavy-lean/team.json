@@ -1,0 +1,64 @@
+{
+  "name": "heavy-lean-team",
+  "version": 1,
+  "entry": "root",
+  "shared_tools": ["rename", "read", "bash", "report"],
+  "limits": {
+    "max_concurrent": 13,
+    "max_depth": 2,
+    "shared_workspace": true
+  },
+  "workers": {
+    "root": {
+      "role_file": "prompts/team-root.md",
+      "explicit_tools": true,
+      "can_spawn": ["frontend_lead", "backend_lead", "independent_verify"],
+      "tools": ["edit", "write", "spawn", "wait_workers"],
+      "min_children": 3,
+      "required_review": "independent_verify",
+      "require_delegated_pass": true
+    },
+    "frontend_lead": {
+      "role_file": "prompts/team-lead.md",
+      "description": "组织前端设计、界面切片和本领域整合。",
+      "explicit_tools": true,
+      "implementation_worktree": true,
+      "one_per_parent": true,
+      "can_spawn": ["frontend_slice"],
+      "tools": ["edit", "write", "spawn", "wait_workers"],
+      "min_children": 2,
+      "require_delegated_pass": true
+    },
+    "backend_lead": {
+      "role_file": "prompts/team-lead.md",
+      "description": "组织后端协议、业务与数据切片和本领域整合。",
+      "explicit_tools": true,
+      "implementation_worktree": true,
+      "one_per_parent": true,
+      "can_spawn": ["backend_slice"],
+      "tools": ["edit", "write", "spawn", "wait_workers"],
+      "min_children": 2,
+      "require_delegated_pass": true
+    },
+    "frontend_slice": {
+      "role_file": "prompts/team-slice.md",
+      "description": "独立实现并自测一个前端切片。",
+      "explicit_tools": true,
+      "implementation_worktree": true,
+      "tools": ["edit", "write"]
+    },
+    "backend_slice": {
+      "role_file": "prompts/team-slice.md",
+      "description": "独立实现并自测一个后端切片。",
+      "explicit_tools": true,
+      "implementation_worktree": true,
+      "tools": ["edit", "write"]
+    },
+    "independent_verify": {
+      "role_file": "prompts/team-verify.md",
+      "description": "在整合根只读复验当前提交与已经生成的正式产物。",
+      "explicit_tools": true,
+      "one_per_parent": true
+    }
+  }
+}

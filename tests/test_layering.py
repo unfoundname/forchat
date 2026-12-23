@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import ast
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +68,27 @@ def check_domain_words() -> list[str]:
     return problems
 
 
+def check_workflow_policies() -> list[str]:
+    """The execution loop cannot import a workflow or decide release/review policy."""
+    banned = re.compile(
+        r"\b(?:npm|pnpm|node_modules|package_invocation|release_sync_only|"
+        r"required_review|review_after_verification|review_candidate_problem|"
+        r"required_review_problem|workbench_evidence)\b|package\.json|打包|验包|独验|发布记录",
+        re.IGNORECASE,
+    )
+    problems = []
+    for path in py_files("forchat/primitives"):
+        text = path.read_text(encoding="utf8")
+        for word in sorted(set(banned.findall(text))):
+            problems.append(f"{path.name} 含工作流决策 {word}")
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.ImportFrom) and node.level > 1:
+                modules = [node.module] if node.module else [part.name for part in node.names]
+                if any(key.split(".")[0] in {"workflows", "runtime", "tools", "providers"} for key in modules):
+                    problems.append(f"{path.name} 反向依赖 {modules}")
+    return problems
+
+
 def check_single_loop() -> list[str]:
     """核心执行循环只许有一份：凡是同时处理 tool_calls 与 finish_reason 的文件都算嫌疑。"""
     problems: list[str] = []
@@ -84,8 +106,11 @@ def check_file_length() -> list[str]:
     """单文件超过 500 行就拆：这是可维护性的硬闸，不是建议。"""
     problems: list[str] = []
     for path in sorted(ROOT.rglob("*.py")):
+        if path.is_relative_to(ROOT / ".sessions"):
+            continue  # Project version snapshots are runtime data, like .runs.
         parts = set(path.parts)
-        if parts & {"__pycache__", ".runs", ".worktrees", ".venv"}:
+        if parts & {"__pycache__", ".runs", ".worktrees", ".venv", ".forchat-backups",
+                    "projects", ".recon", "node_modules", "sidecar-dist", ".pyinstaller", "release"}:
             continue
         lines = len(path.read_text(encoding="utf-8").splitlines())
         if lines > MAX_LINES:
@@ -116,14 +141,41 @@ def check_spawn_outlet() -> list[str]:
     return problems
 
 
-def main() -> int:
-    problems = (
+def violations() -> list[str]:
+    return (
         check_direction()
         + check_domain_words()
+        + check_workflow_policies()
         + check_single_loop()
         + check_spawn_outlet()
         + check_file_length()
     )
+
+
+def test_primitive_import_never_loads_workflow_rules():
+    import subprocess
+    import sys
+
+    kernel = """
+import sys
+from forchat.primitives import EventLog, WorkerInstance, Scheduler
+import forchat.primitives.runtime_worker
+assert not any(m.startswith('forchat.workflows') for m in sys.modules)
+assert 'forchat.node_check_entries' not in sys.modules
+from forchat.workflows import Runtime, WorkflowDef
+from forchat import primitives
+assert Runtime is primitives.Runtime and WorkflowDef is primitives.WorkflowDef
+"""
+    subprocess.run([sys.executable, "-B", "-c", kernel], cwd=Path(__file__).resolve().parents[1],
+                   encoding="utf8", errors="replace", check=True, timeout=30)
+
+
+def test_architecture() -> None:
+    assert not (problems := violations()), "\n".join(problems)
+
+
+def main() -> int:
+    problems = violations()
     if problems:
         print("分层校验失败：")
         for item in problems:

@@ -1,0 +1,30 @@
+appId: com.forchat.desktop
+productName: ForChat
+directories:
+  output: release
+files:
+  - main.js
+  - browser.js
+  - preload.js
+  - scripts/python_runtime.cjs
+  - build/icon.ico
+  - package.json
+extraResources:
+  - from: ../browser-extension
+    to: browser-extension
+    filter: ["*.js", "*.json", "*.html", "*.css"]
+  - from: ../dingtalk-bridge
+    to: dingtalk-bridge
+    filter: ["bridge.py"]
+  - from: sidecar-dist/forchat-sidecar
+    to: sidecar
+win:
+  icon: build/icon.ico
+  requestedExecutionLevel: asInvoker
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true

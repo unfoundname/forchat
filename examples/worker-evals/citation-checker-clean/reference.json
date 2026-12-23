@@ -1,0 +1,6 @@
+{
+  "writes": {},
+  "artifacts": {
+    "citation-audit.json": "{\"verdict\":\"PASS\",\"missing_references\":[],\"duplicate_references\":[],\"unused_references\":[],\"metadata_mismatches\":[],\"uncited_claims\":[],\"unverified\":[]}"
+  }
+}

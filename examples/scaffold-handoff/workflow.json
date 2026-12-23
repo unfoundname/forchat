@@ -1,0 +1,31 @@
+{
+  "name": "scaffold-handoff",
+  "entry": "root",
+  "limits": {"shared_workspace": true, "max_concurrent": 4, "max_wall_seconds": 120},
+  "workers": {
+    "root": {
+      "role": "协调骨架、参考和页面。读取阶段消息，检查输入后派发。最终如实报告缺口。",
+      "tools": ["spawn_batch", "wait_workers", "report"],
+      "can_spawn": ["scaffold", "reference", "page", "visual"]
+    },
+    "scaffold": {
+      "use": "ui_scaffold",
+      "scope": ["source.json", "checks/verify.py"],
+      "require_checks": true
+    },
+    "reference": {
+      "role": "试读 reference.txt，不存在时报 FAIL，不补造参考。",
+      "tools": ["read", "report"]
+    },
+    "page": {
+      "role": "按已验收的 source.json 实现独立页面产物，不需要服务。",
+      "tools": ["read", "write_file", "run_checks", "report"],
+      "scope": ["page.json", "checks/verify.py"],
+      "require_checks": true
+    },
+    "visual": {
+      "role": "消费必需的参考输入。没有输入不能开工。",
+      "tools": ["read", "report"]
+    }
+  }
+}

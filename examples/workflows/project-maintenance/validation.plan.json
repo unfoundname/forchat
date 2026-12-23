@@ -1,0 +1,8 @@
+{
+  "workers": {
+    "execute": ["cases/keys/change.json"],
+    "research": ["cases/storage/fixture.json"],
+    "review": ["cases/keys/reject.json"]
+  },
+  "integration": ["cases/keys/change.json", "cases/storage/fixture.json"]
+}

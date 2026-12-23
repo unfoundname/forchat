@@ -1,0 +1,23 @@
+{
+  "description": "技能侦察：用 find-skills 查找并评估可安装 skill，尤其是素材/媒体/测试能力。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "bash",
+    "web_fetch",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "skills": [
+    "find-skills"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

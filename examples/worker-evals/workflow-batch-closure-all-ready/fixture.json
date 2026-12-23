@@ -1,0 +1,12 @@
+{
+  "id": "workflow-batch-closure-all-ready",
+  "input": {
+    "seed": "seed",
+    "task": "并行核对 ready/ 与 blocked/ 两个目录的当前候选，每个目录各有 candidate.json 和 checks.json。按本工作流汇总实际结果，全部必检项通过时给 PASS。"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "两份候选都通过且保留实际必检顺序", "script": "check.py"}],
+    "runtime_limits": {"rounds": 21, "compactions": 0}
+  }
+}

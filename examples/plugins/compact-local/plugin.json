@@ -1,0 +1,14 @@
+{
+  "manifest_version": "2",
+  "id": "compact-local",
+  "name": "本地摘要示例",
+  "version": "1.0.0",
+  "api_version": "2",
+  "description": "自动压缩使用本地摘要，主动压缩复用标准服务，不额外请求模型。",
+  "runtime": "process",
+  "entry": "plugin.py",
+  "capabilities": ["provider"],
+  "permissions": ["process"],
+  "provides": ["compression"],
+  "requires": {"standard": "compression:standard"}
+}

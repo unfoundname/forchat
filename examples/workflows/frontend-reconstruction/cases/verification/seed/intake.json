@@ -1,0 +1,8 @@
+{
+  "acceptance": {
+    "checks": [{"script": "verify_ready.py"}],
+    "candidate_files": ["ready.txt"],
+    "baseline_files": [],
+    "timeout_seconds": 60
+  }
+}

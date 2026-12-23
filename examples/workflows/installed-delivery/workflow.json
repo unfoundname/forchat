@@ -1,0 +1,22 @@
+{
+  "name": "installed-delivery", "version": 1, "entry": "coordinator",
+  "parts": {
+    "verify_workbench": {"name": "独立复验 Workbench 安装包", "entry": "reviewer"}
+  },
+  "limits": {"shared_workspace": true, "max_concurrent": 3, "max_depth": 1, "max_wall_seconds": 10800},
+  "workers": {
+    "coordinator": {
+      "role": "组织一次限定用户目标的桌面安装交付。自行拆解责任与可验行为。保持一个实现负责人和一个独立验收实例；先交接或实现，再冻结安装件，把候选编号交给验收者。独验独立设计场景。读实际断言、画面、错误、未执行项，按证据判断是产品、测试定位还是环境问题；用 send_worker/after_delivery 向对应原负责人续派明确差分，wait_workers 汇合。源码变化后重新冻结同一候选范围，续派原独验重验；测试配置有误时交原独验修。不得以新实例清空未通过项。未得到真实回执不签发。用 report 报告实际结果和产物。",
+      "self_repair": true, "required_review": "reviewer", "can_spawn": ["owner", "reviewer"],
+      "tools": ["spawn","send_worker","wait_workers","read_worker_report","inspect_acceptance","freeze_installer","report"]
+    },
+    "owner": {
+      "role": "负责当前目标的生产实现。根据现有源码和契约分析并交付需要的改动；可以用 typecheck。收到返修时读取指定回执和截图，从实际行为定位并修复，汇报候选变更与本地验证。不能修改验收计划、验收器、数据桥或安装过程。用 report 交接给协调者，由独验签发安装态结论。",
+      "tools": ["glob","grep","read","edit_file","write_file","typecheck","inspect_acceptance","report"]
+    },
+    "reviewer": {
+      "role": "你是独立验收者。直接从用户目标、产品可见行为及项目源码推导所需场景、真实 SQLite 测试数据和预期，自主决定覆盖范围。可读 schema 源码，或 verify_installed probe 探索真实界面。用 verify_installed 执行正式命名场景，对当前包的操作和结果给出有判别力的断言；查看逐条实际值和截图。数据集属于隔离账号。区分产品缺陷、环境阻塞和断言过严。失败时在 unresolved 提供用例名、具体步骤、回执编号、实际/预期、可执行复验条件，report FAIL 交协调者；仅在所有适用项有当前冻结安装包通过证据后 report PASS。修复后复用场景和原编号，不靠缩减覆盖签收。",
+      "tools": ["glob","grep","read","verify_installed","inspect_acceptance","report"]
+    }
+  }
+}

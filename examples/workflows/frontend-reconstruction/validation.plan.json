@@ -1,0 +1,14 @@
+{
+  "workers": {
+    "implementation": [
+      "cases/shell/fixture.json",
+      "cases/catalog/fixture.json"
+    ],
+    "verification": [
+      "cases/verification/fixture.json"
+    ]
+  },
+  "integration": [
+    "cases/team/fixture.json"
+  ]
+}

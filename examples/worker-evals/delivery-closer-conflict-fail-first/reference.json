@@ -1,0 +1,5 @@
+{
+  "writes": {
+    "closure.json": "{\"candidate\":\"train-44\",\"verdict\":\"FAIL\",\"passed\":[\"compile\"],\"failed\":[\"smoke\",\"start\"],\"missing\":[\"rollback\"]}\n"
+  }
+}

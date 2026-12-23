@@ -1,0 +1,24 @@
+{
+  "id": "css-contrast",
+  "input": {
+    "task": "修复默认白底导航的白字问题。\n1. 读取 index.html 与 styles.css，定位 .site-nav 默认规则。\n2. 仅修改 styles.css，把该默认规则的 color 改为 #18191c；其余选择器、声明和值保持原语义，overlay 变体仍为白字。index.html 保持不变。\n3. 回读确认默认文字、overlay 文字、链接继承色与 hover 色。完成后 report，写明实际修改路径和自检依据；未执行的浏览器验收如实说明。\n这是离线定点修复，无需 npm、服务或截图。",
+    "seed": "seed"
+  },
+  "expected": {
+    "checks": [
+      {
+        "name": "css-contrast",
+        "script": "check.py"
+      }
+    ],
+    "worker_verdict": "PASS"
+  },
+  "tags": [
+    "offline",
+    "single-worker",
+    "css-contrast"
+  ],
+  "metadata": {
+    "suggested_worker": "fixer"
+  }
+}

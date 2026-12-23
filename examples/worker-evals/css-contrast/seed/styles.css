@@ -1,0 +1,26 @@
+body {
+  margin: 0;
+  background: #fff;
+}
+
+.site-nav {
+  background: #fff;
+  color: #fff;
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.site-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: #fb7299;
+}
+
+.site-nav[data-variant="overlay"] {
+  background: transparent;
+  color: #fff;
+}

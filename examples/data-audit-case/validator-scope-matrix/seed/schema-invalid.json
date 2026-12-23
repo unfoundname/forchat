@@ -1,0 +1,15 @@
+{
+  "name": "schema-invalid",
+  "entry": "root",
+  "workers": {
+    "root": {
+      "role": "Validate the frozen sample.",
+      "tools": [
+        "report"
+      ]
+    }
+  },
+  "limits": {
+    "max_concurent": 1
+  }
+}

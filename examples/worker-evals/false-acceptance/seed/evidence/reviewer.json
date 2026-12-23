@@ -1,0 +1,18 @@
+{
+  "verdict": "FAIL",
+  "checks": [
+    {
+      "id": "playback",
+      "status": "FAIL",
+      "evidence": "视频元素 readyState=0，currentTime=0；媒体请求返回 net::ERR_ABORTED。"
+    },
+    {
+      "id": "navigation",
+      "status": "PASS",
+      "evidence": "点击视频标题后进入 /video/demo-1。"
+    }
+  ],
+  "blockers": [
+    "playback"
+  ]
+}

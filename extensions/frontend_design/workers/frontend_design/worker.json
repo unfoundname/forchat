@@ -1,0 +1,27 @@
+{
+  "description": "前端设计系统：先定 token、布局、组件状态，再交给 frontend/ui 实现。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "read_image",
+    "grep",
+    "glob",
+    "write_plan",
+    "read_plan",
+    "write_artifact",
+    "mcp__frontend_design__design_tokens",
+    "mcp__frontend_design__layout_plan",
+    "mcp__frontend_design__component_checklist",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "skills": [
+    "frontend-design",
+    "visual-acceptance"
+  ],
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

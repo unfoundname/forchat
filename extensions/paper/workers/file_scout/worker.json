@@ -1,0 +1,22 @@
+{
+  "description": "本地文献文件检索：递归找 Markdown/TXT/DOCX/PDF，抽取正文与命中片段，产出 source cards。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "mcp__paper__search_documents",
+    "mcp__paper__read_document",
+    "mcp__paper__document_outline",
+    "read",
+    "grep",
+    "glob",
+    "bash",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

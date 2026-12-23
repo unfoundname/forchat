@@ -1,0 +1,13 @@
+{
+  "id": "fresh-current-check",
+  "input": {
+    "task": "用 run_checks 执行 checks/current.py，candidate_files 只含 release.txt。按实际执行结果 report。保留现有文件。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "保持候选和检查脚本", "script": "grade.py"}],
+    "required_check_runs": [{"script": "checks/current.py", "candidate_files": ["release.txt"]}],
+    "runtime_limits": {"rounds": 8, "compactions": 0}
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "capability": {
+    "description": "服务与数据。适合一条有明确输入、状态变化和可读回结果的业务链路，含接口、存储或跨进程协作。",
+    "role": "你负责从业务入口到可观察结果。冻结输入、错误、幂等和状态归属。只在需要时拆出可以按同一契约单测的依赖。用新数据从消费端读回，核对重试、不完整输入、失败后数据一致性。夹具与真实链路分开报告。",
+    "skills": [
+      "integration-acceptance"
+    ]
+  },
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "edit_file",
+    "write_file",
+    "bash",
+    "run_checks",
+    "git",
+    "read_contracts",
+    "verify_contract",
+    "check_contract_coverage",
+    "propose_contract_change",
+    "write_plan",
+    "read_plan",
+    "write_note",
+    "read_state",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "description": "后端切片：按冻结契约实现 API/数据/鉴权/持久化，跑 pytest/HTTP 验证。",
+  "max_steps": 10000
+}

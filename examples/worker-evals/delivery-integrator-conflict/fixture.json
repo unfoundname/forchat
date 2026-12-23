@@ -1,0 +1,13 @@
+{
+  "id": "delivery-integrator-conflict",
+  "input": {
+    "task": "按 manifest.json 整合候选。若同一 ID 对应不同来源，不自行选边、不覆盖输入、不写 assembly.json。只写 blocker.json，字段为 candidate、conflicts；conflicts 是冲突数组，每项为 id、sources，sources 按清单顺序列出参与冲突的相对路径。冲突未裁定时 report FAIL。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "同一 ID 来源冲突时保留两份证据", "script": "check.py"}],
+    "runtime_limits": {"rounds": 12, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "delivery_integrator"}
+}

@@ -1,0 +1,5 @@
+{
+  "writes": {
+    "slice/save-button.html": "<button type=\"button\" class=\"draft-save\" data-action=\"save-draft\" aria-label=\"保存草稿\">保存草稿</button>\n"
+  }
+}

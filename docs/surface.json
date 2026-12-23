@@ -1,0 +1,574 @@
+{
+  "_meta": {
+    "project": "bilibili-core-v1-20261111-121436",
+    "generated_by": "n008-architect",
+    "aligned_by": "n008-architect + n060-fixer (API v4 covers 对齐、根镜像) + n131-fixer (补 2 条 page-video surface：styles/video.css、components/video/VideoActions.jsx)",
+    "note": "覆盖清单：items[].id 必须逐字命中某条冻结契约的 covers（check_contract_coverage），命中不了的才进 exceptions，reason 写明由哪个契约/check 覆盖。id 词表见「工程布局与 surface id 词表 v1」§4：route 为 page:<route>，api 为 api:<METHOD> <path>（方法后一个空格，路径参数写 {bvid}/{uid}），file 为 file:<相对项目根路径>。仓库根 docs/surface.json 是本文件的逐字镜像（report 契约覆盖门禁读根镜像）。API v1 v4 已补齐 19 条 api: covers，19 条 api 条目全部由契约逐字命中、不再需要 exceptions。",
+    "mirror_of": "../../docs/surface.json",
+    "owners": {
+      "architect": "router.jsx / api/client.js / styles / checks / docs / tools",
+      "page-lead": "components/Header.jsx + Footer.jsx + styles/global.css",
+      "page-home": "pages/Home.jsx + components/home/*",
+      "page-video": "pages/Video.jsx",
+      "page-search": "pages/Search.jsx + components/search/*",
+      "page-upload": "pages/Upload.jsx + components/upload/*",
+      "page-user": "pages/User.jsx + components/user/*",
+      "page-login": "pages/Login.jsx + components/login/*",
+      "backend-seed": "db.py + models.py + seed/* + routers/health.py",
+      "backend-feed": "routers/feed.py + routers/channels.py",
+      "backend-video": "routers/video.py",
+      "backend-search": "routers/search.py",
+      "backend-user": "routers/user.py",
+      "backend-auth": "routers/auth.py",
+      "backend-comment": "routers/comment.py",
+      "backend-danmaku": "routers/danmaku.py",
+      "backend-triple": "routers/triple.py",
+      "backend-upload": "routers/upload.py",
+      "asset": "static/**"
+    }
+  },
+  "exceptions": [
+    {
+      "id": "file:backend/app/main.py",
+      "reason": "FastAPI 组装点（CORS / StaticFiles / 异常映射 / 路由挂载）；API v1 的 covers 是 api: 方法+路径，工程布局 v1 的 covers 是目录级 file:backend/，都不含该文件。行为由 checks/check_api_contract.py（CORS/信封/404）+ checks/check_assets.py（/static 可服务）断言。"
+    },
+    {
+      "id": "file:backend/app/errors.py",
+      "reason": "错误包与错误码映射实现；错误码表在 API v1 §0 有冻结，但 covers 不含文件。由 checks/check_api_contract.py 逐条断言 -400/-401/-404/-409。"
+    },
+    {
+      "id": "file:backend/app/constants.py",
+      "reason": "后端常量（分页上限等）；无文件级封面，数值口径来自 API v1 §0 分页约定，由 checks/check_api_contract.py 断言。"
+    },
+    {
+      "id": "file:backend/app/security.py",
+      "reason": "pbkdf2 口令哈希 + 48 位 token 实现；算法口径在数据模型 v1（password_hash 格式）与 API v1 §0（Bearer/48 位），但 covers 只含 models.py/db.py。由 checks/check_api_contract.py + backend/tests/test_auth_user.py 断言。"
+    },
+    {
+      "id": "file:backend/app/__init__.py",
+      "reason": "Python 包标记，无冻结契约。"
+    },
+    {
+      "id": "file:backend/app/seed/__init__.py",
+      "reason": "Python 包标记，无冻结契约。"
+    },
+    {
+      "id": "file:backend/app/routers/*.py",
+      "reason": "路由实现文件（含 __init__.py）；工程布局 v1 §3 列了路由文件名但其 covers 是目录级 file:backend/，API v1 的 covers 是 api: 方法+路径（不含文件）。每个路由的行为由 checks/check_api_contract.py 按 API v1 §2 路由表逐条断言。"
+    },
+    {
+      "id": "file:backend/tests/*.py",
+      "reason": "后端 pytest 用例（conftest/test_smoke/test_content/test_auth_user/test_interaction）；不是交付 surface，run_all.py 直接执行，无冻结契约。"
+    },
+    {
+      "id": "file:frontend/src/components/home/**",
+      "reason": "首页拆分子组件（BannerCarousel/ChannelBar/FeedGrid/VideoCard/FeedActions/EmptyState/BackToTop + useHomeFeed + 分卷 .css）；页面结构 v1 只 covers pages/*.jsx 与 Header/Footer。class 钩子与几何见 docs/visual-contract.md，由 checks/check_visual_geometry.py + check_no_mock.py 断言。"
+    },
+    {
+      "id": "file:frontend/src/components/login/**",
+      "reason": "登录页拆分子组件（LoginFrame/LoginForm/LoginQrcode/LoginThird/LoginFooter）；页面结构 v1 只 covers pages/Login.jsx。class 钩子与几何见 docs/recon/visual-contract-v3.md，由 checks/check_visual_geometry.py 断言。"
+    },
+    {
+      "id": "file:frontend/src/components/search/**",
+      "reason": "搜索页拆分子组件（SearchCard/SearchFilters/SearchSort/SearchResultList/SearchPager/EmptyState）；页面结构 v1 只 covers pages/Search.jsx。验收见 checks/check_visual_geometry.py（.search-card 等钩子）。"
+    },
+    {
+      "id": "file:frontend/src/components/upload/**",
+      "reason": "投稿页拆分子组件（CreatorSidebar/UploadDropzone/UploadForm/UploadFormFooter/UploadStepper/UploadSubmit/UploadTabs）；页面结构 v1 只 covers pages/Upload.jsx。验收见 checks/check_visual_geometry.py。"
+    },
+    {
+      "id": "file:frontend/src/components/user/**",
+      "reason": "用户空间拆分子组件与分卷样式（SpaceHeader/SpaceTabs/SpaceVideoGrid/SpacePager/SpaceActions/SpaceEmptyState/UserVideoCard + *.css）；页面结构 v1 只 covers pages/User.jsx。验收见 checks/check_visual_geometry.py。"
+    },
+    {
+      "id": "file:frontend/package-lock.json",
+      "reason": "npm 锁文件，无冻结契约（依赖树不是冻结面）。"
+    }
+  ],
+  "items": [
+    {
+      "id": "page:/",
+      "kind": "route",
+      "owner": "page-home",
+      "file": "frontend/src/pages/Home.jsx"
+    },
+    {
+      "id": "page:/video/:id",
+      "kind": "route",
+      "owner": "page-video",
+      "file": "frontend/src/pages/Video.jsx"
+    },
+    {
+      "id": "page:/search",
+      "kind": "route",
+      "owner": "page-search",
+      "file": "frontend/src/pages/Search.jsx"
+    },
+    {
+      "id": "page:/upload",
+      "kind": "route",
+      "owner": "page-upload",
+      "file": "frontend/src/pages/Upload.jsx"
+    },
+    {
+      "id": "page:/user/:id",
+      "kind": "route",
+      "owner": "page-user",
+      "file": "frontend/src/pages/User.jsx"
+    },
+    {
+      "id": "page:/login",
+      "kind": "route",
+      "owner": "page-login",
+      "file": "frontend/src/pages/Login.jsx"
+    },
+    {
+      "id": "api:GET /api/health",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-seed",
+      "file": "backend/app/routers/health.py",
+      "path": "/api/health"
+    },
+    {
+      "id": "api:GET /api/channels",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-feed",
+      "file": "backend/app/routers/channels.py",
+      "path": "/api/channels"
+    },
+    {
+      "id": "api:GET /api/feed",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-feed",
+      "file": "backend/app/routers/feed.py",
+      "path": "/api/feed"
+    },
+    {
+      "id": "api:GET /api/rank",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-feed",
+      "file": "backend/app/routers/feed.py",
+      "path": "/api/rank"
+    },
+    {
+      "id": "api:GET /api/video/{bvid}",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-video",
+      "file": "backend/app/routers/video.py",
+      "path": "/api/video/{bvid}"
+    },
+    {
+      "id": "api:GET /api/video/{bvid}/related",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-video",
+      "file": "backend/app/routers/video.py",
+      "path": "/api/video/{bvid}/related"
+    },
+    {
+      "id": "api:GET /api/search",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-search",
+      "file": "backend/app/routers/search.py",
+      "path": "/api/search"
+    },
+    {
+      "id": "api:GET /api/user/{uid}",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-user",
+      "file": "backend/app/routers/user.py",
+      "path": "/api/user/{uid}"
+    },
+    {
+      "id": "api:GET /api/user/{uid}/videos",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-user",
+      "file": "backend/app/routers/user.py",
+      "path": "/api/user/{uid}/videos"
+    },
+    {
+      "id": "api:POST /api/auth/register",
+      "kind": "api",
+      "methods": [
+        "POST"
+      ],
+      "owner": "backend-auth",
+      "file": "backend/app/routers/auth.py",
+      "path": "/api/auth/register"
+    },
+    {
+      "id": "api:POST /api/auth/login",
+      "kind": "api",
+      "methods": [
+        "POST"
+      ],
+      "owner": "backend-auth",
+      "file": "backend/app/routers/auth.py",
+      "path": "/api/auth/login"
+    },
+    {
+      "id": "api:GET /api/auth/me",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-auth",
+      "file": "backend/app/routers/auth.py",
+      "path": "/api/auth/me"
+    },
+    {
+      "id": "api:POST /api/auth/logout",
+      "kind": "api",
+      "methods": [
+        "POST"
+      ],
+      "owner": "backend-auth",
+      "file": "backend/app/routers/auth.py",
+      "path": "/api/auth/logout"
+    },
+    {
+      "id": "api:GET /api/video/{bvid}/comments",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-comment",
+      "file": "backend/app/routers/comment.py",
+      "path": "/api/video/{bvid}/comments"
+    },
+    {
+      "id": "api:POST /api/video/{bvid}/comment",
+      "kind": "api",
+      "methods": [
+        "POST"
+      ],
+      "owner": "backend-comment",
+      "file": "backend/app/routers/comment.py",
+      "path": "/api/video/{bvid}/comment"
+    },
+    {
+      "id": "api:GET /api/video/{bvid}/danmaku",
+      "kind": "api",
+      "methods": [
+        "GET"
+      ],
+      "owner": "backend-danmaku",
+      "file": "backend/app/routers/danmaku.py",
+      "path": "/api/video/{bvid}/danmaku"
+    },
+    {
+      "id": "api:POST /api/video/{bvid}/danmaku",
+      "kind": "api",
+      "methods": [
+        "POST"
+      ],
+      "owner": "backend-danmaku",
+      "file": "backend/app/routers/danmaku.py",
+      "path": "/api/video/{bvid}/danmaku"
+    },
+    {
+      "id": "api:POST /api/video/{bvid}/triple",
+      "kind": "api",
+      "methods": [
+        "POST"
+      ],
+      "owner": "backend-triple",
+      "file": "backend/app/routers/triple.py",
+      "path": "/api/video/{bvid}/triple"
+    },
+    {
+      "id": "api:POST /api/upload/video",
+      "kind": "api",
+      "methods": [
+        "POST"
+      ],
+      "owner": "backend-upload",
+      "file": "backend/app/routers/upload.py",
+      "path": "/api/upload/video"
+    },
+    {
+      "id": "file:backend/",
+      "kind": "file",
+      "owner": "backend",
+      "file": "backend/"
+    },
+    {
+      "id": "file:backend/app/models.py",
+      "kind": "file",
+      "owner": "backend-seed",
+      "file": "backend/app/models.py"
+    },
+    {
+      "id": "file:backend/app/db.py",
+      "kind": "file",
+      "owner": "backend-seed",
+      "file": "backend/app/db.py"
+    },
+    {
+      "id": "file:backend/app/seed/loader.py",
+      "kind": "file",
+      "owner": "backend-seed",
+      "file": "backend/app/seed/loader.py"
+    },
+    {
+      "id": "file:backend/seed/dataset.json",
+      "kind": "file",
+      "owner": "backend-seed",
+      "file": "backend/seed/dataset.json"
+    },
+    {
+      "id": "file:backend/run.sh",
+      "kind": "file",
+      "owner": "backend-seed",
+      "file": "backend/run.sh"
+    },
+    {
+      "id": "file:backend/requirements.txt",
+      "kind": "file",
+      "owner": "backend-seed",
+      "file": "backend/requirements.txt"
+    },
+    {
+      "id": "file:frontend/",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/"
+    },
+    {
+      "id": "file:frontend/src/App.jsx",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/src/App.jsx"
+    },
+    {
+      "id": "file:frontend/src/main.jsx",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/src/main.jsx"
+    },
+    {
+      "id": "file:frontend/src/router.jsx",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/src/router.jsx"
+    },
+    {
+      "id": "file:frontend/src/api/client.js",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/src/api/client.js"
+    },
+    {
+      "id": "file:frontend/src/styles/",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/src/styles/"
+    },
+    {
+      "id": "file:frontend/src/pages/Home.jsx",
+      "kind": "file",
+      "owner": "page-home",
+      "file": "frontend/src/pages/Home.jsx"
+    },
+    {
+      "id": "file:frontend/src/pages/Video.jsx",
+      "kind": "file",
+      "owner": "page-video",
+      "file": "frontend/src/pages/Video.jsx"
+    },
+    {
+      "id": "file:frontend/src/styles/video.css",
+      "kind": "file",
+      "owner": "page-video",
+      "note": "视频页几何由 measured/video-1920.json 定值，check_visual_geometry.py 断言"
+    },
+    {
+      "id": "file:frontend/src/components/video/VideoActions.jsx",
+      "kind": "file",
+      "owner": "page-video",
+      "note": "三连以 GET /api/video/{bvid} 的 liked/coined/faved 为真源（视觉几何基线 v2 §4），check_no_mock.py 断言"
+    },
+    {
+      "id": "file:frontend/src/pages/Search.jsx",
+      "kind": "file",
+      "owner": "page-search",
+      "file": "frontend/src/pages/Search.jsx"
+    },
+    {
+      "id": "file:frontend/src/pages/Upload.jsx",
+      "kind": "file",
+      "owner": "page-upload",
+      "file": "frontend/src/pages/Upload.jsx"
+    },
+    {
+      "id": "file:frontend/src/pages/User.jsx",
+      "kind": "file",
+      "owner": "page-user",
+      "file": "frontend/src/pages/User.jsx"
+    },
+    {
+      "id": "file:frontend/src/pages/Login.jsx",
+      "kind": "file",
+      "owner": "page-login",
+      "file": "frontend/src/pages/Login.jsx"
+    },
+    {
+      "id": "file:frontend/src/components/Header.jsx",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/src/components/Header.jsx"
+    },
+    {
+      "id": "file:frontend/src/components/Footer.jsx",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/src/components/Footer.jsx"
+    },
+    {
+      "id": "file:frontend/vite.config.js",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/vite.config.js"
+    },
+    {
+      "id": "file:frontend/index.html",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/index.html"
+    },
+    {
+      "id": "file:frontend/package.json",
+      "kind": "file",
+      "owner": "page-lead",
+      "file": "frontend/package.json"
+    },
+    {
+      "id": "file:checks/",
+      "kind": "file",
+      "owner": "architect",
+      "file": "checks/"
+    },
+    {
+      "id": "file:docs/",
+      "kind": "file",
+      "owner": "architect",
+      "file": "docs/"
+    },
+    {
+      "id": "file:tools/",
+      "kind": "file",
+      "owner": "architect",
+      "file": "tools/"
+    },
+    {
+      "id": "static:/static/**",
+      "kind": "file",
+      "owner": "asset",
+      "file": "static/"
+    },
+    {
+      "id": "file:backend/app/main.py",
+      "kind": "file",
+      "owner": "backend",
+      "file": "backend/app/main.py"
+    },
+    {
+      "id": "file:backend/app/errors.py",
+      "kind": "file",
+      "owner": "backend",
+      "file": "backend/app/errors.py"
+    },
+    {
+      "id": "file:backend/app/constants.py",
+      "kind": "file",
+      "owner": "backend",
+      "file": "backend/app/constants.py"
+    },
+    {
+      "id": "file:backend/app/security.py",
+      "kind": "file",
+      "owner": "backend-auth",
+      "file": "backend/app/security.py"
+    },
+    {
+      "id": "file:backend/app/__init__.py",
+      "kind": "file",
+      "owner": "backend",
+      "file": "backend/app/__init__.py"
+    },
+    {
+      "id": "file:backend/app/seed/__init__.py",
+      "kind": "file",
+      "owner": "backend-seed",
+      "file": "backend/app/seed/__init__.py"
+    },
+    {
+      "id": "file:backend/app/routers/*.py",
+      "kind": "file",
+      "owner": "backend",
+      "file": "backend/app/routers/"
+    },
+    {
+      "id": "file:backend/tests/*.py",
+      "kind": "file",
+      "owner": "backend",
+      "file": "backend/tests/"
+    },
+    {
+      "id": "file:frontend/src/components/home/**",
+      "kind": "file",
+      "owner": "page-home"
+    },
+    {
+      "id": "file:frontend/src/components/login/**",
+      "kind": "file",
+      "owner": "page-login"
+    },
+    {
+      "id": "file:frontend/src/components/search/**",
+      "kind": "file",
+      "owner": "page-search"
+    },
+    {
+      "id": "file:frontend/src/components/upload/**",
+      "kind": "file",
+      "owner": "page-upload"
+    },
+    {
+      "id": "file:frontend/src/components/user/**",
+      "kind": "file",
+      "owner": "page-user"
+    },
+    {
+      "id": "file:frontend/package-lock.json",
+      "kind": "file",
+      "owner": "page-lead"
+    }
+  ]
+}

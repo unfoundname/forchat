@@ -1,0 +1,42 @@
+{
+  "name": "bilibili-top-solo",
+  "version": 1,
+  "entry": "builder",
+  "limits": {
+    "max_concurrent": 1,
+    "max_depth": 1,
+    "max_workers": 1,
+    "max_wall_seconds": 604800,
+    "max_total_workers": 300
+  },
+  "workers": {
+    "builder": {
+      "role_file": "prompts/builder.md",
+      "can_spawn": [],
+      "tools": [
+        "read",
+        "write_file",
+        "edit_file",
+        "glob",
+        "grep",
+        "bash",
+        "run_checks",
+        "page_screenshot",
+        "page_layout",
+        "layout_diff",
+        "image_diff",
+        "image_crop",
+        "image_palette",
+        "write_plan",
+        "read_plan",
+        "write_artifact",
+        "report"
+      ],
+      "budget": {
+        "wall_seconds": 86400
+      },
+      "max_rounds": 1000,
+      "max_steps": 10000
+    }
+  }
+}

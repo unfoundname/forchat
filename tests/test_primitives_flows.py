@@ -23,10 +23,10 @@ def test_runtime_spawns_and_reports() -> None:
         {
             "root": [
                 tool_chunks([("spawn", {"template": "coder", "task": "写 hello", "wait": True})]),
-                tool_chunks([("report", {"summary": "总完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "总完成"})]),
             ],
-            "coder": [tool_chunks([("report", {"summary": "hello ok"})])],
-            "reviewer": [tool_chunks([("report", {"summary": "review ok"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "hello ok"})])],
+            "reviewer": [tool_chunks([("report", {"verdict": "PASS", "summary": "review ok"})])],
         }
     )
     runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
@@ -52,11 +52,11 @@ def test_leaf_cannot_spawn() -> None:
         {
             "root": [
                 tool_chunks([("spawn", {"template": "coder", "task": "试图继续派活", "wait": True})]),
-                tool_chunks([("report", {"summary": "总完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "总完成"})]),
             ],
             "coder": [
                 tool_chunks([("spawn", {"template": "reviewer", "task": "越权", "wait": True})]),
-                tool_chunks([("report", {"summary": "只能自己收尾"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "只能自己收尾"})]),
             ],
         }
     )
@@ -75,7 +75,7 @@ def test_max_depth_fence() -> None:
         {
             "root": [
                 tool_chunks([("spawn", {"template": "coder", "task": "太深了", "wait": True})]),
-                tool_chunks([("report", {"summary": "被深度限制"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "被深度限制"})]),
             ]
         }
     )
@@ -85,7 +85,7 @@ def test_max_depth_fence() -> None:
     assert len(runtime.workers) == 1
 
 def test_max_workers_fence() -> None:
-    """worker 数量上限：超出的派生被拒，不会把资源吃光。"""
+    """max_workers 限制的是活跃 worker，不是历史总数：完成后的槽位可复用。"""
     raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
     raw["limits"]["max_workers"] = 2
     raw["workers"]["root"]["hooks"] = {}
@@ -98,22 +98,21 @@ def test_max_workers_fence() -> None:
             "root": [
                 tool_chunks([("spawn", {"template": "coder", "task": "A", "wait": True})]),
                 tool_chunks([("spawn", {"template": "coder", "task": "B", "wait": True})]),
-                tool_chunks([("report", {"summary": "只成功派了一个"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "两个都完成"})]),
             ],
-            "coder": [tool_chunks([("report", {"summary": "子完成"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "子完成"})])],
         }
     )
     runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
     runtime.start("任务")
 
-    rejected = runtime.log.query(type="spawn_rejected")
-    assert rejected and rejected[0]["reason"] == "max_workers", rejected
-    assert len(runtime.workers) == 2, runtime.workers
+    assert not runtime.log.query(type="spawn_rejected"), runtime.log.query(type="spawn_rejected")
+    assert len(runtime.workers) == 3, runtime.workers
 
 def test_state_persisted_and_reloaded() -> None:
-    """plan/笔记落盘：同一个 run 目录重新打开能读回。"""
+    """worker 私有 plan/笔记落盘：同一个 run 目录重新打开能读回。"""
     raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
-    raw["workers"]["root"]["tools"] = ["write_note", "report"]
+    raw["workers"]["root"]["tools"] = ["write_note", "write_plan", "report"]
     raw["workers"]["root"]["can_spawn"] = []
     raw["workers"]["root"]["hooks"] = {}
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
@@ -123,18 +122,20 @@ def test_state_persisted_and_reloaded() -> None:
         {
             "root": [
                 tool_chunks([("write_note", {"key": "plan", "value": "三步走"})]),
-                tool_chunks([("report", {"summary": "写完了"})]),
+                tool_chunks([("write_plan", {"goal": "写 plan", "steps": ["a", "b"]})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "写完了"})]),
             ]
         }
     )
-    Runtime(workflow, FakeProvider(responder), run_dir).start("写下 plan")
-
-    state_file = Path(run_dir) / "state.json"
-    assert state_file.is_file()
-    assert json.loads(state_file.read_text(encoding="utf-8"))["plan"] == "三步走"
+    runtime = Runtime(workflow, FakeProvider(responder), run_dir)
+    runtime.start("写下 plan")
+    root_id = next(iter(runtime.workers))
+    assert root_id is not None
 
     reloaded = Runtime(workflow, FakeProvider([]), run_dir)
-    assert reloaded.state["plan"] == "三步走"
+    assert reloaded.load_notes(root_id)["plan"] == "三步走"
+    assert reloaded.load_plan(root_id)["steps"] == ["a", "b"]
+    assert reloaded.load_plan(root_id)["revision"] == 1
 
 def test_no_report_means_failed() -> None:
     """只说话不交报告 = 未完成（不是 done）。"""
@@ -160,7 +161,7 @@ def test_on_report_hook() -> None:
     raw["workers"]["root"]["hooks"] = {"on_report": [{"action": "notify"}]}
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
-    responder = TemplateResponder({"root": [tool_chunks([("report", {"summary": "ok"})])]})
+    responder = TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})])]})
     runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
     runtime.start("任务")
     hooks = [e for e in runtime.log.query(type="hook_action") if e.get("hook") == "on_report"]
@@ -203,7 +204,7 @@ def test_unlimited_rounds_by_default() -> None:
                 tool_chunks([("read_state", {})]),
                 tool_chunks([("read_state", {})]),
                 tool_chunks([("read_state", {})]),
-                tool_chunks([("report", {"summary": "多轮后交付"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "多轮后交付"})]),
             ]
         }
     )
@@ -223,7 +224,7 @@ def test_inline_role_template() -> None:
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
     provider = FakeProvider(
-        TemplateResponder({"root": [tool_chunks([("report", {"summary": "ok"})])]})
+        TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})])]})
     )
     Runtime(workflow, provider, tmpdir()).start("任务")
     system = provider.seen[0][0]["content"]
@@ -236,10 +237,10 @@ def test_read_worker_report() -> None:
         {
             "root": [
                 tool_chunks([("spawn", {"template": "coder", "task": "子任务", "wait": True})]),
-                tool_chunks([("report", {"summary": "总完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "总完成"})]),
             ],
-            "coder": [tool_chunks([("report", {"summary": "coder 完成", "unresolved": ["x"]})])],
-            "reviewer": [tool_chunks([("report", {"summary": "审查通过"})])],
+            "coder": [tool_chunks([("report", {"verdict": "PASS", "summary": "coder 完成", "unresolved": ["x"]})])],
+            "reviewer": [tool_chunks([("report", {"verdict": "PASS", "summary": "审查通过"})])],
         }
     )
     runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
@@ -280,7 +281,7 @@ def test_parallel_spawn_and_log_integrity() -> None:
     raw["workers"]["coder"]["hooks"] = {}
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
-    coder_reply = tool_chunks([("report", {"summary": "分支完成"})])
+    coder_reply = tool_chunks([("report", {"verdict": "PASS", "summary": "分支完成"})])
     responder = TemplateResponder(
         {
             "root": [
@@ -290,7 +291,7 @@ def test_parallel_spawn_and_log_integrity() -> None:
                         ("spawn", {"template": "coder", "task": "B", "wait": False}),
                     ]
                 ),
-                tool_chunks([("report", {"summary": "两个分支已启动"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "两个分支已启动"})]),
             ],
             "coder": [coder_reply, coder_reply],
         }
@@ -326,7 +327,7 @@ def test_contracts_frozen_and_injected() -> None:
                     tool_chunks([("write_contract", {"key": "GET /api/videos", "content": "返回 {items: [...]}"})]),
                     tool_chunks([("write_contract", {"key": "GET /api/videos", "content": "改掉"})]),
                     tool_chunks([("write_contract", {"key": "GET /api/videos", "content": "v2", "replace": True})]),
-                    tool_chunks([("report", {"summary": "契约完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "契约完成"})]),
                 ]
             }
         )
@@ -342,7 +343,7 @@ def test_contracts_frozen_and_injected() -> None:
     assert runtime.state["contracts"]["GET /api/videos"]["version"] == 2
 
     second = FakeProvider(
-        TemplateResponder({"root": [tool_chunks([("report", {"summary": "新任务"})])]})
+        TemplateResponder({"root": [tool_chunks([("report", {"verdict": "PASS", "summary": "新任务"})])]})
     )
     resumed = Runtime(workflow, second, run_dir)
     resumed.start("继续")
@@ -368,9 +369,9 @@ def test_report_gate_requires_checks() -> None:
     responder = TemplateResponder(
         {
             "root": [
-                tool_chunks([("report", {"summary": "偷跑"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "偷跑"})]),
                 tool_chunks([("run_checks", {"checks": [{"name": "ok", "script": "ok.py"}]})]),
-                tool_chunks([("report", {"summary": "检查后完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "检查后完成"})]),
             ]
         }
     )
@@ -416,7 +417,7 @@ def test_truncated_tool_call_is_dropped() -> None:
         {
             "root": [
                 truncated,
-                tool_chunks([("report", {"summary": "重写后完成"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "重写后完成"})]),
             ]
         }
     )
@@ -428,6 +429,29 @@ def test_truncated_tool_call_is_dropped() -> None:
     assert all(event.get("tool") != "read_state" for event in results), results
     assert root.status == "done"
     assert root.report.summary == "重写后完成"
+
+
+def test_truncated_text_retries_instead_of_failing() -> None:
+    """finish_reason=length 且没有 tool call 时，应提示拆分重试，而不是直接失败。"""
+    raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
+    raw["workers"]["root"]["tools"] = ["report"]
+    raw["workers"]["root"]["can_spawn"] = []
+    raw["workers"]["root"]["hooks"] = {}
+    workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
+    truncated = [
+        {"choices": [{"delta": {"content": "半截输出"}}]},
+        {"choices": [{"delta": {}, "finish_reason": "length"}]},
+    ]
+    responder = TemplateResponder({
+        "root": [
+            truncated,
+            tool_chunks([("report", {"verdict": "PASS", "summary": "拆分后完成"})]),
+        ]
+    })
+    runtime = Runtime(workflow, FakeProvider(responder), tmpdir())
+    root = runtime.start("写长文件")
+    assert runtime.log.query(type="truncated_output_retry")
+    assert root.status == "done" and root.report.summary == "拆分后完成"
 
 
 def main() -> int:
@@ -446,6 +470,7 @@ def main() -> int:
         ("调度器并发上限", test_scheduler_concurrency_limit),
         ("并行派生与日志完整性", test_parallel_spawn_and_log_integrity),
         ("契约冻结与注入", test_contracts_frozen_and_injected),
+        ("截断输出重试", test_truncated_text_retries_instead_of_failing),
         ("report 前必须跑检查", test_report_gate_requires_checks),
         ("截断的工具调用被丢弃", test_truncated_tool_call_is_dropped),
     ]

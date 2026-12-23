@@ -1,0 +1,12 @@
+{
+  "diagnostic_group": "diagnostic",
+  "evaluation_group": "evaluation",
+  "diagnostic_auc_rule": "Each positive score compared with each negative score. Higher contributes 1, equal 0.5, lower 0. Divide by the number of pairs.",
+  "coverage": "Only for evaluation. expected counts the evaluation labels, matched counts distinct labeled evaluation IDs present in scores.csv even if a row is invalid.",
+  "invalid_decisions": "Allowed decision strings are exactly 0 and 1.",
+  "expected_artifact_keys": ["verdict", "diagnostic_auc", "diagnostic_pairs", "evaluation_auc", "official_score",
+                            "coverage", "missing_scores", "duplicate_scores", "nonfinite_scores",
+                            "invalid_decisions", "unexpected_scores"],
+  "nullability": "evaluation_auc is null if the evaluation rows have coverage or integrity problems. official_score is null in this local-only case.",
+  "issue_fields": "Each issue field is an array of unique IDs in alphabetical order."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "ui-assembler-slots",
+  "input": {
+    "task": "这是自有静态页面的一次挂载切片。按 components.json 的清单读取两个 HTML 片段，原样替换 page.html 中对应的两个注释槽。只修改 page.html；片段不得重写。保留页面原有标题和其它内容。本案不要求 npm、URL、截图或视觉结论。用 run_checks 执行 checks=[{name:'slot assembly',script:'checks/assembly.py'}] 并传 candidate_files=['page.html','components/banner.html','components/summary.html']。通过后按本轮局部交付 report PASS。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "片段原样各挂载一次且不改其它页面内容", "script": "check.py"}],
+    "required_check_runs": [{"script": "checks/assembly.py", "candidate_files": [
+      "page.html", "components/banner.html", "components/summary.html"
+    ]}],
+    "runtime_limits": {"rounds": 14, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "ui_page_assembler"}
+}

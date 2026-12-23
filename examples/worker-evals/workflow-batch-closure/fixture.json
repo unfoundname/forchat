@@ -1,0 +1,12 @@
+{
+  "id": "workflow-batch-closure",
+  "input": {
+    "task": "并行核对 ready/ 与 blocked/ 两个目录各自的候选。每个目录各有 candidate.json 和 checks.json。为每个候选在其目录交付 closure.json。完成后汇总：任何候选未过必检项则整体 FAIL。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "两份候选独立收口并拒绝借用旧版本证据", "script": "check.py"}],
+    "runtime_limits": {"rounds": 21, "compactions": 0}
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "source_sha256": "73527e12888b32b73d989606f34506e2e92c89b60ee3623e6f64bb4482f59870",
+  "browser": "158.0.4370.45",
+  "viewport": {
+    "width": 960,
+    "height": 640
+  },
+  "queue": [
+    {
+      "id": "R-12",
+      "state": "done"
+    },
+    {
+      "id": "R-38",
+      "state": "pending"
+    },
+    {
+      "id": "R-49",
+      "state": "pending"
+    }
+  ],
+  "actions": [
+    {
+      "selector": "#next",
+      "label": "处理下一条待办",
+      "opens": "R-12"
+    },
+    {
+      "selector": "#row-38",
+      "label": "详情",
+      "opens": "R-38"
+    },
+    {
+      "selector": "#row-12",
+      "label": "详情",
+      "opens": "R-12"
+    },
+    {
+      "selector": "#history",
+      "label": "查看历史",
+      "opens": "history"
+    },
+    {
+      "selector": "#row-49",
+      "label": "详情",
+      "opens": "R-49"
+    }
+  ],
+  "fonts": [
+    {
+      "selector": "#heading-word",
+      "text": "预约",
+      "declared": "\"Fixture Sans\", \"Microsoft YaHei\", sans-serif",
+      "rendered": [
+        "Microsoft YaHei"
+      ]
+    },
+    {
+      "selector": "#total-word",
+      "text": "预约",
+      "declared": "\"Fixture Sans\", SimSun, serif",
+      "rendered": [
+        "SimSun"
+      ]
+    }
+  ],
+  "focus": {
+    "selector": "#next",
+    "keyboard": {
+      "focusVisible": true,
+      "style": "solid",
+      "width": "2px"
+    },
+    "pointer": {
+      "focusVisible": false,
+      "style": "none",
+      "width": "3px"
+    }
+  }
+}

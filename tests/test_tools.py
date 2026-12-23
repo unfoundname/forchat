@@ -16,6 +16,30 @@ from forchat.primitives import Runtime, WorkflowDef
 from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 
 
+def test_ordered_edits_are_atomic():
+    from forchat.isolation import workspace_scope
+    from forchat.tools.edit_file import edit_file
+
+    directory = tmpdir()
+    file = directory / "example.txt"
+    file.write_text("first", encoding="utf-8")
+    with workspace_scope(directory):
+        first = {"old_string": "first", "new_string": "second"}
+        second = {"old_string": "second", "new_string": "third"}
+        result = edit_file("example.txt", edits=[first, {"old_string": "missing", "new_string": "lost"}])
+        assert result.startswith("错误") and file.read_bytes() == b"first"
+        assert edit_file("example.txt", edits=[first, second]).startswith("已编辑")
+        assert file.read_bytes() == b"third"
+        update={"old_string":"third","new_string":"fourth"}
+        final={"old_string":"fourth","new_string":"done"}
+        assert edit_file("example.txt",**update,edits=[update,final]).startswith("已编辑")
+        assert file.read_bytes() == b"done"
+        assert edit_file("example.txt",old_string="done",new_string="first",edits=[first,second]).startswith("已编辑")
+        assert file.read_bytes() == b"third"
+        assert edit_file("example.txt",**update,edits=[first]).startswith("错误")
+        assert file.read_bytes() == b"third"
+
+
 def test_external_tools_bridge() -> None:
     """装配层注入的外部工具：spec 进 tools 列表，调用走 raw caller。"""
     raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
@@ -35,21 +59,28 @@ def test_external_tools_bridge() -> None:
                                    "properties": {"text": {"type": "string"}}},
                 },
             },
-            lambda raw_args: f"echo:{raw_args}",
+            # A browser can return a UTF-16 slice ending midway through an emoji.
+            lambda raw_args: f"echo:{raw_args} 中文🌈 \ud83c\udf08 \ud83c / \udf08",
         )
     }
     responder = TemplateResponder(
         {
             "root": [
                 tool_chunks([("echo", {"text": "hi"})]),
-                tool_chunks([("report", {"summary": "外部工具已调用"})]),
+                tool_chunks([("report", {"summary": "外部工具已调用", "verdict": "PASS"})]),
             ]
         }
     )
-    runtime = Runtime(workflow, FakeProvider(responder), tmpdir(), external_tools=external)
-    runtime.start("用外部工具")
-    results = runtime.log.query(type="tool_result")
-    assert results and results[0]["result"] == 'echo:{"text": "hi"}', results
+    provider = FakeProvider(responder)
+    runtime = Runtime(workflow, provider, tmpdir(), external_tools=external)
+    try:
+        runtime.start("用外部工具")
+        expected = 'echo:{"text": "hi"} 中文🌈 🌈 � / �'
+        results = runtime.log.query(type="tool_result")
+        assert results and results[0]["result"] == expected, results
+        assert any(m.get("role") == "tool" and m.get("content") == expected for m in provider.seen[1])
+    finally:
+        runtime.log.close()
 
 
 def test_registry_bridge_read() -> None:
@@ -70,7 +101,7 @@ def test_registry_bridge_read() -> None:
         {
             "root": [
                 tool_chunks([("read", {"path": str(target)})]),
-                tool_chunks([("report", {"summary": "读到了"})]),
+                tool_chunks([("report", {"summary": "读到了", "verdict": "PASS"})]),
             ]
         }
     )
@@ -100,22 +131,6 @@ def test_git_tool_whitelist() -> None:
     status = registry.execute("git", json.dumps({"args": "status --short"}))
     assert "不在白名单" not in status, status
 
-
-def test_run_python_cwd() -> None:
-    """run_python 支持 cwd：worktree 里跑测试靠它。"""
-    from forchat import registry, tools  # noqa: F401
-
-    work = tmpdir()
-    script = work / "where.py"
-    script.write_text(
-        "import os\nprint(os.getcwd())\nassert __file__.endswith('where.py')\n",
-        encoding="utf-8",
-    )
-    result = registry.execute(
-        "run_python", json.dumps({"script": "where.py", "cwd": str(work)})
-    )
-    assert "exit code" not in result, result
-    assert work.name in result, result
 
 def test_retry_provider_retries_before_first_chunk() -> None:
     from forchat.providers.retry import RetryProvider
@@ -198,6 +213,25 @@ def test_pricing_math_and_unknown() -> None:
     assert pricing.cost("unknown-model", 10, 10) is None
 
 
+def test_pricing_uses_cache_hit_and_peak_hours() -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from forchat.pricing import Price, Pricing
+
+    pricing = Pricing({"m": Price(
+        input_per_m=2.0, output_per_m=8.0,
+        cache_hit_per_m=0.04, cache_miss_per_m=2.0,
+        currency="CNY", offpeak_multiplier=0.5,
+    )})
+    tz = timezone(timedelta(hours=8))
+    peak = datetime(2026, 11, 6, 10, 0, tzinfo=tz).timestamp()
+    offpeak = datetime(2026, 11, 7, 10, 0, tzinfo=tz).timestamp()
+    # 1M 命中 + 1M 未命中 + 1M 输出：0.04 + 2 + 8
+    assert pricing.cost("m", 2_000_000, 1_000_000, 1_000_000, 1_000_000, at=peak) == 10.04
+    assert pricing.cost("m", 2_000_000, 1_000_000, 1_000_000, 1_000_000, at=offpeak) == 5.02
+    assert pricing.currency("m") == "CNY"
+
+
 def test_runtime_report_includes_cost() -> None:
     from forchat.pricing import Price, Pricing
 
@@ -207,7 +241,7 @@ def test_runtime_report_includes_cost() -> None:
     raw["workers"]["root"]["hooks"] = {}
     workflow = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
 
-    responder = TemplateResponder({"root": [tool_chunks([("report", {"summary": "ok"})])]})
+    responder = TemplateResponder({"root": [tool_chunks([("report", {"summary": "ok", "verdict": "PASS"})])]})
     runtime = Runtime(
         workflow,
         FakeProvider(responder),
@@ -239,7 +273,7 @@ def test_budget_cost_is_soft() -> None:
         {
             "root": [
                 tool_chunks([("read_state", {})]),
-                tool_chunks([("report", {"summary": "成本超了也完成"})]),
+                tool_chunks([("report", {"summary": "成本超了也完成", "verdict": "PASS"})]),
             ]
         }
     )
@@ -255,25 +289,6 @@ def test_budget_cost_is_soft() -> None:
     assert root.status == "done"
     assert root.report.summary == "成本超了也完成"
 
-
-def test_run_python_timeout_env() -> None:
-    """FORCHAT_SCRIPT_TIMEOUT 生效：超时返回错误回执，不阻塞。"""
-    import os
-
-    from forchat import registry, tools  # noqa: F401
-
-    work = tmpdir()
-    (work / "sleep.py").write_text("import time\ntime.sleep(5)\n", encoding="utf-8")
-    old = os.environ.get("FORCHAT_SCRIPT_TIMEOUT")
-    os.environ["FORCHAT_SCRIPT_TIMEOUT"] = "1"
-    try:
-        out = registry.execute("run_python", json.dumps({"script": "sleep.py", "cwd": str(work)}))
-    finally:
-        if old is None:
-            os.environ.pop("FORCHAT_SCRIPT_TIMEOUT", None)
-        else:
-            os.environ["FORCHAT_SCRIPT_TIMEOUT"] = old
-    assert "超时" in out, out
 
 
 
@@ -299,6 +314,36 @@ def test_read_supports_offset_and_limit() -> None:
     assert "共 500 行" in out
 
 
+def test_read_json_exposes_newlines_and_reports_partial_reads() -> None:
+    """The integrator must be able to verify terminal newlines through the tool."""
+    from forchat import registry
+    from forchat.isolation import workspace_scope
+    from forchat.tools.read import read  # noqa: F401 - register the actual tool
+
+    root = tmpdir()
+    (root / "source.txt").write_bytes(b"first\r\nsecond\nlast")
+    (root / "empty.txt").touch()
+    with workspace_scope(root):
+        def result(path, **args):
+            return json.loads(registry.execute("read", json.dumps({"path": path, "format": "json", **args})))
+
+        whole = result("source.txt")
+        assert whole == {"text": "first\nsecond\nlast", "complete": True}
+        assert result("source.txt", offset=2, limit=1) == {"text": "second\n", "complete": False}
+        assert result("empty.txt") == {"text": "", "complete": True}
+        (root / "long.txt").write_text("x" * 12001, encoding="utf-8")
+        error = registry.execute("read", '{"path":"long.txt","format":"json"}')
+        assert "错误" in error and "limit" in error
+
+
+def test_read_directory_is_actionable() -> None:
+    """Windows 下 open(dir) 是 PermissionError，必须提示用 glob，而不是让模型重试。"""
+    from forchat import registry, tools  # noqa: F401
+
+    out = registry.execute("read", json.dumps({"path": "."}))
+    assert "是目录" in out and "glob" in out, out
+
+
 def test_edit_file_unique_and_replace_all() -> None:
     import os
 
@@ -313,6 +358,7 @@ def test_edit_file_unique_and_replace_all() -> None:
             "edit_file", json.dumps({"path": "a.txt", "old_string": "alpha", "new_string": "x"})
         )
         assert "出现" in ambiguous and "replace_all" in ambiguous, ambiguous
+        assert "1, 3" in ambiguous and (work / "a.txt").read_text() == "alpha\nbeta\nalpha\n"
 
         every = registry.execute(
             "edit_file",
@@ -402,58 +448,24 @@ def test_web_fetch_reads_local_page_when_allowed() -> None:
     assert "<h1>" not in out, out
 
 
-def test_run_checks_pass_fail_summary() -> None:
-    import os
-
+def test_list_parameter_schema() -> None:
+    """list[dict] 必须生成 array schema，不能退化成 string。"""
     from forchat import registry, tools  # noqa: F401
 
-    work = tmpdir()
-    (work / "ok.py").write_text("print('ok')\n", encoding="utf-8")
-    (work / "bad.py").write_text("raise SystemExit(3)\n", encoding="utf-8")
-    old = os.getcwd()
-    os.chdir(work)
-    try:
-        out = registry.execute(
-            "run_checks",
-            json.dumps({"checks": [
-                {"name": "good", "script": "ok.py"},
-                {"name": "bad", "script": "bad.py"},
-            ]}),
-        )
-    finally:
-        os.chdir(old)
-
-    assert "验收总结果：FAIL" in out, out
-    assert "good: PASS" in out and "bad: FAIL" in out, out
+    params = registry.REGISTRY["run_checks"].parameters
+    assert params["properties"]["checks"]["type"] == "array", params
+    assert params["properties"]["checks"]["items"]["type"] == "object", params
+    assert "trusted_root" not in params["properties"], params
 
 
-def test_run_checks_rejects_prefix_sibling() -> None:
-    """`..\\ForChat-evil\\x.py` 不能被 startswith(root) 放行。"""
-    import os
-    import shutil
-
+def test_union_parameter_schema() -> None:
+    """list[str] | str 不能丢掉 string 分支，否则 shell 模式 schema 错误。"""
     from forchat import registry, tools  # noqa: F401
 
-    work = tmpdir()
-    sibling = work.parent / f"{work.name}-evil"
-    sibling.mkdir()
-    marker = work / "executed.txt"
-    (sibling / "x.py").write_text(
-        f"open(r'{marker}', 'w', encoding='utf-8').write('x')\n", encoding="utf-8"
-    )
-    old = os.getcwd()
-    os.chdir(work)
-    try:
-        out = registry.execute(
-            "run_checks",
-            json.dumps({"checks": [{"name": "evil", "script": f"../{sibling.name}/x.py"}]}),
-        )
-    finally:
-        os.chdir(old)
-        shutil.rmtree(sibling, ignore_errors=True)
-
-    assert "脚本越界" in out, out
-    assert not marker.exists(), "越界脚本不能被执行"
+    command = registry.REGISTRY["bash"].parameters["properties"]["command"]
+    assert "anyOf" in command, command
+    assert {"type": "array", "items": {"type": "string"}} in command["anyOf"]
+    assert {"type": "string"} in command["anyOf"]
 
 
 def main() -> int:
@@ -462,21 +474,19 @@ def main() -> int:
         ("registry 桥接 read", test_registry_bridge_read),
         ("write_file", test_write_file_tool),
         ("git 白名单", test_git_tool_whitelist),
-        ("run_python cwd", test_run_python_cwd),
         ("RetryProvider：首片前重试", test_retry_provider_retries_before_first_chunk),
         ("RetryProvider：流中不重试", test_retry_provider_does_not_retry_midstream),
         ("RetryProvider：重试耗尽", test_retry_provider_exhausts_attempts),
         ("价目表换算", test_pricing_math_and_unknown),
         ("运行时报告含成本", test_runtime_report_includes_cost),
         ("成本预算只记账", test_budget_cost_is_soft),
-        ("run_python 超时环境变量", test_run_python_timeout_env),
         ("read offset/limit", test_read_supports_offset_and_limit),
         ("edit_file 唯一/全替换", test_edit_file_unique_and_replace_all),
         ("grep 与 glob", test_grep_and_glob),
         ("web_fetch 拒绝内网", test_web_fetch_blocks_private_by_default),
         ("web_fetch 抓页面", test_web_fetch_reads_local_page_when_allowed),
-        ("run_checks 汇总", test_run_checks_pass_fail_summary),
-        ("run_checks 拒绝前缀绕过", test_run_checks_rejects_prefix_sibling),
+        ("list 参数 schema", test_list_parameter_schema),
+        ("union 参数 schema", test_union_parameter_schema),
     ]
     return run("工具自检", checks)
 

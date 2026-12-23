@@ -1,0 +1,19 @@
+{
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "write_file",
+    "edit_file",
+    "page_screenshot",
+    "image_validate",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "description": "按页面和指定视口保存、复用及验证参考图，产出版本化 refs-map。",
+  "max_steps": 10000
+}

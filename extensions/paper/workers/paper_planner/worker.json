@@ -1,0 +1,19 @@
+{
+  "description": "论文研究规划：把题目拆成研究问题、检索式、证据标准、章节结构和里程碑。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "write_plan",
+    "read_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

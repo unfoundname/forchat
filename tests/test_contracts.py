@@ -16,6 +16,40 @@ from forchat.providers import FakeProvider, TemplateResponder, tool_chunks
 SPEC = {"type": "function", "function": {"name": "run_checks"}}
 
 
+def test_consumer_can_read_full_selected_contract_after_handoff(tmp_path):
+    raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
+    raw["workers"]["root"].update(tools=["write_contract", "spawn", "report"], can_spawn=["consumer"], hooks={})
+    raw["workers"]["consumer"] = {"role": "check the error path", "tools": ["read_contracts", "report"]}
+    definition = WorkflowDef.from_dict(raw, base_dir=MINIMAL.parent)
+    content = "请求字段约束。" * 1500 + "拒绝时返回 VERSION_CONFLICT，并保留用户草稿。"
+    observed = []
+
+    def consumer(messages):
+        if not any(m["role"] == "tool" for m in messages):
+            observed.append(messages[0]["content"])
+            return tool_chunks([("contract", {"action": "read", "key": "save"})])
+        observed.append(messages[-1]["content"])
+        return tool_chunks([("report", {"verdict": "PASS", "summary": "reviewed"})])
+
+    root_script = TemplateResponder({
+        "root": [tool_chunks([("write_contract", {"key": "save", "content": content, "status": "frozen"}),
+                              ("write_contract", {"key": "other", "content": "unrelated contract"}),
+                              ("spawn", {"template": "consumer", "task": "Verify save", "wait": True})]),
+                 tool_chunks([("report", {"verdict": "PASS", "summary": "done"})])],
+    })
+    provider = FakeProvider(lambda messages: consumer(messages) if "模板 consumer，" in messages[0]["content"]
+                            else root_script(messages))
+    runtime = Runtime(definition, provider, tmp_path / "run")
+    try:
+        runtime.start("Verify the selected interface")
+        assert runtime.state["contracts"]["save"]["sha256"] == hashlib.sha256(content.encode()).hexdigest()
+        prompt, result = observed
+        assert "contract 的 read" in prompt and "read_contracts" not in prompt and "VERSION_CONFLICT" not in prompt
+        assert content in result and "unrelated contract" not in result
+    finally:
+        runtime.log.close()
+
+
 def _workflow() -> WorkflowDef:
     raw = json.loads(MINIMAL.read_text(encoding="utf-8"))
     raw["workers"]["root"]["tools"] = [
@@ -46,7 +80,7 @@ def test_contract_hash_and_checks_pass() -> None:
                 "root": [
                     tool_chunks([("write_contract", _contract_call(content))]),
                     tool_chunks([("verify_contract", {})]),
-                    tool_chunks([("report", {"summary": "完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "完成"})]),
                 ]
             }
         )
@@ -73,8 +107,8 @@ def test_contract_failed_checks_reject_report() -> None:
             {
                 "root": [
                     tool_chunks([("write_contract", _contract_call("x"))]),
-                    tool_chunks([("report", {"summary": "偷跑"})]),
-                    tool_chunks([("report", {"summary": "再偷跑"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "偷跑"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "再偷跑"})]),
                 ]
             }
         )
@@ -98,8 +132,8 @@ def test_contract_tamper_detected() -> None:
         TemplateResponder(
             {
                 "root": [
-                    tool_chunks([("report", {"summary": "直接交"})]),
-                    tool_chunks([("report", {"summary": "再交"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "直接交"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "再交"})]),
                 ]
             }
         )
@@ -176,6 +210,7 @@ def test_report_contract_version_mismatch() -> None:
         "key": "api", "content": "v1", "status": "frozen",
     })
     ok = runtime._tool_report(root, tpl, {
+        "verdict": "PASS",
         "summary": "v1 完成", "contracts_used": {"api": 1},
     })
     assert ok == "report 已记录", ok
@@ -184,6 +219,7 @@ def test_report_contract_version_mismatch() -> None:
         "key": "api", "content": "v2", "status": "frozen", "replace": True,
     })
     rejected = runtime._tool_report(root, tpl, {
+        "verdict": "PASS",
         "summary": "旧版本", "contracts_used": {"api": 1},
     })
     assert "已升到 v2" in rejected, rejected
@@ -217,6 +253,26 @@ def test_contract_coverage_gate() -> None:
     }), encoding="utf-8")
     assert runtime._check_coverage(str(surface)) is None
     assert runtime.log.query(type="contract_coverage_checked")
+
+
+def test_coverage_rejects_empty_or_malformed_manifest() -> None:
+    runtime, root, _, workflow = _runtime_with_workers()
+    tpl = workflow.workers["root"]
+    runtime._tool_write_contract(root, tpl, {"key": "api", "content": "v1", "covers": ["*"]})
+    surface = tmpdir() / "surface.json"
+    for data in ([], {"items": [{"name": "missing id"}]}, {"items": ["ok", {}]},
+                 {"items": [23]}, {"items": ["  "]}, {"items": ["ok"], "exceptions": "ok"}):
+        surface.write_text(json.dumps(data), encoding="utf-8")
+        assert runtime._check_coverage(str(surface)), data
+
+
+def test_explicit_contract_verification_distinguishes_hash_only() -> None:
+    runtime, root, _, workflow = _runtime_with_workers()
+    tpl = workflow.workers["root"]
+    tpl.require_contracts = False
+    runtime._tool_write_contract(root, tpl, {"key": "api", "content": "v1"})
+    result = runtime._tool_verify_contract(root, tpl, {"key": "api"})
+    assert "仅核对内容哈希" in result and "api" in result and "PASS" not in result
 
 
 def main() -> int:

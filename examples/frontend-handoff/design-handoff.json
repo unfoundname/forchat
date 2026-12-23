@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "tokens": {
+    "background": "#FAF9F6",
+    "surface": "#FFFFFF",
+    "text": "#17141F",
+    "accent": "#0D625D",
+    "font_family": "system-ui",
+    "gap_px": 16,
+    "radius_px": 12
+  },
+  "layout": {
+    "sections": ["filters", "results"],
+    "mobile_columns": 1,
+    "desktop_columns": 2,
+    "desktop_min_width_px": 768
+  },
+  "components": {
+    "filters": {
+      "focus_outline_px": 2,
+      "disabled_opacity": 0.55
+    },
+    "results": {
+      "loading": "正在读取队列",
+      "empty": "暂无队列",
+      "error": "队列读取失败，请重试",
+      "ready": "队列记录"
+    }
+  }
+}

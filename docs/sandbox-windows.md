@@ -9,10 +9,10 @@
 $env:FORCHAT_SANDBOX = "acl"           # 打开
 $env:FORCHAT_SANDBOX_MODE = "workspace-write"   # 或 read-only
 # 可选：默认工作区 = 工具调用的 cwd
-$env:FORCHAT_SANDBOX_WORKSPACE = "D:\Project\ForChat"
+$env:FORCHAT_SANDBOX_WORKSPACE = $PWD.Path
 ```
 
-只对走 `subproc.run` 的工具生效（`run_python`、`git`）。`FORCHAT_SANDBOX` 未设置时行为完全不变。
+只对走 `subproc.run` 的工具生效（`bash`、`git`）。`FORCHAT_SANDBOX` 未设置时行为完全不变。
 
 ## 机制
 

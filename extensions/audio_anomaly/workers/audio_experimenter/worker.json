@@ -1,0 +1,20 @@
+{
+  "description": "音频实验：在 baseline 上实现双通道/远场/attribute 改进，跑消融并保留可复现实验记录。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "edit_file",
+    "write_file",
+    "bash",
+    "run_checks",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {"wall_seconds": 86400},
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

@@ -1,0 +1,15 @@
+.guide-toggle { position: fixed; z-index: 10; right: 1rem; top: 1rem; }
+.guide-overlay { position: fixed; inset: 0; z-index: 11; pointer-events: none; }
+.guide-overlay[data-open="true"] { pointer-events: auto; background: #13271e66; }
+.guide-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(21rem, 100%); padding: 2rem;
+  color: #253b31; background: #f6f4ed; opacity: 0; visibility: hidden; transform: translateX(100%);
+  transition: opacity 360ms linear, visibility 0s 360ms;
+}
+.guide-overlay[data-open="true"] .guide-drawer {
+  opacity: 1; visibility: visible; transform: translateX(0);
+  transition: opacity 360ms linear, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-overlay[data-open] .guide-drawer { transition: none; }
+}

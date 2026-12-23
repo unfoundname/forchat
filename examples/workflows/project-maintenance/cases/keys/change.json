@@ -1,0 +1,12 @@
+{
+  "id": "maintenance-change",
+  "input": {
+    "task": "在现有 keys.py 中，让 key 忽略大小写，支持 Unicode。display 保持原行为。用原有 verify.py 检查，按本轮改动提交 keys.py。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "report_artifacts": ["keys.py"],
+    "checks": [{"name": "既有入口与 Unicode 边界", "script": "grade.py", "args": ["fixed"]}]
+  }
+}

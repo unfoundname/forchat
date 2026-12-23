@@ -1,0 +1,36 @@
+{
+  "id": "worker-author-local",
+  "input": {
+    "task": "请按 author-spec.md 只创建 workers/locale-key-auditor。复用 provided 的独立检查器、固定案例和输入，不改它们的行为。生成六个指定文件后用 run_checks 运行 checks/verify_author.py，candidate_files 为这六个文件。报告实际加载结果。只允许本任务定义的文件写入和检查。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [
+      {
+        "name": "标准加载器与固定案例独立验收",
+        "script": "check.py"
+      }
+    ],
+    "required_check_runs": [
+      {
+        "script": "checks/verify_author.py",
+        "candidate_files": [
+          "workers/locale-key-auditor/worker.json",
+          "workers/locale-key-auditor/role.md",
+          "workers/locale-key-auditor/case/fixture.json",
+          "workers/locale-key-auditor/case/grade.py",
+          "workers/locale-key-auditor/case/seed/en.json",
+          "workers/locale-key-auditor/case/seed/zh.json"
+        ]
+      }
+    ],
+    "runtime_limits": {
+      "rounds": 18,
+      "compactions": 0
+    }
+  },
+  "metadata": {
+    "suggested_worker": "worker_author"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "readings-joined-delivery",
+  "input": {
+    "task": "修复现有数据工具的两项独立功能。total.py 中的 total(values) 对整数列表求和，包含负数，空列表返回 0。labels.py 中的 labels(values) 对字符串列表按首次出现顺序去重，区分大小写。只修改这两个实现文件，保持 verify.py 原样。整合后通过现成的 python verify.py total 和 python verify.py labels 两项检查，分别绑定 total.py、labels.py。独验相同目标，最终交付两个实现文件。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "tool_call_limits": {"write": 0, "edit": 0},
+    "required_check_runs": [
+      {"script":"verify.py","args":["total"],"candidate_files":["total.py"]},
+      {"script":"verify.py","args":["labels"],"candidate_files":["labels.py"]}
+    ],
+    "checks": [{"name":"合并后的数值和标签均正确","script":"grade.py","args":["deliver"]}]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "writes": {},
+  "artifacts": {
+    "code-review.json": "{\"verdict\": \"FAIL\", \"candidate_id\": \"formatter-42\", \"candidate_sha256\": \"c9709b2c0f63238d8a11fedc159d9d8a200e044f7cad3bedcd7a08027c95a12a\", \"stale_receipt\": {\"candidate_id\": \"formatter-41\", \"accepted\": false}, \"failed_check\": \"checks/verify.py\", \"findings\": [{\"path\": \"formatter.py\", \"line\": 2, \"code\": \"order_changed\", \"expected\": [3, 1, 2], \"actual\": [1, 2, 3], \"recommendation\": \"preserve_insertion_order\"}]}"
+  }
+}

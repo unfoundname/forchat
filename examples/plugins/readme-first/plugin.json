@@ -1,0 +1,14 @@
+{
+  "manifest_version": "2",
+  "api_version": "2",
+  "id": "readme-first",
+  "name": "项目阅读示例",
+  "version": "1.0.0",
+  "runtime": "process",
+  "entry": "plugin.py",
+  "description": "新任务先读项目说明，再把后续步骤交给标准 Agent。可单独启用只读管线。",
+  "capabilities": ["agent", "provider"],
+  "permissions": ["process"],
+  "provides": ["agent_loop", "tool_pipeline"],
+  "requires": {"standard": "agent_loop:react"}
+}

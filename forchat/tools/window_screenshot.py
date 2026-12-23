@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes as w
+import os
+from pathlib import Path
 import sys
 import time
-from pathlib import Path
 
 from ..registry import tool
+from ..windows_process_image import windows_process_image
+from ._images import image_output, image_result
 
 WINDOWS = sys.platform == "win32"
 PW_RENDERFULLCONTENT = 0x2
@@ -36,6 +39,8 @@ if WINDOWS:
     _user32 = ctypes.windll.user32
     _gdi32 = ctypes.windll.gdi32
     _WNDENUMPROC = ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+    _user32.GetWindowThreadProcessId.argtypes = (w.HWND, ctypes.POINTER(w.DWORD))
+    _user32.GetForegroundWindow.restype = w.HWND
 
 
 class _BitmapInfoHeader(ctypes.Structure):
@@ -95,42 +100,77 @@ def _capture(hwnd: int):
     return ok, image.convert("RGB"), rect
 
 
-def _fallback_grab(hwnd: int, rect):
+def _window_owner(hwnd: int) -> tuple[int, str]:
+    pid = w.DWORD()
+    _user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    return pid.value, windows_process_image(pid.value)
+
+
+def _fallback_grab(hwnd: int):
     from PIL import ImageGrab
 
     _user32.SetForegroundWindow(hwnd)
     time.sleep(0.2)
-    return ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom))
+    if _user32.GetForegroundWindow() != hwnd:
+        return None
+    rect = w.RECT()
+    if not _user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+        return None
+    image = ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom))
+    return image if _user32.GetForegroundWindow() == hwnd else None
 
 
 @tool(
     description="截取一个桌面应用窗口（Win32 PrintWindow，无需浏览器；后台窗口也可以）。"
-                "title 传窗口标题的一部分；返回图像标记。",
+                "按标题及可选的进程身份核对唯一窗口。验收时传入候选 PID 或可执行文件绝对路径。",
     params={
         "title": "窗口标题的子串（不区分大小写），例如 'DeepSeek Harness'",
+        "pid": "候选主窗口所属进程的 PID",
+        "executable": "候选主窗口所属进程的可执行文件绝对路径",
     },
 )
-def window_screenshot(title: str = "") -> str:
+def window_screenshot(title: str = "", pid: int = 0, executable: str = "") -> str:
     if not WINDOWS:
         return "错误：窗口截图只支持 Windows"
     title = (title or "").strip().lower()
     if not title:
         return "错误：window_screenshot 需要 title（窗口标题的一部分）"
-    matches = [(hwnd, name) for hwnd, name in _windows() if title in name.lower()]
+    if type(pid) is not int or pid < 0 or not isinstance(executable, str):
+        return "错误：pid 须为正整数，executable 须为绝对路径"
+    if executable and not Path(executable).is_absolute():
+        return "错误：executable 须为候选程序的绝对路径"
+    matches = []
+    host_pid = os.environ.get("FORCHAT_DESKTOP_HOST_PID")
+    host_match = False
+    for hwnd, name in _windows():
+        if title not in name.lower():
+            continue
+        actual_pid, actual_path = _window_owner(hwnd)
+        if str(actual_pid) == host_pid:
+            host_match = True
+            continue
+        if not actual_pid or (pid and pid != actual_pid):
+            continue
+        if executable and (not actual_path or Path(executable).resolve() != Path(actual_path).resolve()):
+            continue
+        matches.append((hwnd, name, actual_pid, actual_path))
+    if host_match and not (pid or executable):
+        return "错误：该标题匹配 ForChat 宿主。请核对候选程序是否已启动，并指定候选 PID 或可执行文件绝对路径"
     if not matches:
-        return f"错误：没有找到标题包含「{title}」的可见窗口"
-    hwnd, name = max(matches, key=lambda pair: _area(pair[0]))
-    ok, image, rect = _capture(hwnd)
+        return f"错误：没有找到标题包含「{title}」且符合进程条件的可见候选窗口"
+    if len(matches) != 1:
+        return f"错误：匹配到 {len(matches)} 个候选窗口，请指定 PID 及更精确的标题"
+    hwnd, name, actual_pid, actual_path = matches[0]
+    ok, image, _ = _capture(hwnd)
     if not ok or image.getextrema() == ((0, 0), (0, 0), (0, 0)):
-        image = _fallback_grab(hwnd, rect)
-    folder = Path(".screenshots")
-    folder.mkdir(parents=True, exist_ok=True)
-    out = folder / f"window-{int(time.time())}.png"
-    image.save(out)
-    return f"窗口「{name}」已截取 @@IMAGE:{out.resolve()}@@"
-
-
-def _area(hwnd: int) -> int:
-    rect = w.RECT()
-    _user32.GetWindowRect(hwnd, ctypes.byref(rect))
-    return max(0, rect.right - rect.left) * max(0, rect.bottom - rect.top)
+        if _window_owner(hwnd) != (actual_pid, actual_path):
+            return "错误：窗口所属进程已改变，截图未保存"
+        image = _fallback_grab(hwnd)
+    if image is None or _window_owner(hwnd) != (actual_pid, actual_path):
+        return "错误：无法确认截图来自指定候选窗口，请核对窗口是否可见及其进程身份"
+    try:
+        out = image_output("window")
+        image.save(out)
+    except (OSError, ValueError) as exc:
+        return f"错误：保存窗口截图失败：{exc}"
+    return f"窗口「{name}」已截取 PID={actual_pid} executable={actual_path or '未取得'} {image_result(out)}"

@@ -1,0 +1,65 @@
+{
+  "name": "realworld-conduit",
+  "version": 1,
+  "entry": "lead",
+  "limits": {
+    "max_concurrent": 4,
+    "max_workers": 9,
+    "max_total_workers": 9,
+    "max_depth": 1,
+    "shared_workspace": true,
+    "max_wall_seconds": 900
+  },
+  "workers": {
+    "lead": {
+      "role_file": "prompts/lead.md",
+      "description": "并行派发数据、API 和页面，依据独立验收组织定向返修与整合。",
+      "tools": ["read", "spawn", "spawn_batch", "wait_workers", "read_worker_report", "report"],
+      "can_spawn": ["data", "api", "frontend", "verification", "integration"],
+      "max_rounds": 36
+    },
+    "data": {
+      "role_file": "prompts/data.md",
+      "description": "交付 SQLite 迁移 schema.sql 和演示数据脚本 seed.sql。",
+      "tools": ["read", "write_file", "edit_file", "report"],
+      "min_writes": 1,
+      "max_rounds": 15,
+      "budget": {"wall_seconds": 240}
+    },
+    "api": {
+      "role_file": "prompts/api.md",
+      "description": "交付可启动的 server.py 和 RealWorld API 实现 api.py。",
+      "tools": ["read", "write_file", "edit_file", "report"],
+      "min_writes": 1,
+      "max_rounds": 22,
+      "budget": {"wall_seconds": 420}
+    },
+    "frontend": {
+      "role_file": "prompts/frontend.md",
+      "description": "交付用于注册、发文和浏览的 index.html、style.css、app.js。",
+      "tools": ["read", "write_file", "edit_file", "report"],
+      "min_writes": 1,
+      "max_rounds": 22,
+      "budget": {"wall_seconds": 420}
+    },
+    "verification": {
+      "role_file": "prompts/verification.md",
+      "description": "独立运行数据库重启、REST 和浏览器检查，交付覆盖全部候选产物的验收回执。",
+      "tools": ["run_checks", "report"],
+      "require_checks": true,
+      "check_scope_source": {"path": "intake.json", "key": "acceptance"},
+      "max_rounds": 7,
+      "budget": {"wall_seconds": 220}
+    },
+    "integration": {
+      "role_file": "prompts/integration.md",
+      "description": "凭已核对验收回执开工，交付文件校验清单 delivery.json 和运行说明 RUN.md。",
+      "tools": ["write_file", "report"],
+      "require_check_receipt": true,
+      "check_scope_source": {"path": "intake.json", "key": "acceptance"},
+      "min_writes": 2,
+      "max_rounds": 7,
+      "budget": {"wall_seconds": 160}
+    }
+  }
+}

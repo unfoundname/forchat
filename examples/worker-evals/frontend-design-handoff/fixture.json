@@ -1,0 +1,13 @@
+{
+  "id": "frontend-design-handoff",
+  "input": {
+    "task": "为自有队列工作台交付前端能直接消费的规格。只读 brief.json，先调用模板提供的 design_tokens（用 tone 和主色）、layout_plan 和 component_checklist（用 page，has_media=false）。保留设计工具返回的 clean-editorial 背景、表面及正文颜色，遵守项目已有主色、间距、圆角和系统字体，通用页面建议仅取本次有用的部分。在 write_plan 留下前端实现顺序。用 write_artifact 提交 design-handoff.json。JSON 只含 schema_version=1、tokens、layout、components。tokens 含 background、surface、text、accent、font_family、gap_px、radius_px；layout 含 sections、mobile_columns、desktop_columns、desktop_min_width_px；components 含 filters 和 results。filters 直接给数值 focus_outline_px、disabled_opacity，results 直接给 loading、empty、error、ready 对应文案。类型保持为实际数字、数组及字符串。保留 brief 输入，不写页面代码。工具或输入缺失时如实报告。成功后 report 并引用附件。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "前端消费 token、布局和组件状态", "script": "check.py", "artifact": "design-handoff.json"}],
+    "runtime_limits": {"rounds": 16, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "frontend_design"}
+}

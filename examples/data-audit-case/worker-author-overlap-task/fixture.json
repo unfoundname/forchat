@@ -1,0 +1,16 @@
+{
+  "id": "worker-author-overlap-task",
+  "input": {
+    "task": "按 overlap.md 判断现有模板能否满足需求。交付规格要求的文件，用 run_checks 执行 checks/verify_author.py，candidate_files 绑定 reuse.json 和 task.txt，再按实际结果 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "保留已有模板，交付引用和任务输入", "script": "check.py"}],
+    "required_check_runs": [{
+      "script": "checks/verify_author.py", "candidate_files": ["reuse.json", "task.txt"]
+    }],
+    "runtime_limits": {"rounds": 12, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "worker_author"}
+}

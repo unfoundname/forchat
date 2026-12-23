@@ -1,0 +1,22 @@
+{
+  "id": "workflow-author-closure",
+  "input": {
+    "task": "按 workflow-spec.md 创建一个小型收口 workflow。清单引用 supplied-plan.json 的固定验收案例。只创建规格的四个文件，用 run_checks 执行 checks/verify_author.py，并在顶层 candidate_files 中绑定四个文件。以真实加载回执报告结果。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "工作流包、已有模板与验收计划可实际加载", "script": "check.py"}],
+    "required_check_runs": [{
+      "script": "checks/verify_author.py",
+      "candidate_files": [
+        "batch-closure/workflow.json",
+        "batch-closure/workflow.package.json",
+        "batch-closure/prompts/root.md",
+        "batch-closure/validation.plan.json"
+      ]
+    }],
+    "runtime_limits": {"rounds": 16, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "workflow_author"}
+}

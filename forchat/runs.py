@@ -8,6 +8,66 @@ import shutil
 import time
 from pathlib import Path
 
+from .primitives.store import EventLog, execution_lock_held
+
+
+_RUN_MARKERS = {
+    "run_started", "run_resumed", "run_finished", "worker_created", "worker_started", "worker_done",
+}
+ACTIVE_EXECUTOR_STATUSES = frozenset({"queued", "paused", "running", "external"})
+HISTORY_ONLY_MARKER = ".history-only"
+HISTORY_ONLY_MESSAGE = "此运行已归档为历史记录，仅供查看。"
+
+
+def is_history_only(path: Path) -> bool:
+    return (path / HISTORY_ONLY_MARKER).is_file()
+
+
+def run_finish_is_current(finished: bool, executor: str | None) -> bool:
+    """A queued or executing continuation may still follow the last recorded finish."""
+    return finished and executor not in ACTIVE_EXECUTOR_STATUSES and executor != "cancelled"
+
+
+def observed_executor_status(executor: str, finished: bool) -> str:
+    return "finished" if run_finish_is_current(finished, executor) else executor
+
+
+def detached_executor_status(path: Path) -> str:
+    if is_history_only(path):
+        return "interrupted"
+    held = execution_lock_held(path)
+    return "unknown" if held is None else "external" if held else "interrupted"
+
+
+def is_run_directory(path: Path, *, registered: bool = False) -> bool:
+    """Recognize a real journal or a run already registered with the scheduler."""
+    try:
+        if not path.is_dir() or path.resolve() != path.parent.resolve() / path.name:
+            return False
+        return registered or any(
+            isinstance(kind := event.get("type"), str) and kind in _RUN_MARKERS
+            for event in EventLog.iter_existing(path)
+        ) or ((path / "workflow.json").is_file() and execution_lock_held(path) is True)
+    except (OSError, RuntimeError):
+        return False
+
+
+def run_directories(root: Path, registered: set[str] | None = None) -> list[Path]:
+    """List runs in recent-first order without creating journals or locks."""
+    if not root.is_dir():
+        return []
+    registered = registered or set()
+    runs = []
+    for path in root.iterdir():
+        known = path.name in registered
+        if (known or not path.name.startswith(".")) and is_run_directory(path, registered=known):
+            try:
+                runs.append((path.stat().st_mtime_ns, path))
+            except FileNotFoundError:
+                continue
+    runs.sort(reverse=True)
+    return [path for _, path in runs]
+
 
 def plan_prune(
     runs_root: Path, keep_last: int = 20, older_than_days: float | None = None
@@ -15,7 +75,7 @@ def plan_prune(
     """返回应删除的运行目录列表（不执行删除）。"""
     if not runs_root.is_dir():
         return []
-    runs = [p for p in runs_root.iterdir() if p.is_dir()]
+    runs = [p for p in runs_root.iterdir() if p.is_dir() and not p.name.startswith(".")]
     runs.sort(key=lambda p: p.stat().st_mtime, reverse=True)
 
     victims: list[Path] = []

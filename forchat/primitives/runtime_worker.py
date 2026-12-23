@@ -1,164 +1,302 @@
-"""WorkerMixin：单个 worker 的会话循环（唯一执行循环）、流式解析、收尾与 hook。"""
+"""WorkerMixin：单个 worker 的会话循环（唯一执行循环）与流式解析。"""
 from __future__ import annotations
 
-import base64
+import json
 import os
-import re
 import threading
 import time
-from pathlib import Path
+from uuid import uuid4
 
-from . import hooks as hooks_mod
-from .hooks import HookContext
+from ..text import TOOL_RESULT_CONTEXT_CHARS
+from ..tool_aliases import resumed_tool_context
+from . import runtime_resources
+from .agent_scope import AgentScope, ExtensionError
+from .repair_progress import ReportProgress
+from .report_read import worker_report_context
+from .retry_policy import connection_lost, direct_recovery, model_end
+from .runtime_compact import _message_chars, sanitize_tool_messages
+from .runtime_errors import ModelStreamError
+from .runtime_images import image_message
+from .runtime_launch import first_turn_recovery, repeatable_tools
+from .runtime_model_retry import stream_round_with_retry
+from .runtime_pause import wait_for_control
+from .runtime_tool_pipeline import execute_batch
 from .types import WorkerInstance
-from .workflow import WorkerTemplate
+from .workspace import (
+    delivery_output_fields,
+    dispatch_start_problem,
+    start_output_baseline,
+    worker_root,
+)
+
+
+def report_retry_message(continue_delivery: bool) -> str:
+    if continue_delivery:
+        return ("（当前续派任务刚开始。按本轮授权使用工具完成当前任务并验证，"
+                "完成或确认具体阻塞后再调用 report。上一轮结果仅供参考。）")
+    return ("（你还没有调用 report。现在必须立即调用 report："
+            "已完成就写结论；没完成就写清未完成项和阻塞原因。不要再展开新探索。）")
 
 
 class WorkerMixin:
 
-    @staticmethod
-    def _image_message(result: str) -> dict | None:
-        """把 @@IMAGE:path@@ 工具回执转成多模态 user 消息（OpenAI image_url 格式）。"""
-        if os.environ.get("FORCHAT_VISION") != "1" or "@@IMAGE:" not in result:
-            return None
-        match = re.search(r"@@IMAGE:(.+?)@@", result)
-        if not match:
-            return None
-        path = Path(match.group(1))
-        if not path.is_file():
-            return None
-        data = base64.b64encode(path.read_bytes()).decode("ascii")
-        return {
-            "role": "user",
-            "content": [
-                {"type": "text", "text": f"（截图 {path.name}）"},
-                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}},
-            ],
-        }
+    _image_message = staticmethod(image_message)
 
-    def _run_worker(
+    def _worker_interrupt_reason(self, worker: WorkerInstance) -> str | None:
+        if self._hard_stopped or worker.id in self._hard_workers:
+            return "budget_hard"
+        stop_event = self._stop_events.get(worker.id)
+        if self._continuation_cancelled.is_set() or (stop_event is not None and stop_event.is_set()):
+            return "stopped"
+        if self._wait_time_remaining(worker, float("inf"))[0] <= 0:
+            return "wall_clock"
+        return None
+
+    def _run_worker_inner(
         self, worker: WorkerInstance, resume: dict | None = None, run_hooks: bool = True
     ) -> None:
         tpl = self.wf.workers[worker.template]
+        recovery = first_turn_recovery(self, worker)
+        root = worker_root(worker, self.workspace)
+        if failure := dispatch_start_problem(
+            worker, root, self.guard, self.log, resumed=resume is not None, require_receipt=tpl.require_check_receipt,
+        ):
+            messages = (resume or {}).get("messages") or self._initial_messages(worker, tpl)
+            self._save_worker_state(worker, messages, 0, False)
+            reason, detail = failure
+            self._finish(worker, reason, reported=False, last_text=detail)
+            return
         worker.status = "running"
         started = time.time()
-        self.log.append("worker_started", worker_id=worker.id, template=worker.template, depth=worker.depth)
-        if run_hooks:
+        worker.wall_charge_at = started
+        self.log.append("worker_started", worker_id=worker.id, template=worker.template,
+                        depth=worker.depth, delivery=worker.delivery,
+                        **delivery_output_fields(worker),
+                        **start_output_baseline(worker, self.workspace))
+        if worker.id == self._root_id:
+            self._submit_recovered_children()
+        if run_hooks and (recovery is None or recovery.claim_hooks()):
             # 续跑时不重放 on_start：它上次已经跑过，重放会重复派生
             self._run_hooks(worker, "on_start")
 
-        messages = self._initial_messages(worker, tpl)
-        reason = "stop"
-        last_charge = started
+        messages = (resume or {}).get("messages") or self._initial_messages(worker, tpl)
         last_text = ""
         reported = False
-        rnd = 0
         if resume:
             # 断点续跑：从快照里的 messages 继续；轮次清零（max_rounds 是"单次会话"的闸）
-            messages = resume.get("messages") or messages
-            worker.snapshot_offset = len(messages)
-            rnd = 0
+            messages = resumed_tool_context(messages)
+            worker.restore_published_tools(resume)
+            worker.snapshot_offset = -1 if resume.get("launch_recovery") else len(messages)
             reported = bool(resume.get("reported", False))
             self.log.append("worker_snapshot_loaded", worker_id=worker.id,
                             resume_round=resume.get("round", 0), messages=len(messages))
+        self._live_messages[worker.id] = messages
+        if not resume and repeatable_tools(self, tpl):
+            # A verifier can lose its host inside the first tool call, before the
+            # usual end-of-round checkpoint has ever been written.
+            self._save_worker_state(worker, messages, 0, False)
+        agent = AgentScope(self, worker, tpl, resume)
+        try:
+            with agent:
+                reason, reported, last_text = self._drive_agent(agent, tpl, resume, recovery, reported)
+        except ExtensionError as exc:
+            reason = self._worker_interrupt_reason(worker) or "agent_error"
+            reported = False
+            if reason == "agent_error":
+                last_text = str(exc)
+                self.log.append("worker_error", worker_id=worker.id, delivery=worker.delivery,
+                                error=last_text, reason=reason)
+            elif reason == "stopped":
+                self.log.append("worker_stop_requested", worker_id=worker.id, round=agent.round)
 
+        self._charge_worker_wall(worker)
+        worker.wall_charge_at = None
+        self._save_worker_state(worker, self._live_messages[worker.id], agent.round, reported)
+        if recovery is not None:
+            self._first_turn_recovery = None
+        self._finish(worker, reason, reported=reported, last_text=last_text)
+
+    def _prepare_step(self, agent, tpl, messages):
+        worker, rnd = agent.worker, agent.round
+        if nudge := self._before_step(worker, tpl, rnd, background=bool(agent.jobs.active)):
+            messages.append({"role": "user", "content": nudge})
+        self._charge_worker_wall(worker)
+
+        # 预算是"记账"不是"闸"：超一点点继续跑，只留事件；真正会打断的只有墙钟
+        if worker.budget.exhausted() and not worker.budget.soft_logged:
+            worker.budget.soft_logged = True
+            self.log.append("budget_exceeded", worker_id=worker.id,
+                            budget=worker.budget.snapshot())
+        if self._budget_tripped and not self._total_budget_logged:
+            self._total_budget_logged = True
+            self.log.append("run_budget_exceeded", worker_id=worker.id,
+                            total_tokens=self.total_tokens, limit=self.max_total_tokens)
+
+        orphaned_tool_messages = sanitize_tool_messages(messages, worker.compression)
+        if orphaned_tool_messages:
+            worker.snapshot_offset = -1
+            self.log.append("tool_history_sanitized", worker_id=worker.id,
+                            round=rnd, removed=orphaned_tool_messages)
+        self._trim_context(worker, messages, rnd)
+        chars = sum(map(_message_chars, messages))
+        image_count = sum(
+            1 for item in messages
+            if isinstance(item.get("content"), list)
+            for part in item["content"]
+            if isinstance(part, dict) and part.get("type") == "image_url"
+        )
+        self.log.append("worker_context", worker_id=worker.id, delivery=worker.delivery, round=rnd,
+                        messages=len(messages), chars=chars, images=image_count)
+
+    def _drive_agent(self, agent, tpl, resume, recovery, reported):
+        """Host driver: the registered controller selects the next effect after every observation."""
+        worker = agent.worker
+        messages = self._live_messages[worker.id]
+        max_rounds = self.round_limit(tpl)
+        reason = "stop"
+        last_text = ""
+        truncated_retries = 0
+        empty_truncations = 0
+        report_retries = 0
+        report_progress = ReportProgress()
+        max_rounds_grace = False
+        deadline_nudged = False
+        decision = None
         # 默认不限轮数：协调型 worker 跑几十上百轮是正常的，真正的闸是预算与墙钟。
-        # 想给单个模板设上限，就在 workflow.json 里写 max_rounds。
         while True:
-            if self._hard_stopped or worker.id in getattr(self, "_hard_workers", set()):
-                reason = "budget_hard"
+            if worker.repair_progress.get("stalled"):
+                reason = "repair_stalled"
                 break
-            if tpl.max_rounds is not None and rnd >= tpl.max_rounds:
-                reason = "max_rounds"
+            wait_for_control(self, worker, messages)
+            if interrupt := self._worker_interrupt_reason(worker):
+                reason = interrupt
+                if reason == "stopped":
+                    self.log.append("worker_stop_requested", worker_id=worker.id, round=agent.round)
                 break
-            stop_event = self._stop_events.get(worker.id)
-            if stop_event is not None and stop_event.is_set():
-                reason = "stopped"
-                self.log.append("worker_stop_requested", worker_id=worker.id, round=rnd)
+            agent.jobs.deliver()
+            self._inject_mailbox(worker, messages)
+            if decision is None:
+                decision = agent.decide("start")
+            if decision["op"] == "stop":
                 break
-            rnd += 1
-            # 墙钟要按轮次记账，否则 wall_seconds 只有在 worker 结束后才生效
-            now = time.time()
-            worker.budget.charge(seconds=now - last_charge)
-            last_charge = now
-
-            if self._deadline_exceeded():
-                reason = "wall_clock"
-                self.log.append("run_expired", worker_id=worker.id,
-                                limit=self.max_wall_seconds)
-                break
-            # 预算是"记账"不是"闸"：超一点点继续跑，只留事件；真正会打断的只有墙钟
-            if worker.budget.exhausted() and not worker.budget.soft_logged:
-                worker.budget.soft_logged = True
-                self.log.append("budget_exceeded", worker_id=worker.id,
-                                budget=worker.budget.snapshot())
-            if self._budget_tripped and not self._total_budget_logged:
-                self._total_budget_logged = True
-                self.log.append("run_budget_exceeded", worker_id=worker.id,
-                                total_tokens=self.total_tokens, limit=self.max_total_tokens)
-
-            self._trim_context(worker, messages)
-            try:
-                text, calls, usage = self._stream_round(worker, tpl, messages, rnd)
-            except Exception as exc:                     # noqa: BLE001
-                # 模型/网络层炸了：只让这一个 worker 失败，不掀翻整次运行
-                stop_event = self._stop_events.get(worker.id)
-                if stop_event is not None and stop_event.is_set():
-                    reason = "stopped"                  # 子进程被 kill（硬中断）
-                    self.log.append("worker_hard_stopped", worker_id=worker.id,
-                                    detail=f"{type(exc).__name__}: {exc}")
-                    break
-                reason = "error"
-                self.log.append("worker_error", worker_id=worker.id,
-                                error=f"{type(exc).__name__}: {exc}")
-                last_text = last_text or f"（异常：{type(exc).__name__}: {exc}）"
-                break
-            tokens = usage["prompt"] + usage["completion"]
-            cost = None
-            if self.pricing is not None:
-                cost = self.pricing.cost(self.model, usage["prompt"], usage["completion"])
-            worker.budget.charge(
-                tokens=tokens,
-                prompt_tokens=usage["prompt"],
-                completion_tokens=usage["completion"],
-                cost_usd=cost or 0.0,
+            mode, max_rounds_grace = self._round_mode(
+                worker, messages, agent.round, max_rounds, max_rounds_grace, reported,
             )
-            self._charge_total(tokens, cost)
-            last_text = text
-
-            hard_limit = self._hard_worker_limit(tpl)
-            if hard_limit and worker.budget.spent_tokens >= hard_limit:
-                self._hard_stop_worker(worker, "worker", hard_limit)
-            if self._hard_stopped or worker.id in getattr(self, "_hard_workers", set()):
-                reason = "budget_hard"
+            if mode not in ("normal", "report_only"):
+                reason = mode
                 break
-
-            if usage.get("truncated") and calls:
-                # 参数缺尾巴，硬执行只会产生 JSON 错误：丢弃这一轮的调用，让模型重写
-                messages.append({"role": "assistant", "content": text or None})
+            report_only = mode == "report_only"
+            if (max_rounds is not None and not deadline_nudged
+                    and max_rounds - agent.round <= 2):
+                left = max(0, max_rounds - agent.round)
                 messages.append({
                     "role": "user",
-                    "content": "（上一条响应被 max_tokens 截断，工具参数不完整，已丢弃；"
-                               "请压缩输出后重新调用。）",
+                    "content": (f"（只剩 {left} 轮。必须立即调用 report，先把当前结论/失败原因"
+                                "交回；不要再做新的探索或截图。）"),
                 })
-                self.log.append("truncated_calls_dropped", worker_id=worker.id,
-                                round=rnd, count=len(calls))
-                continue
-
-            stop_event = self._stop_events.get(worker.id)
-            if stop_event is not None and stop_event.is_set():
-                reason = "stopped"
+                self.log.append("report_deadline_nudge", worker_id=worker.id,
+                                round=agent.round, rounds_left=left)
+                deadline_nudged = True
+            agent.round += 1
+            self._prepare_step(agent, tpl, messages)
+            if interrupt := self._worker_interrupt_reason(worker):
+                reason = interrupt
                 break
+            model_step = decision["op"] == "model"
+            if not model_step:
+                text, truncated, reasoning, direct_retry = "", False, "", False
+                calls = [{"id":"direct-" + uuid4().hex, "name":decision["name"],
+                          "arguments":json.dumps(decision["arguments"],ensure_ascii=False)}]
+            else:
+                direct_retry = direct_recovery(truncated_retries)
+                try:
+                    text, calls, truncated, reasoning = stream_round_with_retry(
+                        self, worker, tpl, messages, agent.round, direct_retry=direct_retry,
+                    )
+                except Exception as exc:                     # noqa: BLE001
+                    # 模型/网络层炸了：只让这一个 worker 失败，不掀翻整次运行
+                    if interrupt := self._worker_interrupt_reason(worker):
+                        reason = interrupt
+                        self.log.append("worker_hard_stopped", worker_id=worker.id,
+                                        detail=f"{type(exc).__name__}: {exc}")
+                        break
+                    reason = model_end(exc)
+                    self.log.append("worker_error", worker_id=worker.id, delivery=worker.delivery,
+                                    transport_interrupted=connection_lost(exc), error=f"{type(exc).__name__}: {exc}")
+                    detail = f"（异常：{type(exc).__name__}: {exc}）"
+                    last_text = detail if isinstance(exc, ModelStreamError) else last_text or detail
+                    break
+                last_text = text
+
+            if interrupt := self._worker_interrupt_reason(worker):
+                reason = interrupt
+                break
+
+            if truncated:
+                # Discard incomplete calls and ask for a complete smaller action
+                # in the same delivery. Only the active controller decides to stop.
+                if calls:
+                    self.log.append("truncated_calls_dropped", worker_id=worker.id, round=agent.round, count=len(calls))
+                truncated_retries += 1
+                empty_truncations = empty_truncations + 1 if not calls and not text.strip() else 0
+                decision = agent.decide("truncated", attempt=truncated_retries)
+                if decision["op"] != "stop":
+                    messages.append({"role": "assistant",
+                                     "content": text or "（响应被截断）"})
+                    note = self._truncation_notice(worker, tpl, attempt=truncated_retries)
+                    if calls:
+                        note += "未执行这批不完整的调用。先交最小完整参数或单个文件，后续分批提交。"
+                    messages.append({"role": "user", "content": note})
+                    self.log.append("truncated_output_retry", worker_id=worker.id,
+                                    round=agent.round, attempt=truncated_retries, empty_truncations=empty_truncations)
+                    continue
+                reason = "truncated"
+                self.log.append("truncated_output_giveup", worker_id=worker.id,
+                                round=agent.round)
+                break
+            truncated_retries = 0
+            empty_truncations = 0
 
             if not calls:
-                self._save_worker_state(worker, messages, rnd, reported)
-                reason = "stop"
+                decision = agent.decide("text", text=text)
+                if decision["op"] == "tool":
+                    if text:
+                        messages.append({"role":"assistant","content":text})
+                    continue
+                if worker.report is None and decision["op"] == "model":
+                    report_retries += 1
+                    continue_delivery = (agent.round == 1 and worker.delivery > 1 and resume is not None
+                                         and resume.get("round") == 0 and (max_rounds is None or max_rounds - agent.round > 2))
+                    messages.append({"role": "assistant",
+                                     "content": text or "（未调用工具，转为收口提醒）"})
+                    messages.append({
+                        "role": "user",
+                        "content": ("未完成项仍在本轮，请执行修复、派修或复验；确实受阻时按 report 的 blocker 说明交回。"
+                                    if worker.pending_repair else report_retry_message(continue_delivery)),
+                    })
+                    self.log.append("report_retry", worker_id=worker.id,
+                                    round=agent.round, attempt=report_retries, continue_delivery=continue_delivery)
+                    continue
+                self._save_worker_state(worker, messages, agent.round, reported)
+                if worker.pending_repair and (result := self._resume_pending(worker, tpl)):
+                    messages.append({"role": "user", "content": "返修任务汇合情况：" + worker_report_context(result, TOOL_RESULT_CONTEXT_CHARS)})
+                    report_retries = 0
+                    decision = agent.decide("recovered")
+                    continue
+                reason = "repair_no_action" if worker.pending_repair else "stop"
                 break
 
+            if model_step:
+                choice = agent.decide("proposal", text=text, calls=calls)
+                if choice["op"] != "execute":
+                    reason = "proposal_declined"
+                    break
+            report_retries = 0
             messages.append(
                 {
                     "role": "assistant",
                     "content": text or None,
+                    **({"reasoning_content": reasoning} if reasoning or direct_retry else {}),
                     "tool_calls": [
                         {"id": c["id"], "type": "function",
                          "function": {"name": c["name"], "arguments": c["arguments"]}}
@@ -166,115 +304,103 @@ class WorkerMixin:
                     ],
                 }
             )
-            for call in calls:
-                self._beat(worker.id)                     # 工具执行前也算活着
-                try:
-                    result = self._execute_tool(worker, tpl, call, messages)
-                except Exception as exc:                 # noqa: BLE001
-                    self.log.append("tool_error", worker_id=worker.id, tool=call["name"],
-                                    error=f"{type(exc).__name__}: {exc}")
-                    result = f"错误：{type(exc).__name__}: {exc}"
-                messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
-                image = self._image_message(result)
-                if image is not None:
-                    messages.append(image)
+            results, result = execute_batch(
+                agent, tpl, calls, messages, source="model" if model_step else "agent",
+                report_only=report_only, recovery=recovery,
+            )
 
-            self._save_worker_state(worker, messages, rnd, reported)
+            if blocked := report_progress.observe(self, worker, calls, result, messages):
+                reason, last_text = "report_stalled", blocked
+                break
+            self._save_worker_state(worker, messages, agent.round, reported)
+            if recovery is not None:
+                self._first_turn_recovery = recovery = None
+            if interrupt := self._worker_interrupt_reason(worker):
+                reason, reported = interrupt, False
+                break
+            if worker.repair_progress.get("stalled"):
+                reason = "repair_stalled"
+                break
             if worker.restart_requested:
                 # 同一个 worker 实例自重启：清空对话，事实保留
                 worker.restart_requested = False
-                messages = self._initial_messages(worker, tpl)
-                rnd = 0
+                decision = None
+                messages = self._restart_messages(worker, messages)
+                agent.round = 0
                 reported = False
                 worker.report = None
                 last_text = ""
-                last_charge = time.time()
+                worker.wall_charge_at = time.time()
                 worker.snapshot_offset = -1    # 新会话，快照要 reset
-                self.log.append("worker_restarted", worker_id=worker.id, task=worker.task[:120])
+                self._live_messages[worker.id] = messages
+                self.log.append("worker_restarted", worker_id=worker.id, delivery=worker.delivery, task=worker.task)
                 continue
             if worker.report is not None:
                 # report 是显式的完成信号：本轮结束，不再请求下一轮
                 reported = True
                 reason = "stop"
                 break
+            decision = agent.decide("tools", results=results, text=text)
+        return reason, reported, last_text
 
-        worker.budget.charge(seconds=time.time() - last_charge)
-        self._finish(worker, reason, reported=reported, last_text=last_text)
-    def _finish(self, worker: WorkerInstance, reason: str, reported: bool, last_text: str = "") -> None:
-        tpl = self.wf.workers[worker.template]
-        if reason == "error" and worker.retries_used < tpl.retries:
-            worker.retries_used += 1
-            worker.report = None
-            self.log.append("worker_retry", worker_id=worker.id,
-                            attempt=worker.retries_used, retries=tpl.retries)
-            self._run_worker(worker)
-            return
-
-        if worker.report is None:
-            worker.report = self._fallback_report(worker, last_text)
-        if reason == "stopped":
-            status = "killed"
-        elif reported:
-            status = "done"
-        else:
-            status = "failed"
-        # 只有真的调用过 report 才算完成；跑满轮次/超预算/只说话不交报告都不算
-        worker.report.status = "done" if status == "done" else "failed"
-        worker.report.budget = worker.budget.snapshot()
-        if self.pricing is not None:
-            worker.report.cost_usd = self.pricing.cost(
-                self.model,
-                worker.budget.spent_prompt_tokens,
-                worker.budget.spent_completion_tokens,
-            )
-        worker.status = status
-        self.log.append(
-            "worker_done",
-            worker_id=worker.id,
-            status=worker.status,
-            reason=reason,
-            budget=worker.budget.snapshot(),
-        )
-        self.log.append("report", worker_id=worker.id, report=worker.report.to_dict())
-        self._run_hooks(worker, "on_done" if worker.status == "done" else "on_fail")
     def _stream_round(
-        self, worker: WorkerInstance, tpl: WorkerTemplate, messages: list[dict], rnd: int
-    ) -> tuple[str, list[dict], dict[str, int]]:
-        self.log.append("round_start", worker_id=worker.id, round=rnd)
+        self, worker: WorkerInstance, tpl, messages: list[dict], rnd: int,
+    ) -> tuple[str, list[dict], bool, str]:
+        counters: dict = {}
+        started = time.perf_counter()
+        usage = None
+        try:
+            text, calls, truncated, reasoning = self._read_stream(worker, tpl, messages, rnd, counters)
+            estimate = max(1, (len(text) + sum(len(call["arguments"]) for call in calls)) // 4)
+            usage = runtime_resources.provider_usage(counters, estimate)
+            return text, calls, truncated, reasoning
+        finally:
+            # A failed attempt may already carry a receipt. Charge that attempt
+            # before retrying, without estimating output for a missing response.
+            accounted = usage if usage is not None else runtime_resources.provider_usage(counters)
+            if usage is not None or accounted["receipt"] is not None:
+                worker.generation_seconds += time.perf_counter() - started
+                runtime_resources.record_round_usage(self, worker, rnd, accounted)
+                hard_limit = self._hard_worker_limit(tpl)
+                if hard_limit and worker.budget.spent_tokens >= hard_limit:
+                    self._hard_stop_worker(worker, "worker", hard_limit)
+
+    def _read_stream(self, worker: WorkerInstance, tpl, messages: list[dict],
+                     rnd: int, counters: dict) -> tuple[str, list[dict], bool, str]:
+        self._live_outputs[worker.id] = ""
         content: list[str] = []
         thinking: list[str] = []
         pending: dict[int, dict] = {}
         truncated = False
-        prompt_tokens = 0
-        completion_tokens = 0
 
         stop_event = self._stop_events.setdefault(worker.id, threading.Event())
+        specs = self._request_tools(tpl, worker)
+        self.log.append("round_start", worker_id=worker.id, delivery=worker.delivery, round=rnd,
+                        **runtime_resources.request_header_fingerprints(messages, specs))
 
-        if self.stream_factory is not None:
-            # 请求级子进程：cancel/超时时 factory 直接 kill 子进程
-            stream = self.stream_factory(messages, self._tool_specs(tpl), stop_event)
-        else:
-            stream = self.provider.stream(self.model, messages, self._tool_specs(tpl))
-
-        for chunk in stream:
+        for chunk in self._model_stream(worker, messages, specs, stop_event):
+            # Capture delivered counters even when cancellation arrives with this frame.
+            counters.update(chunk.get("usage") or {})
             self._beat(worker.id)
             if stop_event.is_set():
                 # 协作式取消：只能做到"下一个分片到达时停"，在途网络请求没法硬杀
                 self.log.append("worker_stop_requested", worker_id=worker.id, round=rnd)
                 break
-            usage = chunk.get("usage") or {}
-            prompt_tokens += int(usage.get("prompt_tokens", 0))
-            completion_tokens += int(usage.get("completion_tokens", 0))
             choices = chunk.get("choices") or []
             if not choices:
                 continue
             choice = choices[0]
             delta = choice.get("delta") or {}
 
-            if delta.get("content"):
-                content.append(delta["content"])
-            if delta.get("reasoning_content"):
-                thinking.append(delta["reasoning_content"])
+            if content_delta := delta.get("content"):
+                content.append(content_delta)
+                self._live_outputs[worker.id] = (self._live_outputs[worker.id] + content_delta)[-4000:]
+                if self.on_delta:
+                    self.on_delta(content_delta, False)
+            if reasoning_delta := delta.get("reasoning_content"):
+                thinking.append(reasoning_delta)
+                if self.on_delta:
+                    self.on_delta(reasoning_delta, True)
 
             for tc in delta.get("tool_calls") or []:
                 slot = pending.setdefault(int(tc.get("index", 0)),
@@ -288,7 +414,7 @@ class WorkerMixin:
                     slot["arguments"] += fn["arguments"]
 
             if choice.get("finish_reason"):
-                self.log.append("round_finish", worker_id=worker.id, round=rnd,
+                self.log.append("round_finish", worker_id=worker.id, delivery=worker.delivery, round=rnd,
                                 finish_reason=choice["finish_reason"])
                 if choice["finish_reason"] == "length":
                     # 被 max_tokens 截断：工具参数可能缺尾巴，不硬执行
@@ -296,46 +422,21 @@ class WorkerMixin:
                     self.log.append("response_truncated", worker_id=worker.id, round=rnd)
 
         text = "".join(content)
-        if thinking and os.environ.get("FORCHAT_LOG_THINKING") == "1":
+        reasoning = "".join(thinking)
+        if reasoning and os.environ.get("FORCHAT_LOG_THINKING") == "1":
             # 整轮 thinking 合并成一条事件（默认关闭），不按 token 落盘
             self.log.append("thinking", worker_id=worker.id, round=rnd,
-                            chars=sum(len(item) for item in thinking),
-                            text="".join(thinking)[:4000])
+                            chars=len(reasoning), text=reasoning[:4000])
         if text:
-            self.log.append("assistant_message", worker_id=worker.id, round=rnd, text=text)
+            self.log.append("assistant_message", worker_id=worker.id, delivery=worker.delivery, round=rnd, text=text)
         calls = [pending[i] for i in sorted(pending)]
-        if completion_tokens == 0:
-            completion_tokens = max(1, (len(text) + sum(len(c["arguments"]) for c in calls)) // 4)
-        return text, calls, {"prompt": prompt_tokens, "completion": completion_tokens,
-                             "truncated": truncated}
-    def _run_hooks(self, worker: WorkerInstance, when: str) -> None:
-        tpl = self.wf.workers[worker.template]
-        for entry in tpl.hooks.get(when, []):
-            if hooks_mod.is_spawn(entry):
-                template = entry["spawn"]
-                task = str(entry.get("task", "review {worker_id}")).format(
-                    worker_id=worker.id, template=tpl.name
-                )
-                child = self._create_worker(template, task, parent=worker, depth=worker.depth)
-                if child is None:
-                    continue
-                self.log.append("hook_spawn", worker_id=worker.id, hook=when,
-                                child=child.id, template=template)
-                if entry.get("wait", False):
-                    self._run_worker(child)
-                else:
-                    self._submit(child)
-                continue
-
-            action = hooks_mod.ACTION_HOOKS[entry["action"]]
-            ctx = HookContext(runtime=self, worker_id=worker.id, state=self.state)
-            if entry.get("sync", True):
-                result = action(ctx)
-                self.log.append("hook_action", worker_id=worker.id, hook=when,
-                                action=entry["action"], result=result)
-            else:
-                self.scheduler.submit(self._hook_async, worker.id, when, action, ctx)
-    def _hook_async(self, worker_id: str, when: str, action, ctx: HookContext) -> None:
-        result = action(ctx)
-        self.log.append("hook_action", worker_id=worker_id, hook=when, action=action.__name__,
-                        result=result, async_=True)
+        return text, calls, truncated, reasoning
+    def _model_stream(self, worker, messages, tools, stop_event):
+        target = runtime_resources.active_model(self, worker)
+        def request():
+            if target.stream_factory is not None:
+                return target.stream_factory(messages, tools, stop_event)
+            return target.provider.stream(target.model, messages, tools)
+        if self.request_budget:
+            return self.request_budget.run(target, request, stop_event, messages=messages, tools=tools)
+        return request()

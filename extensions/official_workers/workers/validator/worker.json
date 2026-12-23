@@ -1,0 +1,19 @@
+{
+  "description": "验证新 worker/workflow：加载检查、单测、分层/行数；只读报告，不改文件。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "bash",
+    "run_checks",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

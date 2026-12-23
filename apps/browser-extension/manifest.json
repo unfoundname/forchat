@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "ForChat Capture",
+  "version": "0.4.0",
+  "description": "保存网页文字和图片到 ForChat 笔记，或把网页和视频片段交给 Dot。",
+  "permissions": ["contextMenus", "storage", "activeTab", "scripting", "downloads"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "发送到 ForChat",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "frontend-reconstruction-catalog",
+  "input": {
+    "task": "读取 spec.md，按规格仅写 catalog.js 并报告该文件。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [
+      {
+        "name": "搜索、分区、排序和分页",
+        "script": "grade.py",
+        "args": [
+          "catalog"
+        ]
+      }
+    ],
+    "report_artifacts": [
+      "catalog.js"
+    ]
+  },
+  "metadata": {
+    "suggested_worker": "ui_component"
+  }
+}

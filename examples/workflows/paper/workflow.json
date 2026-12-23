@@ -1,0 +1,87 @@
+{
+  "name": "paper",
+  "version": 1,
+  "entry": "root",
+  "limits": {
+    "max_concurrent": 12,
+    "max_depth": 2,
+    "max_workers": 20,
+    "max_wall_seconds": 604800,
+    "shared_workspace": true,
+    "max_total_workers": 300
+  },
+  "workers": {
+    "root": {
+      "role_file": "prompts/root.md",
+      "can_spawn": [
+        "paper_planner",
+        "cnki_scout",
+        "file_scout",
+        "insight_synth",
+        "doc_editor",
+        "citation_checker",
+        "paper_reviewer"
+      ],
+      "tools": [
+        "spawn",
+        "spawn_batch",
+        "wait_workers",
+        "inspect_worker",
+        "stop_worker",
+        "read_worker_report",
+        "write_plan",
+        "read_plan",
+        "write_artifact",
+        "run_checks",
+        "report"
+      ],
+      "budget": {
+        "wall_seconds": 86400
+      },
+      "max_rounds": 1000,
+      "max_steps": 10000
+    },
+    "paper_planner": {
+      "use": "paper_planner",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "cnki_scout": {
+      "use": "cnki_scout",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "file_scout": {
+      "use": "file_scout",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "insight_synth": {
+      "use": "insight_synth",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "doc_editor": {
+      "use": "doc_editor",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "citation_checker": {
+      "use": "citation_checker",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    },
+    "paper_reviewer": {
+      "use": "paper_reviewer",
+      "budget": {
+        "wall_seconds": 86400
+      }
+    }
+  }
+}

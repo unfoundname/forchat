@@ -1,0 +1,13 @@
+{
+  "id": "meta-analyst-handoff",
+  "input": {
+    "task": "阅读 brief.md，利用提供的本地材料拟出可由 worker_author 直接执行的规格。通过 write_artifact 交付 author-spec.json，再 report。保留输入和模板，验收在宿主执行。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "规格保留复用、权限、交接和正反验收", "script": "grade.py", "artifact": "author-spec.json"}],
+    "runtime_limits": {"rounds": 9, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "meta_analyst"}
+}

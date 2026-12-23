@@ -1,28 +1,29 @@
 """image_diff：比较参考图与实现图，给出客观差异指标 + 差异热力图。"""
 from __future__ import annotations
 
-import time
-from pathlib import Path
-
+from ..isolation import resolve_path
 from ..registry import tool
+from ._images import image_output
 
 
 @tool(
-    description="比较两张图片：返回差异像素比例、平均通道差，并保存红色差异热力图标记。",
+    description="比较同尺寸图片：返回差异像素比例、平均通道差，并保存红色差异热力图标记。",
     params={
         "reference": "参考图路径（基线）",
         "candidate": "待测图路径（实现）",
         "threshold": "单像素通道差阈值 0-255，默认 24（越小越严格）",
         "grid": "分区对比网格数（2-12），默认 6；用于定位布局/配色差异区域",
+        "resize_candidate": "默认 false，尺寸不同时拒绝比较。仅在明确需要归一化比较时设 true，其结果不可作像素对齐验收。",
     },
 )
-def image_diff(reference: str, candidate: str, threshold: int = 24, grid: int = 6) -> str:
+def image_diff(reference: str, candidate: str, threshold: int = 24, grid: int = 6,
+               resize_candidate: bool = False) -> str:
     try:
         from PIL import Image, ImageChops, ImageFilter
     except ImportError:
         return "错误：没有安装 Pillow，无法比较图片"
 
-    ref_path, cand_path = Path(reference), Path(candidate)
+    ref_path, cand_path = resolve_path(reference), resolve_path(candidate)
     for path in (ref_path, cand_path):
         if not path.is_file():
             return f"错误：图片不存在 -> {path}"
@@ -34,6 +35,9 @@ def image_diff(reference: str, candidate: str, threshold: int = 24, grid: int = 
 
     resized = ref.size != cand.size
     if resized:
+        if not resize_candidate:
+            return (f"错误：图片尺寸不同，参考 {ref.width}x{ref.height}，"
+                    f"候选 {cand.width}x{cand.height}。像素验收必须使用同尺寸图像。")
         cand = cand.resize(ref.size)
 
     diff = ImageChops.difference(ref, cand)
@@ -49,14 +53,12 @@ def image_diff(reference: str, candidate: str, threshold: int = 24, grid: int = 
     ratio = (changed / total) if total else 0.0
     mean = sum(value * count for value, count in enumerate(max_diff.histogram())) / total
 
-    folder = Path(".screenshots")
-    folder.mkdir(parents=True, exist_ok=True)
-    out = folder / f"diff-{int(time.time())}.png"
+    out = image_output("diff")
     red = Image.new("RGB", ref.size, (255, 0, 0))
     heat = Image.composite(red, ref, mask)
     heat.save(out)
 
-    note = "（尺寸不同，已把 candidate 缩放到 reference）" if resized else ""
+    note = "（归一化比较：已缩放 candidate，不可作像素对齐验收）" if resized else ""
     lines = [f"差异像素 {ratio * 100:.2f}%（阈值 {limit}），平均通道差 {mean:.1f}；"
              f"reference={ref.width}x{ref.height} {note}"]
 

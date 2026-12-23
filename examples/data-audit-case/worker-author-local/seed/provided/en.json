@@ -1,0 +1,5 @@
+{
+  "queued": "{count} items",
+  "owner": "Owned by {owner}",
+  "archive": "Archive"
+}

@@ -1,0 +1,3 @@
+cases/team/seed/*.md text eol=lf
+cases/team/seed/*.json text eol=lf
+cases/team/seed/*.css text eol=lf

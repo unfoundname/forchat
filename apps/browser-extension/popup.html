@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>浏览器收藏</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="popup">
+  <main class="wrap">
+    <header><h1 id="heading">当前页面</h1><a href="options.html" target="_blank" rel="noopener">连接设置</a></header>
+    <p class="context-title" id="context-title">正在读取当前标签页…</p>
+    <p class="muted" id="context-detail"></p>
+    <div class="field">
+      <label for="rule">处理方式</label>
+      <select id="rule" disabled><option value="">收进收件箱</option></select>
+    </div>
+    <div class="field">
+      <label for="note">备注</label>
+      <textarea id="note" rows="2" maxlength="2000" placeholder="比如：看看这一秒的画面构图"></textarea>
+    </div>
+    <div class="actions">
+      <button id="save-note" hidden>存入笔记</button>
+      <button class="primary" id="send" disabled>收进收件箱</button>
+      <button id="download" hidden>下载视频</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script src="api.js"></script><script src="capture.js"></script><script src="popup.js"></script>
+</body>
+</html>

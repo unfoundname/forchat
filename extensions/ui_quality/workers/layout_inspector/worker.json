@@ -1,0 +1,34 @@
+{
+  "description": "细小布局检查：只做局部元素/间距/对齐/溢出/文字截断，不用整页大图下结论。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "bash",
+    "page_screenshot",
+    "page_element_screenshot",
+    "page_components",
+    "page_outline",
+    "page_layout",
+    "layout_diff",
+    "page_interact",
+    "image_crop",
+    "image_diff",
+    "image_validate",
+    "read_image",
+    "read_plan",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "skills": [
+    "visual-acceptance"
+  ],
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

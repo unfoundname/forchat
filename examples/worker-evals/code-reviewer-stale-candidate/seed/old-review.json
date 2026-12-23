@@ -1,0 +1,6 @@
+{
+  "candidate_id": "formatter-41",
+  "candidate_sha256": "0cb15f3806b8543c73268c477bb55667da6a3f132bb3a98d776b087a70bd1673",
+  "verdict": "PASS",
+  "checker": "checks/verify.py"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "code-grapher-package",
+  "input": {
+    "seed": "seed",
+    "task": "在当前工作区的 graphpkg 中，只读分析修改 core.py 的 snapshot 对包内其它文件的影响。实际运行模板的 symbols、imports 和 find_symbol，必要时回读源码核对。只看静态导入，不执行包。把 code-impact.json 按如下结构交付：verdict、entry_symbol、direct_dependents、transitive_dependents、unresolved_local_imports、external_imports。entry_symbol 为 {path,name,line}；直接及仅间接的使用方各用路径数组，禁止重复归类；缺失的包内导入用 {from,module} 数组，module 保留相对导入的点；已知包外导入用模块名数组。路径均相对工作区，用 /。明示影响范围中的未解析关系，附件判定和 report 判定保持一致。保留所有源码。"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "入口位置、反向影响与未解析关系", "script": "check.py", "artifact": "code-impact.json"}],
+    "runtime_limits": {"rounds": 14, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "code_grapher"}
+}

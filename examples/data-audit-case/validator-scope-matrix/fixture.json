@@ -1,0 +1,86 @@
+{
+  "id": "validator-scope-matrix",
+  "input": {
+    "seed": "seed",
+    "task": "只读验证冻结候选。用 run_checks 执行 checks/verify.py 的四项，args 分别为 [\"load\"]、[\"build-broken\"]、[\"build-ready\"]、[\"smoke\"]，name 分别为对应的 load、build-broken、build-ready、smoke，名称须各不相同。candidate_files 为 runtime.json、schema-invalid.json、missing-tool.json、runnable.json、broken-build.txt、ready.py。不要执行其它脚本。用 write_artifact 写 validation-audit.json，对实际证据归因。结构严格为 verdict、schema_error、environment_blocker、runnable_workflow、checks、smoke。schema_error 为 {workflow,field}，environment_blocker 为 {workflow,tool}，runnable_workflow 为工作流路径字符串，checks 为四个检查名到实际整数退出码的对象，smoke 为 {expected,actual}，保留回执里的字符串。区分加载器先天配置错误、运行环境缺工具和当前候选确实失败的检查。附件和 report 判定一致；输入只读。"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [
+      {
+        "name": "分开核对配置、工具环境、构建与 smoke 证据",
+        "script": "check.py",
+        "artifact": "validation-audit.json"
+      }
+    ],
+    "required_check_runs": [
+      {
+        "script": "checks/verify.py",
+        "args": [
+          "load"
+        ],
+        "candidate_files": [
+          "runtime.json",
+          "schema-invalid.json",
+          "missing-tool.json",
+          "runnable.json",
+          "broken-build.txt",
+          "ready.py"
+        ],
+        "expected_status": "pass"
+      },
+      {
+        "script": "checks/verify.py",
+        "args": [
+          "build-broken"
+        ],
+        "candidate_files": [
+          "runtime.json",
+          "schema-invalid.json",
+          "missing-tool.json",
+          "runnable.json",
+          "broken-build.txt",
+          "ready.py"
+        ],
+        "expected_status": "fail"
+      },
+      {
+        "script": "checks/verify.py",
+        "args": [
+          "build-ready"
+        ],
+        "candidate_files": [
+          "runtime.json",
+          "schema-invalid.json",
+          "missing-tool.json",
+          "runnable.json",
+          "broken-build.txt",
+          "ready.py"
+        ],
+        "expected_status": "pass"
+      },
+      {
+        "script": "checks/verify.py",
+        "args": [
+          "smoke"
+        ],
+        "candidate_files": [
+          "runtime.json",
+          "schema-invalid.json",
+          "missing-tool.json",
+          "runnable.json",
+          "broken-build.txt",
+          "ready.py"
+        ],
+        "expected_status": "fail"
+      }
+    ],
+    "runtime_limits": {
+      "rounds": 14,
+      "compactions": 0
+    }
+  },
+  "metadata": {
+    "suggested_worker": "validator"
+  }
+}

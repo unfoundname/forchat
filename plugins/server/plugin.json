@@ -1,0 +1,12 @@
+{
+  "manifest_version": "1",
+  "id": "server",
+  "name": "Server Ingest",
+  "version": "0.1.0",
+  "api_version": "1",
+  "description": "服务器/转发器/Webhook 参考插件：通过 HTTP 投递外部事件。",
+  "capabilities": ["ingest"],
+  "triggers": ["webhook", "text", "image", "schedule"],
+  "permissions": ["network"],
+  "auth": { "mode": "token", "header": "X-ForChat-Token" }
+}

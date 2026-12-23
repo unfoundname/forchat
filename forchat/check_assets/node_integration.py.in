@@ -1,0 +1,116 @@
+"""Standalone project check installed in the candidate and launched by ForChat run_checks."""
+import json
+import os
+import re
+import shlex
+from pathlib import Path
+import subprocess
+import sys
+import uuid
+
+
+def run(*args, env=None):
+    return subprocess.run([str(Path("node_modules/.forchat-runtime/node.exe").resolve()), *args],
+                          env=env, check=False).returncode
+
+
+def main():
+    drive = os.environ.get("FORCHAT_NODE_PROJECT_DRIVE")
+    boundary = os.environ.get("FORCHAT_SANDBOX_WORKSPACE")
+    if drive and boundary:
+        os.chdir(Path(drive) / Path.cwd().relative_to(Path(boundary)))
+    mode, *names = sys.argv[1:]
+    if mode == "renderer-isolation":
+        source = next((p for p in (Path("src/renderer"), Path("app/src/renderer")) if p.is_dir()),None)
+        if source is None:
+            raise ValueError("渲染层源码缺失")
+        files=[p for p in source.rglob("*") if p.suffix in (".ts",".tsx",".js",".jsx",".mjs")]
+        offenders=[]
+        for path in files:
+            text=path.read_text(encoding="utf8",errors="replace")
+            if (re.search(r"""(?:from\s*|require\(\s*)['"]electron['"]""",text)
+                    or re.search(r"\bnodeIntegration\s*:\s*true\b",text)
+                    or ("mock" not in str(path).lower() and re.search(r"\bipcRenderer\b",text))):
+                offenders.append(str(path))
+        print(f"renderer sources={len(files)}, direct native access={offenders}")
+        return int(not files or bool(offenders))
+    if mode in ("renderer","backend"):
+        for directory in (Path.cwd(), Path.cwd()/"app"):
+            manifest = directory/"package.json"
+            if not manifest.is_file():
+                continue
+            scripts = json.loads(manifest.read_text("utf-8-sig")).get("scripts", {})
+            command = (scripts.get("test:web") or scripts.get("test:renderer")) if mode=="renderer" else (
+                scripts.get("test:node") or scripts.get("test:main"))
+            if not command:
+                continue
+            parts = shlex.split(command)
+            if re.search(r"[;&|<>]",command):
+                raise ValueError("复合测试命令须由统筹提供专用前端检查")
+            os.chdir(directory)
+            env = dict(os.environ,CI="1")
+            if parts[:2] == ["vitest","run"]:
+                if not any(p.startswith("--pool") for p in parts):
+                    parts.extend(["--pool=threads","--no-file-parallelism"])
+                args=["--preserve-symlinks","--preserve-symlinks-main",
+                      "node_modules/vitest/vitest.mjs",*parts[1:],"--no-passWithNoTests"]
+            elif parts[:1] == ["node"]:
+                args=parts[1:]
+            else:
+                raise ValueError("请由统筹提供对应模块的独立测试脚本")
+            result=subprocess.run([str(Path("node_modules/.forchat-runtime/node.exe").resolve()),*args],
+                                  env=env,capture_output=True,encoding="utf8",errors="replace")
+            print(result.stdout)
+            print(result.stderr,file=sys.stderr)
+            minimum=int(names[0]) if names else 1
+            plain=re.sub(r"\x1b\[[0-9;]*m","",result.stdout+"\n"+result.stderr)
+            summaries=re.findall(r"(?m)^\s*Tests\s+([^\n]+)",plain)
+            passed=max((int(m[1]) for line in summaries if (m:=re.search(r"(\d+) passed",line))),default=0)
+            print(f"passed={passed}, required={minimum}")
+            rc=result.returncode or int(passed<minimum)
+            configs=("tsconfig.web.json",) if mode=="renderer" else ("tsconfig.node.json","tsconfig.signaling.json")
+            for config in configs:
+                if Path(config).is_file():
+                    rc=run("node_modules/typescript/bin/tsc","--noEmit","-p",config,env=env) or rc
+            return rc
+        raise ValueError(f"缺少 {mode} 的专属测试入口")
+    if mode == "typecheck":
+        return run("node_modules/typescript/bin/tsc", "--noEmit", "--pretty", "false", "-p", names[0])
+    if mode != "vitest" or not names or any(not Path(n).is_file() for n in names):
+        raise ValueError("Missing frozen test files")
+    scratch = Path("node_modules/.forchat-runtime") / uuid.uuid4().hex
+    scratch.mkdir()
+    result = scratch / "result.json"
+    env = dict(os.environ, TEMP=str(scratch.resolve()), TMP=str(scratch.resolve()), CI="1")
+    if Path("node_modules/better-sqlite3").is_dir():
+        js = ("const D=require('better-sqlite3');const f=process.argv[1];let d=new D(f);"
+              "d.exec('create table proof(x);insert into proof values(42)');d.close();d=new D(f);"
+              "const r=d.prepare('select x,sqlite_version() version from proof').get();d.close();"
+              "console.log(JSON.stringify(r));if(r.x!==42)process.exit(1)")
+        if run("-e", js, str(scratch / "proof.db"), env=env):
+            return 1
+    rc = run("node_modules/vitest/vitest.mjs", "run", *names, "--pool=threads",
+             "--minWorkers=1", "--maxWorkers=1",
+             "--no-passWithNoTests", "--reporter=json", "--outputFile=" + str(result), env=env)
+    if not result.is_file():
+        print(f"Vitest exited {rc}; no suite report was produced", flush=True)
+        return 1
+    data = json.loads(result.read_text("utf8"))
+    actual = set()
+    for suite in data["testResults"]:
+        matched = [name for name in names if Path(suite["name"]).as_posix().endswith("/" + name)]
+        states = suite.get("assertionResults", [])
+        passed = sum(case["status"] == "passed" for case in states)
+        print(f"{matched or suite['name']}: {passed}/{len(states)}")
+        if len(matched) == 1 and states and passed == len(states):
+            actual.add(matched[0])
+        if suite.get("message"):
+            print(suite["message"][:1800])
+        for case in states:
+            if case["status"] != "passed":
+                print(case.get("fullName"), *[s.split("\n    at ")[0][:1000] for s in case.get("failureMessages", [])])
+    return rc or int(actual != set(names) or not data["success"])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

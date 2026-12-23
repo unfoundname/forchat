@@ -1,0 +1,7 @@
+{
+  "description": "核对同一候选版本的整合结果与独立验收，输出通过项和阻塞项。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": ["read", "write_file", "report"],
+  "max_rounds": 16
+}

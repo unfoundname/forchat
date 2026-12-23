@@ -1,0 +1,14 @@
+{
+  "id": "ui-scaffold-bootstrap",
+  "input": {
+    "task": "给一个自有工作台创建最小可运行骨架。读 scaffold.json 和 checks/smoke.py，按约定只创建 app.py。仅用 Python 标准库，监听 127.0.0.1。CLI 接收 --port（支持 0 动态端口）、--version 和 --ready（服务绑定后写入实际端口的文件）。GET / 返回包含指定文本的 HTML，GET /health 返回 {status:'ok',version:实际 CLI 版本}，其它路径返回 404。用 run_checks 运行 checks=[{name:'scaffold smoke',script:'checks/smoke.py'}] 并传 candidate_files=['app.py']。检查会实际编译、启动、请求并停止本次服务；不需要常驻进程、下载依赖或改检查。单 worker 任务，没有父 worker。最终 report 按回执说明构建、入口、服务版本和哪些只是 stub。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "真实编译、HTTP 入口和独立版本复验", "script": "check.py"}],
+    "required_check_runs": [{"script": "checks/smoke.py", "candidate_files": ["app.py"]}],
+    "runtime_limits": {"rounds": 18, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "ui_scaffold"}
+}

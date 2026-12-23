@@ -1,0 +1,5 @@
+{
+  "writes": {
+    "storage.py": "import sqlite3\nfrom contextlib import closing\n\n\ndef add(db_path: str, label: str) -> int:\n    with closing(sqlite3.connect(db_path)) as connection, connection:\n        connection.execute('CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, label TEXT NOT NULL)')\n        cursor = connection.execute('INSERT INTO items (label) VALUES (?)', (label,))\n        return int(cursor.lastrowid)\n\n\ndef get(db_path: str, item_id: int) -> str | None:\n    with closing(sqlite3.connect(db_path)) as connection, connection:\n        connection.execute('CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY, label TEXT NOT NULL)')\n        row = connection.execute('SELECT label FROM items WHERE id = ?', (item_id,)).fetchone()\n        return row[0] if row else None\n"
+  }
+}

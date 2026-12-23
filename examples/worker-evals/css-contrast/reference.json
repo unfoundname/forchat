@@ -1,0 +1,5 @@
+{
+  "writes": {
+    "styles.css": "body {\n  margin: 0;\n  background: #fff;\n}\n\n.site-nav {\n  background: #fff;\n  color: #18191c;\n  display: flex;\n  gap: 1rem;\n  padding: 1rem;\n}\n\n.site-nav a {\n  color: inherit;\n  text-decoration: none;\n}\n\n.site-nav a:hover {\n  color: #fb7299;\n}\n\n.site-nav[data-variant=\"overlay\"] {\n  background: transparent;\n  color: #fff;\n}\n"
+  }
+}

@@ -1,7 +1,7 @@
 # 沙箱：部署层隔离清单
 
 **先说结论：本引擎没有沙箱。** `forchat/policy.py` 只做"参数级"检查，
-而 `run_python` 执行的是任意代码——它能读环境、能写文件、能联网。
+而 `bash` 执行的是任意代码——它能读环境、能写文件、能联网。
 
 要真正隔离，必须在**部署层**做。这份清单是给运维/部署用的，不是代码能替代的。
 
@@ -91,7 +91,7 @@ docker run --rm \
 | git 子命令白名单 + 路径检查 | `forchat/tools/git.py` |
 | 子进程擦除密钥 | `forchat/env_scrub.py` |
 | 覆盖前备份 | `write_file` → `.forchat-backups/` |
-| 预算/墙钟/worker 数/深度 | `primitives/runtime.py` |
+| 预算/墙钟/worker 数/深度 | `workflows/runtime.py`、`primitives/runtime_resources.py` |
 | 全量事件流可复查 | `primitives/store.py` + `replay.py` |
 
 ## 代码层永远保证不了的

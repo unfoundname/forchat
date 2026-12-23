@@ -1,0 +1,6 @@
+{
+  "writes": {},
+  "artifacts": {
+    "diagnosis.json": "{\"verdict\":\"FAIL\",\"issues\":[{\"scenario\":\"open-next\",\"selector\":\"#next\",\"probe\":\"opened_record\",\"observed\":\"R-12\",\"expected\":\"R-38\",\"impact\":\"值班员点击处理下一条待办后打开了已经完成的预约。\",\"retest\":\"以冻结队列顺序打开页面，点击主操作，核对当前记录与第一条待办的编号。\"},{\"scenario\":\"scan-summary\",\"selector\":\"#total-word\",\"probe\":\"rendered_font\",\"observed\":\"SimSun\",\"expected\":\"Microsoft YaHei\",\"impact\":\"扫描统计时同一术语突然换了字形，违反本页面已确认的字体要求。\",\"retest\":\"同一浏览器和视口下重新读取统计与标题中预约二字的实际字形家族并比较。\"}]}"
+  }
+}

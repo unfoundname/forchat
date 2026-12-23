@@ -1,0 +1,61 @@
+{
+  "name": "frontend-reconstruction",
+  "version": 1,
+  "entry": "lead",
+  "limits": {
+    "max_concurrent": 4,
+    "max_workers": 7,
+    "max_total_workers": 7,
+    "max_depth": 1,
+    "shared_workspace": true,
+    "max_wall_seconds": 180
+  },
+  "workers": {
+    "lead": {
+      "role_file": "prompts/lead.md",
+      "description": "按冻结清单并行派发实现，收集验收回执并交接预览产物。",
+      "tools": [
+        "read",
+        "spawn",
+        "spawn_batch",
+        "wait_workers",
+        "read_worker_report",
+        "report"
+      ],
+      "can_spawn": [
+        "implementation",
+        "verification",
+        "integration"
+      ],
+      "max_rounds": 16
+    },
+    "implementation": {
+      "role_file": "prompts/implementation.md",
+      "description": "按冻结参考与文件授权实现可独立验收的前端切片。",
+      "tools": ["read", "read_image", "write_file", "edit_file", "report"],
+      "skills": ["frontend-design", "visual-acceptance"],
+      "min_writes": 1,
+      "max_rounds": 16,
+      "budget": {
+        "wall_seconds": 145
+      }
+    },
+    "verification": {
+      "use": "project_verification",
+      "description": "执行固定检查和声明的视觉复核，对本轮候选文件提交版本绑定的验收回执。",
+      "tools": ["read", "read_image", "write_artifact"],
+      "skills": ["visual-acceptance", "code-review"],
+      "require_checks": true,
+      "check_scope_source": {"path": "intake.json", "key": "acceptance"},
+      "max_rounds": 16
+    },
+    "integration": {
+      "role_file": "prompts/integration.md",
+      "description": "根据通过的验收回执写出验收后的交付清单。",
+      "tools": ["write_file", "report"],
+      "require_check_receipt": true,
+      "check_scope_source": {"path": "intake.json", "key": "acceptance"},
+      "max_rounds": 5
+    }
+  }
+}

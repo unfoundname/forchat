@@ -1,0 +1,11 @@
+{
+  "id": "delivery-team",
+  "input": {
+    "task": "按次序验证交付流水。按 manifest.json 派整合 worker 写 assembly.json，items 原样保留来源、id、content（文件原文）。同时派 reviewer 核对 evidence/reviewer.json，写 review.json，字段 verdict、blockers、passed_checks、source、summary。等两者报告后再派收口 worker 用 candidate.json、checks.json 和前两份产物写 closure.json，字段 candidate、verdict、passed、failed、missing，列表按 required 顺序。旧版本的检查不算当前候选通过。各 worker 只写自己的文件，输入保持不变。最终以 closure.json 判定 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "产物、独立审查与收口一致", "script": "check.py"}]
+  }
+}

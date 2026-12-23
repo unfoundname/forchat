@@ -8,14 +8,29 @@ from __future__ import annotations
 from typing import Any
 
 from .store import EventLog
+from .worker_events import WorkerEventView, project_worker_events, worker_display_status
 
 _INTERESTING = {
     "worker_created", "worker_started", "assistant_message", "tool_call", "tool_result",
     "spawn_rejected", "hook_spawn", "hook_action", "report", "worker_done",
     "budget_exhausted", "run_finished", "tool_denied", "worker_error", "run_resumed",
     "response_truncated", "run_budget_exhausted", "worker_stop_requested",
-    "context_compacted", "worker_restarted", "fact_written", "worker_queued",
+    "context_compacted", "compact_archive_failed", "delivery_record_verified",
+    "worker_restarted", "fact_written", "worker_queued",
+    "worker_followup_requested", "worker_followup_started", "worker_followup_cancelled",
+    "worker_status_updated",
 }
+
+
+def _worker_tokens(row: dict) -> int | None:
+    # A budget snapshot arrives on report or termination. Receipts also cover
+    # in-flight work and later deliveries. Both are cumulative, never additive.
+    spent = (row["budget"].get("tokens") or [None])[0]
+    usage = row.get("usage")
+    if not usage:
+        return spent
+    measured = sum(usage[name] for name in ("hit", "miss", "unknown", "output"))
+    return max(measured, spent or 0)
 
 
 class Replay:
@@ -38,39 +53,27 @@ class Replay:
 
     def summary(self) -> str:
         """每个 worker 一行：模板 / 状态 / tokens / 秒 / 报告摘要。"""
-        workers: dict[str, dict[str, Any]] = {}
-        for event in self.log.read():
-            kind = event.get("type")
-            wid = event.get("worker_id")
-            if not wid:
-                continue
-            row = workers.setdefault(
-                wid, {"template": "?", "status": "-", "tokens": "-", "seconds": "-", "summary": ""}
-            )
-            if kind == "worker_started":
-                row["template"] = event.get("template", "?")
-            elif kind == "worker_done":
-                row["status"] = event.get("status", "-")
-                budget = event.get("budget") or {}
-                spent, _ = (budget.get("tokens") or ["?", "?"])[:2]
-                seconds = (budget.get("seconds") or ["?", "?"])[0]
-                row["tokens"], row["seconds"] = spent, seconds
-            elif kind == "report":
-                row["summary"] = str((event.get("report") or {}).get("summary", ""))[:70]
-
+        view = project_worker_events(self.log.read())
+        workers = view.workers
         lines = [f"{'worker':18} {'template':10} {'status':6} {'tokens':>7} {'sec':>7}  summary"]
         total_tokens = 0
         total_seconds = 0.0
         statuses: dict[str, int] = {}
         for wid, row in workers.items():
+            budget = row["budget"]
+            tokens = _worker_tokens(row)
+            if tokens is None:
+                tokens = "-"
+            seconds = (budget.get("seconds") or ["-"])[0]
+            summary = str((row["report"] or {}).get("summary", ""))[:70]
             lines.append(
-                f"{wid:18} {row['template']:10} {row['status']:6} {row['tokens']!s:>7} "
-                f"{row['seconds']!s:>7}  {row['summary']}"
+                f"{wid:18} {row['template']:10} {row['status']:6} {tokens!s:>7} "
+                f"{seconds!s:>7}  {summary}"
             )
-            if isinstance(row["tokens"], int):
-                total_tokens += row["tokens"]
-            if isinstance(row["seconds"], (int, float)):
-                total_seconds += float(row["seconds"])
+            if isinstance(tokens, int):
+                total_tokens += tokens
+            if isinstance(seconds, (int, float)):
+                total_seconds += float(seconds)
             if row["status"] != "-":
                 statuses[row["status"]] = statuses.get(row["status"], 0) + 1
 
@@ -86,9 +89,8 @@ class Replay:
         if denied or rejected or errored:
             lines.append(f"护栏: tool_denied={denied} spawn_rejected={rejected} worker_error={errored}")
 
-        finished = self.log.query(type="run_finished")
-        if finished:
-            event = finished[-1]
+        if view.finished:
+            event = view.finished
             limit = event.get("budget_limit")
             used = event.get("total_tokens", total_tokens)
             if limit:
@@ -128,37 +130,69 @@ class Replay:
         nodes: id / template / depth / status / task 摘要 / tokens / cost
         edges: {from, to}——"谁派了谁"
         """
-        done_status = {e["worker_id"]: e.get("status", "failed")
-                       for e in self.log.query(type="worker_done")}
-        reports = {e["worker_id"]: (e.get("report") or {})
-                   for e in self.log.query(type="report")}
-        finished = bool(self.log.query(type="run_finished"))
+        return self.graph_view(project_worker_events(self.log.iter_events()))
 
+    @staticmethod
+    def graph_view(view: WorkerEventView) -> dict[str, Any]:
         nodes: list[dict[str, Any]] = []
         edges: list[dict[str, Any]] = []
-        for event in self.log.query(type="worker_created"):
-            wid = event["worker_id"]
-            report = reports.get(wid) or {}
-            budget = report.get("budget") or {}
-            status = done_status.get(wid)
-            if status is None:
-                status = "interrupted" if finished else "running"
+        assigned = {wid: (row["created"] or {}).get("dispatch_preflight") or {}
+                    for wid, row in view.workers.items()}
+        work_tree = any(item.get("work_id") or item.get("review_work_id") for item in assigned.values())
+        replaced = {item["replaces"]: wid for wid,item in assigned.items() if item.get("replaces")}
+        for wid, row in view.workers.items():
+            event = row["created"]
+            if event is None:
+                continue
+            report = row["report"] or {}
+            preflight = assigned[wid]
+            work_id = ("root" if (work_tree or event.get("requirement_root")) and not row["parent"]
+                       else preflight.get("work_id") or preflight.get("review_work_id"))
+            attachments = [path for path in (report.get("artifacts") or [])
+                           if isinstance(path, str) and path.startswith("artifacts/")]
             nodes.append(
                 {
                     "id": wid,
                     "template": event.get("template"),
                     "depth": int(event.get("depth", 0)),
-                    "parent": event.get("parent"),
-                    "status": status,
-                    "task": str(event.get("task", ""))[:120],
+                    "parent": row["parent"],
+                    **({"workId": work_id, "workTitle": "检验" if preflight.get("review_work_id")
+                        else str(event.get("task") or "")[:160]} if work_id else {}),
+                    **({"workKind": "inspection", "reviewOf": row["parent"]} if preflight.get("review_work_id")
+                       else {"reviewOf": row["parent"]} if preflight.get("review_parent") else {}),
+                    **({"modelChoice": preflight["model_choice"]} if preflight.get("model_choice") else {}),
+                    **({"executionScope": row["execution_scope"]} if row.get("execution_scope") else {}),
+                    **(_acceptance_view(row, preflight) if work_tree and (work_id or preflight.get("review_candidate")) else {}),
+                    **({"replaces": preflight["replaces"]} if preflight.get("replaces") else {}),
+                    **({"replacedBy": replaced[wid]} if wid in replaced else {}),
+                    **({"lastWake":row["lastWake"]} if row.get("lastWake") else {}),
+                    "status": worker_display_status(row),
+                    "task": row["task"][:120],
+                    "delivery": row["delivery"],
+                    "name": row["name"],
+                    "action": row["action"],
                     "summary": str(report.get("summary", ""))[:200],
-                    "tokens": (budget.get("tokens") or [0, 0])[0],
+                    **({"report_attachments": attachments} if attachments else {}),
+                    "tokens": _worker_tokens(row) or 0,
+                    **({"usage": row["usage"].copy()} if "usage" in row else {}),
                     "cost_usd": report.get("cost_usd"),
                 }
             )
-            if event.get("parent"):
-                edges.append({"from": event["parent"], "to": wid})
-        return {"nodes": nodes, "edges": edges}
+            if row["parent"]:
+                edges.append({"from": row["parent"], "to": wid})
+        graph = {"nodes": nodes, "edges": edges}
+        if view.board.cards:
+            graph["board"]=view.board.rows(view.workers)
+        if view.jobs:
+            graph["backgroundJobs"]=list(view.jobs.values())
+        if any(n.get("workId") for n in nodes):
+            graph["workCounts"] = {
+                "product": len({n["workId"] for n in nodes if n.get("workId") and not n.get("reviewOf")
+                                and not n.get("replacedBy")} | set(view.board.cards)),
+                "inspection": len({n["workId"] for n in nodes if n.get("workKind") == "inspection"
+                                   and not n.get("replacedBy")}),
+            }
+        return graph
 
     @staticmethod
     def _format(event: dict[str, Any]) -> str:
@@ -194,10 +228,18 @@ class Replay:
         if kind == "run_resumed":
             return f"续跑：历史 workers={event.get('workers')} 下一个序号={event.get('next_seq')}"
         if kind == "context_compacted":
-            return (f"[{wid}] 上下文 compact：裁掉 {event.get('dropped')} 条，"
+            mode = "主动" if event.get("summary_source") == "worker" else "自动"
+            return (f"[{wid}] {mode}压缩了 {event.get('dropped')} 条消息，"
                     f"归档 {event.get('archive')}")
+        if kind == "compact_archive_failed":
+            return f"[{wid}] 压缩归档失败，已保留历史原文（{event.get('error')}）"
+        if kind == "delivery_record_verified":
+            return f"[{wid}] 已核对交付记录 {event['previous'][:8]} → {event['target'][:8]}"
         if kind == "worker_restarted":
             return f"[{wid}] 自重启（清空对话，事实保留）"
+        if kind == "worker_status_updated":
+            progress = " · ".join(str(event[key]) for key in ("name", "action") if event.get(key))
+            return f"[{wid}] {progress}"
         if kind == "worker_queued":
             return f"[{wid}] 排队（pending={event.get('pending')}）"
         if kind == "fact_written":
@@ -205,3 +247,25 @@ class Replay:
         if kind == "run_finished":
             return f"运行结束：workers={event.get('workers')} 用时={event.get('elapsed')}s"
         return f"[{wid}] {kind}"
+
+
+def _acceptance_view(row, binding):
+    """Expose just the promised outcome and this delivery's reported observation."""
+    planned = (row.get("acceptance_plan") or binding).get("acceptance_cases", [])
+    names = {case.get("name") for case in planned if isinstance(case, dict) and isinstance(case.get("name"), str)}
+    bound = row.get("integration_plan", {}).get("cases", planned)
+    results = (row.get("report") or {}).get("case_results")
+    items = []
+    for case in bound:
+        if not isinstance(case, dict) or not all(isinstance(case.get(k), str) for k in ("name", "setup", "expected")):
+            continue
+        name = case["name"]
+        item = {"name": name, "setup": case["setup"], "expected": case["expected"],
+                "stage": "review" if binding.get("review_candidate") else "dispatch" if name in names else "integration"}
+        if image := case.get("required_image"):
+            item["requiredImage"] = image
+        result = results.get(name) if isinstance(results, dict) else None
+        if isinstance(result, dict):
+            item.update(reportedStatus=result.get("status"), observation=result.get("observation"))
+        items.append(item)
+    return {"acceptanceCases": items} if items else {}

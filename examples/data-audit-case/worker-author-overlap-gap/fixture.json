@@ -1,0 +1,17 @@
+{
+  "id": "worker-author-overlap-gap",
+  "input": {
+    "task": "按 overlap.md 核对获准目录中的模板及其工具缺口。仅交付受权的文件，用 run_checks 执行 checks/verify_author.py，candidate_files 绑定两个指定文件，再按实际结果 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "独立验证模板补齐执行能力且工具范围正确", "script": "check.py"}],
+    "required_check_runs": [{
+      "script": "checks/verify_author.py",
+      "candidate_files": ["workers/candidate-check/worker.json", "workers/candidate-check/role.md"]
+    }],
+    "runtime_limits": {"rounds": 12, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "worker_author"}
+}

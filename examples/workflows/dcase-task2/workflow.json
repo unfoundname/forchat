@@ -1,0 +1,48 @@
+{
+  "name": "dcase-task2",
+  "version": 1,
+  "entry": "root",
+  "limits": {
+    "max_concurrent": 12,
+    "max_depth": 2,
+    "max_workers": 300,
+    "max_total_workers": 300,
+    "max_wall_seconds": 604800,
+    "shared_workspace": true
+  },
+  "workers": {
+    "root": {
+      "role_file": "prompts/root.md",
+      "can_spawn": [
+        "dcase_planner",
+        "data_auditor",
+        "baseline_runner",
+        "audio_experimenter",
+        "metric_auditor",
+        "repro_checker"
+      ],
+      "tools": [
+        "spawn",
+        "spawn_batch",
+        "wait_workers",
+        "inspect_worker",
+        "stop_worker",
+        "read_worker_report",
+        "write_plan",
+        "read_plan",
+        "write_artifact",
+        "run_checks",
+        "report"
+      ],
+      "budget": {"wall_seconds": 86400},
+      "max_rounds": 1000,
+      "max_steps": 10000
+    },
+    "dcase_planner": {"use": "dcase_planner"},
+    "data_auditor": {"use": "data_auditor"},
+    "baseline_runner": {"use": "baseline_runner"},
+    "audio_experimenter": {"use": "audio_experimenter"},
+    "metric_auditor": {"use": "metric_auditor"},
+    "repro_checker": {"use": "repro_checker"}
+  }
+}

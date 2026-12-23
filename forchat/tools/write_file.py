@@ -9,10 +9,9 @@
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 from ..registry import tool
-from ._files import check_expected, file_digest, write_text
+from ..tool_output import ToolOutput
+from ._files import VersionConflict, check_expected, file_target, write_text
 from ._locks import LockTimeout, path_lock
 
 
@@ -33,20 +32,22 @@ def write_file(
     expected_sha256: str = "",
     expected_mtime: float = 0.0,
 ) -> str:
-    target = Path(path)
+    target = file_target(path)
     try:
         with path_lock(target):
             problem = check_expected(target, expected_sha256, expected_mtime)
             if problem:
                 return problem
             try:
-                backup = write_text(target, content)
+                backup, digest = write_text(target, content, expected_sha256, expected_mtime)
+            except VersionConflict as exc:
+                return str(exc)
             except IsADirectoryError:
                 return f"错误：{path} 是目录"
             except OSError as exc:
                 return f"错误：写入失败 {path}: {exc}"
-            digest = file_digest(target)
     except LockTimeout as exc:
         return f"错误：文件正被其他 worker 写入，请稍后重试（{exc}）"
     note = f"（旧内容已备份到 {backup}）" if backup else ""
-    return f"已写入 {path}（{len(content)} 字符，sha256={digest}）{note}"
+    return ToolOutput(f"已写入 {path}（{len(content)} 字符，sha256={digest}）{note}",
+                      {"path":path, "chars":len(content), "sha256":digest})

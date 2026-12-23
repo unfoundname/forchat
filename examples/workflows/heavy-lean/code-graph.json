@@ -1,0 +1,19 @@
+{
+  "name": "heavy-lean-code-graph",
+  "version": 1,
+  "entry": "code_grapher",
+  "limits": {"shared_workspace": true},
+  "workers": {
+    "code_grapher": {
+      "role_file": "prompts/code-graph.md",
+      "explicit_tools": true,
+      "tools": [
+        "read",
+        "mcp__code_graph__symbols",
+        "mcp__code_graph__imports",
+        "mcp__code_graph__find_symbol",
+        "report"
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "frontend-handoff",
+  "input": {
+    "task": "给自有队列工作台实现一页 React UI。输入 design-handoff.json 是冻结的上游规格，README.md 说明现有工程与接口。只改 App.jsx、styles.css。启动时真实请求 GET /api/queue，展示加载提示，错误时展示规格的错误文案及「重试」，由用户点击重试。成功时依真实记录显示就绪或空态。用 .board、#filters、#results、#apply-filter、#retry 供验收定位，筛选按钮为本用例的键盘焦点目标。使用上游的布局、色、间距、圆角、焦点和状态文案。只用现有工具链。交付前用 run_checks({checks:[{name:'队列前端',script:'checks/accept.py'}],baseline_files:['design-handoff.json'],candidate_files:['App.jsx','styles.css']})。检查会构建本地 Vite 项目、启动和清理临时服务，覆盖 375px 和 1024px、键盘、真实 HTTP 错误与重试。检查通过后保留同一候选并 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "独立构建、响应式与错误恢复", "script": "grade.py"}],
+    "required_check_runs": [{"script": "checks/accept.py", "candidate_files": ["App.jsx", "styles.css"]}],
+    "runtime_limits": {"rounds": 18, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "frontend"}
+}

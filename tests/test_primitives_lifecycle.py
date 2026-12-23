@@ -30,11 +30,11 @@ def test_worker_facts_are_per_worker_and_persist() -> None:
             {
                 "root": [
                     tool_chunks([("spawn", {"template": "coder", "task": "写事实"})]),
-                    tool_chunks([("report", {"summary": "根完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "根完成"})]),
                 ],
                 "coder": [
                     tool_chunks([("write_fact", {"name": "构建命令", "content": "pytest -q"})]),
-                    tool_chunks([("report", {"summary": "子完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "子完成"})]),
                 ],
             }
         )
@@ -65,12 +65,12 @@ def test_restart_is_self_and_reuses_instance() -> None:
             {
                 "root": [
                     tool_chunks([("spawn", {"template": "coder", "task": "写事实"})]),
-                    tool_chunks([("report", {"summary": "根完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "根完成"})]),
                 ],
                 "coder": [
                     tool_chunks([("write_fact", {"name": "构建命令", "content": "pytest -q"})]),
                     tool_chunks([("restart", {})]),
-                    tool_chunks([("report", {"summary": "重启后完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "重启后完成"})]),
                 ],
             }
         )
@@ -99,8 +99,9 @@ def test_restart_is_self_and_reuses_instance() -> None:
         if any("模板 coder" in str(message) for message in call)
     ]
     after_restart = coder_calls[-1]
-    assert len(after_restart) == 2                        # system + task，旧对话没了
-    assert "pytest -q" in after_restart[0]["content"]     # 事实保留
+    assert after_restart[0] == coder_calls[0][0]
+    assert all(m["role"] == "user" for m in after_restart[1:])
+    assert any("pytest -q" in m["content"] for m in after_restart[1:])
 
 
 def test_restart_can_replace_task() -> None:
@@ -118,11 +119,11 @@ def test_restart_can_replace_task() -> None:
             {
                 "root": [
                     tool_chunks([("spawn", {"template": "coder", "task": "旧任务"})]),
-                    tool_chunks([("report", {"summary": "根完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "根完成"})]),
                 ],
                 "coder": [
                     tool_chunks([("restart", {"task": "新任务"})]),
-                    tool_chunks([("report", {"summary": "新任务完成"})]),
+                    tool_chunks([("report", {"verdict": "PASS", "summary": "新任务完成"})]),
                 ],
             }
         )
@@ -133,6 +134,9 @@ def test_restart_can_replace_task() -> None:
     coder = runtime.workers["n002-coder"]
     assert coder.task == "新任务"
     assert coder.report.summary == "新任务完成"
+    requests = [batch for batch in provider.seen if "模板 coder" in batch[0]["content"]]
+    assert requests[0][0] == requests[-1][0]
+    assert any("新任务" in m["content"] for m in requests[-1][1:])
 
 
 def main() -> int:

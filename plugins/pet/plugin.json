@@ -1,0 +1,11 @@
+{
+  "manifest_version": "1",
+  "id": "pet",
+  "name": "Pet Inbox",
+  "version": "0.2.0",
+  "api_version": "1",
+  "description": "查看收到的外部事件和最近保存的个人笔记，可根据摘录和来源提供反馈。",
+  "capabilities": ["tools", "agent"],
+  "triggers": [],
+  "permissions": ["filesystem"]
+}

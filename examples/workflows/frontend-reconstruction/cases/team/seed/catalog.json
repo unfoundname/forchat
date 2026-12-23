@@ -1,0 +1,90 @@
+[
+  {
+    "id": "ridge",
+    "title": "山脊上的一夜",
+    "creator": "陆地影像",
+    "category": "outdoors",
+    "views": 9100,
+    "featured": true,
+    "image": "media/ridge.webp",
+    "duration": "18:24",
+    "description": "陆地影像制作的《山脊上的一夜》，来自外景片单的样片介绍。"
+  },
+  {
+    "id": "city",
+    "title": "夜班路口",
+    "creator": "城市记录社",
+    "category": "culture",
+    "views": 12400,
+    "featured": true,
+    "image": "media/city.webp",
+    "duration": "12:16",
+    "description": "城市记录社制作的《夜班路口》，来自外景片单的样片介绍。"
+  },
+  {
+    "id": "woods",
+    "title": "慢走一公里的森林",
+    "creator": "林下观察",
+    "category": "outdoors",
+    "views": 7300,
+    "featured": false,
+    "image": "media/woods.webp",
+    "duration": "09:47",
+    "description": "林下观察制作的《慢走一公里的森林》，来自外景片单的样片介绍。"
+  },
+  {
+    "id": "sky",
+    "title": "寻找第一束星光",
+    "creator": "夜间科学社",
+    "category": "science",
+    "views": 9800,
+    "featured": true,
+    "image": "media/sky.webp",
+    "duration": "24:10",
+    "description": "夜间科学社制作的《寻找第一束星光》，来自外景片单的样片介绍。"
+  },
+  {
+    "id": "lake",
+    "title": "湖畔的木屋",
+    "creator": "陆地影像",
+    "category": "outdoors",
+    "views": 6200,
+    "featured": false,
+    "image": "media/lake.webp",
+    "duration": "16:05",
+    "description": "陆地影像制作的《湖畔的木屋》，来自外景片单的样片介绍。"
+  },
+  {
+    "id": "old-town",
+    "title": "两条街的档案",
+    "creator": "城市记录社",
+    "category": "culture",
+    "views": 5100,
+    "featured": false,
+    "image": "media/city.webp",
+    "duration": "11:35",
+    "description": "城市记录社制作的《两条街的档案》，来自外景片单的样片介绍。"
+  },
+  {
+    "id": "weather",
+    "title": "看得见的天气线",
+    "creator": "夜间科学社",
+    "category": "science",
+    "views": 4600,
+    "featured": false,
+    "image": "media/ridge.webp",
+    "duration": "14:02",
+    "description": "夜间科学社制作的《看得见的天气线》，来自外景片单的样片介绍。"
+  },
+  {
+    "id": "tide",
+    "title": "湖岸等风",
+    "creator": "林下观察",
+    "category": "outdoors",
+    "views": 3100,
+    "featured": false,
+    "image": "media/lake.webp",
+    "duration": "08:21",
+    "description": "林下观察制作的《湖岸等风》，来自外景片单的样片介绍。"
+  }
+]

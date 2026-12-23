@@ -23,6 +23,14 @@ class MCPError(RuntimeError):
     """协议层错误：启动失败、超时、服务端返回 error。"""
 
 
+class MCPTransportError(MCPError):
+    """A request lost its connection to a particular server process."""
+
+    def __init__(self, message: str, process: subprocess.Popen[str] | None):
+        super().__init__(message)
+        self.process = process
+
+
 def flatten_content(result: dict) -> str:
     """把 tools/call 的 content 数组压成一段文本，方便直接当 tool 回执。"""
     parts: list[str] = []
@@ -59,7 +67,9 @@ class MCPClient:
         self.server_info: dict[str, Any] = {}
         self._next_id = 0
         self._lock = threading.Lock()
-        self._pending: dict[int, tuple[threading.Event, dict[str, Any]]] = {}
+        self._lifecycle = threading.RLock()
+        self._writes = threading.Lock()
+        self._pending: dict[int, tuple[subprocess.Popen[str], threading.Event, dict[str, Any]]] = {}
         self.stderr_lines: list[str] = []
 
     # ---------------------------------------------------------------- 生命周期
@@ -78,7 +88,7 @@ class MCPClient:
             scrub=False,
             cwd=self.cwd,
         )
-        threading.Thread(target=self._read_loop, name=f"mcp-{self.name}-out", daemon=True).start()
+        threading.Thread(target=self._read_loop, args=(self.proc,), name=f"mcp-{self.name}-out", daemon=True).start()
         threading.Thread(target=self._drain_stderr, name=f"mcp-{self.name}-err", daemon=True).start()
         self.initialize()
         return self
@@ -109,22 +119,38 @@ class MCPClient:
                 pass
 
     # ------------------------------------------------------------------ 协议
-    def restart(self) -> "MCPClient":
+    def restart(self, failed: MCPTransportError | None = None) -> "MCPClient":
         """服务端崩了/超时之后重建子进程与握手。工具列表由调用方决定是否重新拉取。"""
-        self.close()
-        self._pending.clear()
-        return self.start()
+        with self._lifecycle:
+            if failed is not None and self.proc is not failed.process and self.proc is not None:
+                return self
+            self.close()
+            return self.start()
 
     def request(self, method: str, params: dict | None = None, timeout: float | None = None) -> dict:
-        rid = self._alloc_id()
         event = threading.Event()
         box: dict[str, Any] = {}
-        self._pending[rid] = (event, box)
-        self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}})
+        with self._lifecycle:
+            proc = self.proc
+            if proc is None:
+                raise MCPTransportError(f"[{self.name}] 未启动", proc)
+            with self._lock:
+                rid = self._next_id
+                self._next_id += 1
+                self._pending[rid] = (proc, event, box)
+            try:
+                self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}}, proc)
+            except MCPTransportError:
+                with self._lock:
+                    self._pending.pop(rid, None)
+                raise
 
         if not event.wait(timeout or self.timeout):
-            self._pending.pop(rid, None)
-            raise MCPError(f"[{self.name}] {method} 超时（{timeout or self.timeout}s）")
+            with self._lock:
+                self._pending.pop(rid, None)
+            raise MCPTransportError(f"[{self.name}] {method} 超时（{timeout or self.timeout}s）", proc)
+        if "connection_lost" in box:
+            raise MCPTransportError(f"[{self.name}] {method} 期间服务端已退出", proc)
         if "error" in box:
             err = box["error"] or {}
             raise MCPError(f"[{self.name}] {method} 失败：{err.get('message')} (code {err.get('code')})")
@@ -145,25 +171,19 @@ class MCPClient:
         return flatten_content(result)
 
     # ------------------------------------------------------------------ 内部
-    def _alloc_id(self) -> int:
-        with self._lock:
-            self._next_id += 1
-            return self._next_id
-
-    def _send(self, payload: dict) -> None:
-        proc = self.proc
+    def _send(self, payload: dict, proc: subprocess.Popen[str] | None = None) -> None:
+        proc = proc or self.proc
         if proc is None or proc.stdin is None:
-            raise MCPError(f"[{self.name}] 未启动")
+            raise MCPTransportError(f"[{self.name}] 未启动", proc)
         try:
-            proc.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
-            proc.stdin.flush()
-        except (BrokenPipeError, OSError) as exc:
-            raise MCPError(f"[{self.name}] 写入失败（服务端可能已退出）：{exc}") from exc
+            with self._writes:
+                proc.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
+                proc.stdin.flush()
+        except (OSError, ValueError) as exc:
+            raise MCPTransportError(f"[{self.name}] 写入失败（服务端可能已退出）：{exc}", proc) from exc
 
-    def _read_loop(self) -> None:
-        proc = self.proc
-        if proc is None or proc.stdout is None:
-            return
+    def _read_loop(self, proc: subprocess.Popen[str]) -> None:
+        assert proc.stdout is not None
         for raw in proc.stdout:
             line = raw.strip()
             if not line:
@@ -179,19 +199,26 @@ class MCPClient:
             if rid is not None and "method" in msg:      # 服务端反向请求 → 不支持
                 try:
                     self._send({"jsonrpc": "2.0", "id": rid,
-                                "error": {"code": -32601, "message": "client 不支持该请求"}})
+                                "error": {"code": -32601, "message": "client 不支持该请求"}}, proc)
                 except MCPError:
                     pass
                 continue
 
             if rid is None:
                 continue                       # 通知，无需配对
-            slot = self._pending.pop(rid, None)
+            with self._lock:
+                slot = self._pending.pop(rid, None)
             if slot is None:
                 continue
-            event, box = slot
+            _, event, box = slot
             box.update(msg)
             event.set()
+        with self._lock:
+            for rid, (owner, event, box) in list(self._pending.items()):
+                if owner is proc:
+                    self._pending.pop(rid)
+                    box["connection_lost"] = True
+                    event.set()
 
     def _drain_stderr(self) -> None:
         proc = self.proc

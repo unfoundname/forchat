@@ -72,6 +72,52 @@ def test_read_only_denies_workspace_write() -> None:
     assert "IN-FAIL" in proc.stdout, proc.stdout + proc.stderr
 
 
+def test_appcontainer_and_acl_preserve_read_and_write_boundaries() -> None:
+    """AppContainer runtime setup must leave the ACL launcher usable."""
+    from forchat.primitives import IsolationPolicy
+
+    app = subproc.run(
+        [sys.executable, "-c", "import sys; print(sys.version_info.major)"],
+        cwd=tmpdir(), timeout=60, isolation=IsolationPolicy(network="none"),
+    )
+    assert app.returncode == 0 and "3" in app.stdout, app
+    for mode in ("workspace-write", "read-only"):
+        work, outside = tmpdir(), tmpdir()
+        result = _run_child(work, outside, mode=mode)
+        assert result.returncode == 0, result
+        assert ("IN-OK" if mode == "workspace-write" else "IN-FAIL") in result.stdout, result
+        assert "OUT-FAIL" in result.stdout, result
+        assert not (outside / "out.txt").exists()
+
+
+def test_acl_migrates_legacy_runtime_grant_when_started_first() -> None:
+    """An old package ACE must not require an AppContainer launch to repair it."""
+    from forchat import exec as exec_mod
+    from forchat.env_scrub import clean_environ
+
+    work = tmpdir()
+    runtime = work.parent / f"{work.name}-runtime"
+    runtime.mkdir()
+    source = runtime / "runtime.txt"
+    source.write_text("ACL-RUNTIME-READ-OK", encoding="utf-8")
+    code = (
+        "import ctypes,os,sys\nfrom pathlib import Path\n"
+        "from forchat import sandbox_appcontainer as app, sandbox_win as acl\n"
+        "sid=ctypes.c_void_p()\n"
+        "assert app._userenv.DeriveAppContainerSidFromAppContainerName("
+        "'ForChatRuntime',ctypes.byref(sid)) == 0\n"
+        f"app._grant(Path({str(runtime)!r}), app._sid_text(sid), 'read-only')\n"
+        "app._advapi.FreeSid(sid)\n"
+        f"sys.base_prefix={str(runtime)!r}\n"
+        f"raise SystemExit(acl.spawn_confined([os.environ['COMSPEC'], '/c', 'type', {str(source)!r}], "
+        f"Path({str(work)!r}), 'workspace-write'))\n"
+    )
+    result = exec_mod.run_simple([sys.executable, "-c", code],
+                                 cwd=Path(__file__).resolve().parents[1], env=clean_environ(), timeout=60)
+    assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
+    assert "ACL-RUNTIME-READ-OK" in result.stdout, result
+
+
 def test_fail_closed_when_grant_fails() -> None:
     bad = tmpdir() / "not-a-dir"
     bad.write_text("x", encoding="utf-8")
@@ -118,6 +164,8 @@ def main() -> int:
     checks = [
         ("工作区可写/外部拒绝", test_workspace_write_allowed_outside_denied),
         ("read-only 全拒", test_read_only_denies_workspace_write),
+        ("AppContainer 后 ACL 读写边界保持", test_appcontainer_and_acl_preserve_read_and_write_boundaries),
+        ("ACL 首次启动迁移旧 runtime 授权", test_acl_migrates_legacy_runtime_grant_when_started_first),
         ("授权失败 fail-closed", test_fail_closed_when_grant_fails),
         ("launcher 安装失败 127", test_launcher_fail_closed_on_grant_error),
         ("关闭沙箱不受限", test_sandbox_off_runs_normally),

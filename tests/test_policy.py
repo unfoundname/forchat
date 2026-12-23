@@ -29,11 +29,13 @@ def test_policy_path_guard() -> None:
     assert policy.check("read", json.dumps({"path": "ok.txt"})) is None
     assert "越界" in (policy.check("read", json.dumps({"path": "../x.txt"})) or "")
     assert policy.check("read", json.dumps({"path": ".env"})) is not None
-    # run_python：项目根内的任意 .py 都允许（worktree 里的测试也要能跑）
-    assert policy.check("run_python", json.dumps({"script": "ok.py"})) is None
-    assert policy.check("run_python", json.dumps({"script": "skills/demo/a.py"})) is None
-    assert policy.check("run_python", json.dumps({"script": "../escape.py"})) is not None
-    assert policy.check("run_python", json.dumps({"script": "skills/demo/a.txt"})) is not None
+    (root / ".git").mkdir()
+    (root / ".git/HEAD").write_text("ref: refs/heads/main\n", encoding="ascii")
+    head = json.dumps({"path": ".git/HEAD"})
+    assert policy.check("read", head) is None
+    assert policy.check("write_file", head)
+    assert policy.check("read", json.dumps({"path": ".git/config"}))
+    assert policy.check("read", json.dumps({"path": ".git/logs/HEAD"}))
 
 
 def test_policy_denies_cwd_escape() -> None:
@@ -41,7 +43,7 @@ def test_policy_denies_cwd_escape() -> None:
 
     root = tmpdir()
     policy = Policy(root)
-    denied = policy.check("run_python", json.dumps({"script": "x.py", "cwd": "../"}))
+    denied = policy.check("bash", json.dumps({"command": "ls", "cwd": "../"}))
     assert denied and "工作目录越界" in denied, denied
 
 
@@ -66,7 +68,7 @@ def test_policy_blocks_write_file_escape() -> None:
         {
             "root": [
                 tool_chunks([("write_file", {"path": str(escape), "content": "x"})]),
-                tool_chunks([("report", {"summary": "被拒后收尾"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "被拒后收尾"})]),
             ]
         }
     )
@@ -95,7 +97,7 @@ def test_runtime_guard_blocks_tool() -> None:
         {
             "root": [
                 tool_chunks([("write_note", {"key": "k", "value": "v"})]),
-                tool_chunks([("report", {"summary": "ok"})]),
+                tool_chunks([("report", {"verdict": "PASS", "summary": "ok"})]),
             ]
         }
     )
@@ -176,8 +178,8 @@ def test_policy_scope_enforced() -> None:
         assert blocked, sneaky
 
 
-def test_run_python_scrubs_secrets() -> None:
-    """run_python 的子进程不能继承 API_KEY 之类的密钥，普通变量照常传递。"""
+def test_shell_scrubs_secrets() -> None:
+    """执行工具的子进程不能继承 API_KEY 之类的密钥，普通变量照常传递。"""
     import os
 
     from forchat import registry, tools  # noqa: F401
@@ -195,7 +197,10 @@ def test_run_python_scrubs_secrets() -> None:
     os.environ["DEEPSEEK_API_KEY"] = "secret-should-not-leak"
     os.environ["FORCHAT_TEST_PLAIN"] = "visible"
     try:
-        out = registry.execute("run_python", json.dumps({"script": "show_env.py", "cwd": str(work)}))
+        out = registry.execute(
+            "bash",
+            json.dumps({"command": f'python "{script}"', "shell": True}),
+        )
     finally:
         for key, old in (("DEEPSEEK_API_KEY", old_key), ("FORCHAT_TEST_PLAIN", old_plain)):
             if old is None:
@@ -262,6 +267,27 @@ def test_policy_run_checks_scope() -> None:
     assert denied and "授权范围" in denied, denied
 
 
+def test_git_range_refs_are_not_paths() -> None:
+    from forchat.policy import Policy
+
+    policy = Policy(tmpdir())
+    assert policy.check("git", json.dumps({"args": "diff main...feat --stat"})) is None
+    assert policy.check("git", json.dumps({"args": "diff 1c0f8ab..HEAD --stat"})) is None
+
+
+def test_git_paths_follow_the_execution_cwd() -> None:
+    from forchat.policy import Policy
+
+    policy = Policy(tmpdir())
+    argv = ["add", "--", "./release notes.txt"]
+    for args in ('add -- "./release notes.txt"', argv, json.dumps(argv)):
+        assert policy.check("git", json.dumps({"args": args, "cwd": "my feature"}), ["my feature"]) is None
+    denied = policy.check("git", json.dumps({"args": 'add -- "../other feature/notes.txt"', "cwd": "my feature"}),
+                          ["my feature"])
+    assert denied and "授权范围" in denied, denied
+    assert policy.check("git", json.dumps({"args": 'add -- "unterminated'}))
+
+
 def main() -> int:
     checks = [
         ("policy 路径越界", test_policy_path_guard),
@@ -270,10 +296,12 @@ def main() -> int:
         ("运行时 guard 拒绝", test_runtime_guard_blocks_tool),
         ("deepseek provider 映射", test_deepseek_provider_maps_chunks),
         ("scope 授权范围", test_policy_scope_enforced),
-        ("run_python 擦除密钥", test_run_python_scrubs_secrets),
+        ("执行工具擦除密钥", test_shell_scrubs_secrets),
         ("write_file 覆盖前备份", test_write_file_backs_up_overwrite),
         ("run_checks 路径检查", test_policy_checks_run_checks_paths),
         ("run_checks scope", test_policy_run_checks_scope),
+        ("git revision 不当路径", test_git_range_refs_are_not_paths),
+        ("git 参数按实际 cwd 核对", test_git_paths_follow_the_execution_cwd),
     ]
     return run("策略与安全自检", checks)
 

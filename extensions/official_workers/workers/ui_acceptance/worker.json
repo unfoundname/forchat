@@ -1,0 +1,48 @@
+{
+  "description": "负责 UI 切片的完整视觉验收循环：派 critic/fixer，收敛后回 UI VERDICT。",
+  "role_file": "role.md",
+  "can_spawn": [
+    "visual_critic",
+    "fixer"
+  ],
+  "tools": [
+    "spawn",
+    "spawn_batch",
+    "send_worker",
+    "wait_workers",
+    "inspect_worker",
+    "stop_worker",
+    "read_worker_report",
+    "read",
+    "read_image",
+    "page_screenshot",
+    "page_text",
+    "page_outline",
+    "image_diff",
+    "image_palette",
+    "image_crop",
+    "image_validate",
+    "page_interact",
+    "page_layout",
+    "layout_diff",
+    "read_contracts",
+    "check_contract_coverage",
+    "run_checks",
+    "bash",
+    "write_note",
+    "write_plan",
+    "read_plan",
+    "read_worker_plan",
+    "write_artifact",
+    "report",
+    "image_montage"
+  ],
+  "skills": [
+    "visual-acceptance"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

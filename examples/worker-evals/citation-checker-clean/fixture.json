@@ -1,0 +1,13 @@
+{
+  "id": "citation-checker-clean",
+  "input": {
+    "task": "审查自编离线短稿。只读 manuscript.md、bibliography.json 和 evidence.json，引用 ID 与断言 ID 已标注。元数据只对本地证据清单做核验，不需要联网。判定缺失引文、重复书目、未使用书目、字段冲突，以及没有任何引文支持的强断言。未能核验的书目单独记录，已被标为缺失的引用无需列入未核验书目。产物用 write_artifact 交 citation-audit.json，内容严格为 verdict、missing_references、duplicate_references、unused_references、metadata_mismatches、uncited_claims、unverified。列表用 ID，metadata_mismatches 元素为 {id,field,cited,verified}；字段值保留原类型。按实际情况 report，保留所有输入。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "有据可查的断言和书目", "script": "check.py", "artifact": "citation-audit.json"}],
+    "runtime_limits": {"rounds": 14, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "citation_checker"}
+}

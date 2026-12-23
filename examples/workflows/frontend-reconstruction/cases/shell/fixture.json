@@ -1,0 +1,25 @@
+{
+  "id": "frontend-reconstruction-shell",
+  "input": {
+    "task": "读取 spec.md，按规格仅写 index.html 并报告该文件。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [
+      {
+        "name": "HTML 语义与切片接缝",
+        "script": "grade.py",
+        "args": [
+          "shell"
+        ]
+      }
+    ],
+    "report_artifacts": [
+      "index.html"
+    ]
+  },
+  "metadata": {
+    "suggested_worker": "ui_component"
+  }
+}

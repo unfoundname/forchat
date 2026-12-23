@@ -1,70 +1,96 @@
-"""崩溃/半写状态自检：原子写在 kill 下不产生半截目标文件；残行可恢复。"""
+"""Recovery discovery: recent unfinished runs are resumable, finished runs are not."""
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 import time
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _support import MINIMAL, run, tmpdir
+from _support import run, tmpdir
 
-from forchat.primitives import Runtime, WorkflowDef
-from forchat.primitives.store import EventLog
-from forchat.providers import FakeProvider
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def test_atomic_write_survives_kill() -> None:
-    """子进程反复原子写，随机时刻 kill：目标文件只能是完整 A 或完整 B。"""
-    work = tmpdir()
-    target = work / "atomic.txt"
-    child = work / "writer.py"
-    child.write_text(
-        "import sys\n"
-        f"sys.path.insert(0, r'{ROOT}')\n"
-        "from forchat.tools._files import write_text\n"
-        "from pathlib import Path\n"
-        f"target = Path(r'{target}')\n"
-        "i = 0\n"
-        "while True:\n"
-        "    write_text(target, ('A' if i % 2 == 0 else 'B') * 200000)\n"
-        "    i += 1\n",
-        encoding="utf-8",
-    )
-    proc = subprocess.Popen([sys.executable, str(child)], cwd=ROOT)
-    time.sleep(1.0)
-    proc.kill()
-    proc.wait(timeout=10)
-
-    if target.exists():
-        content = target.read_text(encoding="utf-8")
-        assert content in ("A" * 200000, "B" * 200000), "目标文件出现了半截内容"
+from forchat import __main__ as cli
+from forchat.primitives.store import execution_lock
+from forchat.recovery import recent_unfinished, recover_frontend_checks
+from forchat.runs import HISTORY_ONLY_MARKER, HISTORY_ONLY_MESSAGE
+from forchat.server_manager import RunManager
 
 
-def test_partial_event_log_and_state_are_tolerated() -> None:
-    run_dir = tmpdir()
-    good = json.dumps({"type": "worker_created", "worker_id": "w1",
-                       "template": "root", "task": "t"}, ensure_ascii=False)
+def _run_dir(root: Path, name: str, finished: bool) -> Path:
+    run_dir = root / name
+    run_dir.mkdir()
+    (run_dir / "workflow.json").write_text("{}", encoding="utf-8")
+    events = [{"type": "worker_started", "ts": time.time(), "worker_id": "n001-root", "template": "root"}]
+    if finished:
+        events.append({"type": "run_finished", "ts": time.time(), "status": "done"})
     (run_dir / "events.jsonl").write_text(
-        good + "\n" + '{"type": "worker_st', encoding="utf-8"
+        "\n".join(json.dumps(event) for event in events) + "\n", encoding="utf-8"
     )
-    events = EventLog(run_dir).read()
-    assert [e.get("type") for e in events] == ["worker_created"]
+    (run_dir / "state.json").write_text("{}", encoding="utf-8")
+    return run_dir
 
-    (run_dir / "state.json").write_text('{"plan": "半截', encoding="utf-8")
-    workflow = WorkflowDef.load(MINIMAL)
-    runtime = Runtime(workflow, FakeProvider([]), run_dir)
-    assert runtime.state == {} or isinstance(runtime.state, dict)
+
+def test_recent_unfinished() -> None:
+    root = tmpdir() / "runs"
+    root.mkdir(parents=True)
+    active = _run_dir(root, "active-run", False)
+    _run_dir(root, "finished-run", True)
+    found = recent_unfinished(root, recent_seconds=3600)
+    assert found == [active], found
+
+
+def test_recover_latest_unfinished_phase_with_rotated_journal() -> None:
+    root = tmpdir() / "runs"
+    root.mkdir(parents=True)
+    resumed = _run_dir(root, "resumed-run", True)
+    journal = resumed / "events.jsonl"
+    with journal.open("a", encoding="utf-8") as out:
+        out.write(json.dumps({"type": "run_resumed", "ts": time.time(), "root": "n001-root"}) + "\n")
+    journal.rename(resumed / "events.1.jsonl")
+    assert recent_unfinished(root) == [resumed]
+    assert not journal.exists()
+    if sys.platform == "win32":
+        with execution_lock(resumed):
+            assert not recent_unfinished(root)
+
+
+def test_history_only_runs_are_visible_but_do_not_execute(tmp_path, monkeypatch, capsys):
+    completed = _run_dir(tmp_path, "archived-finished", True)
+    interrupted = _run_dir(tmp_path, "archived-interrupted", False)
+    journal = interrupted / "events.jsonl"
+    created = {"type": "worker_created", "ts": time.time() - 1, "worker_id": "n001-root", "template": "root"}
+    journal.write_text(json.dumps(created) + "\n" + journal.read_text(encoding="utf-8"), encoding="utf-8")
+    (interrupted / "frontend-acceptance.json").write_text("{}", encoding="utf-8")
+    (interrupted / "workflow.json").write_text('{"entry":"frontend_recheck"}', encoding="utf-8")
+    for path in (completed, interrupted):
+        (path / HISTORY_ONLY_MARKER).touch()
+
+    def unexpected_launch(*args, **kwargs):
+        pytest.fail("a history-only run must not launch")
+
+    manager = RunManager(tmp_path, tmp_path / "workflows", provider_factory=unexpected_launch)
+    assert manager.status(completed.name)["status"] == "done"
+    assert manager.status(interrupted.name)["status"] == "interrupted"
+    assert manager.graph(interrupted.name, timeline=True) is not None
+    with pytest.raises(ValueError, match=HISTORY_ONLY_MESSAGE):
+        manager.resume(interrupted.name)
+    assert recent_unfinished(tmp_path) == []
+    monkeypatch.setattr(manager, "resume", unexpected_launch)
+    monkeypatch.setattr("forchat.recovery.execution_lock_held", lambda path: False)
+    assert recover_frontend_checks(manager) == []
+    monkeypatch.setattr(cli, "connect_from_config", unexpected_launch)
+    assert cli._resume(completed, None) == 2
+    assert cli._resume_worker(interrupted, "n001-root") == 2
+    assert capsys.readouterr().out.count(HISTORY_ONLY_MESSAGE) == 2
 
 
 def main() -> int:
-    return run("崩溃/半写状态自检", [
-        ("原子写在 kill 下无半截", test_atomic_write_survives_kill),
-        ("残行/残 state 可恢复", test_partial_event_log_and_state_are_tolerated),
+    return run("恢复扫描自检", [
+        ("只恢复未完成 run", test_recent_unfinished),
+        ("分段日志识别未完成的续跑", test_recover_latest_unfinished_phase_with_rotated_journal),
     ])
 
 

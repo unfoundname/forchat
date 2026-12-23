@@ -1,0 +1,32 @@
+{
+  "capability": {
+    "description": "集成测试。仅在缺少可复跑测试本身构成独立交付时选用，交真实入口的断言脚本，不负责正式独验。",
+    "role": "你交付可重复执行的检查。先复用现有测试，缺口才写新脚本。从全新状态触发行为并在消费端读回，验证关掉关键实现时测试确实失败。记录断言对应目标和调用方式。不写预设成功结果，不代主控签发。",
+    "skills": [
+      "integration-acceptance"
+    ]
+  },
+  "description": "服务端验收：真实启动 backend/frontend，跑 HTTP smoke、持久化检查和一条浏览器 E2E。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "bash",
+    "run_checks",
+    "page_screenshot",
+    "page_layout",
+    "page_interact",
+    "page_text",
+    "layout_diff",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

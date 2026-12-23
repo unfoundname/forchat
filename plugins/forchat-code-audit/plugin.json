@@ -1,0 +1,14 @@
+{
+  "manifest_version": "1",
+  "api_version": "1",
+  "id": "forchat-code-audit",
+  "version": "0.1.0",
+  "name": "代码审计",
+  "description": "审阅项目绑定的本地 Git 源码。查看后台任务、规则检查结果和审计证据。",
+  "capabilities": ["ui"],
+  "permissions": [],
+  "contributes": {
+    "pages": [{"id": "home", "title": "代码审计"}],
+    "sessions": [{"id": "report", "title": "代码审计会话"}]
+  }
+}

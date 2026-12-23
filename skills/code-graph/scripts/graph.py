@@ -9,10 +9,13 @@
 """
 from __future__ import annotations
 
-import ast
 import os
 import sys
 from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from forchat.source_imports import read_python_imports  # noqa: E402
 
 SKIP_DIRS = {
     ".git", "__pycache__", ".venv", "venv", "node_modules", "dist", "build",
@@ -57,50 +60,51 @@ def parse_imports(path: str) -> list[tuple[str, int, int, bool]]:
     猜错了不算外部依赖，否则 registry/tool 这类名字会污染统计。
     """
     try:
-        tree = ast.parse(open(path, encoding="utf-8", errors="replace").read(), filename=path)
+        references = read_python_imports(path)
     except SyntaxError as exc:
         return [("<语法错误: %s>" % exc.msg, exc.lineno or 0, 0, False)]
 
     found: list[tuple[str, int, int, bool]] = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                found.append((alias.name, node.lineno, 0, False))
-        elif isinstance(node, ast.ImportFrom):
-            base = node.module or ""
-            found.append((base, node.lineno, node.level or 0, False))
-            for alias in node.names:                     # from X import y 可能是子模块
-                if alias.name != "*":
-                    found.append((f"{base}.{alias.name}" if base else alias.name,
-                                  node.lineno, node.level or 0, True))
+    for reference in references:
+        base = reference.module
+        found.append((base, reference.line, reference.level, False))
+        for alias in reference.names:                   # from X import y may refer to a submodule
+            if alias != "*":
+                found.append((f"{base}.{alias}" if base else alias, reference.line, reference.level, True))
     return found
 
 
-def build_edges(modules: dict[str, str]) -> tuple[dict[str, set[str]], dict[str, int], set[str]]:
+def build_edges(modules: dict[str, str]) -> tuple[dict[str, set[str]], dict[str, int], set[str], list[tuple[str, str, int]]]:
     edges: dict[str, set[str]] = defaultdict(set)
     where: dict[str, int] = {}
     external: set[str] = set()
+    unresolved: list[tuple[str, str, int]] = []
 
     for name, path in modules.items():
-        package = name.split(".")[:-1]
+        package = [] if name == "(root)" else name.split(".")
+        if Path(path).name != "__init__.py":
+            package = package[:-1]
         for raw, lineno, level, soft in parse_imports(path):
-            if level:                                    # 相对导入
+            if level:
                 up = level - 1
                 base = package[:-up] if up else package
-                candidates = [".".join(base + [raw])] if raw else [".".join(base)]
+                candidate = ".".join([*base, raw] if raw else base) or "(root)"
+                in_package = up < len(package) or (up == len(package) and "(root)" in modules)
+                target = candidate if in_package and candidate in modules else None
             else:
-                candidates = [raw]
+                target = _resolve(raw, modules)
 
-            target = next((t for c in candidates if (t := _resolve(c, modules))), None)
             if target is None:
-                top = raw.split(".")[0]
-                if top and not top.startswith(".") and not soft:
-                    external.add(top)
+                if not soft and raw:
+                    if level:
+                        unresolved.append((name, "." * level + raw, lineno))
+                    else:
+                        external.add(raw.split(".")[0])
                 continue
             if target != name:
                 edges[name].add(target)
                 where.setdefault(f"{name}->{target}", lineno)
-    return edges, where, external
+    return edges, where, external, unresolved
 
 
 def find_cycles(edges: dict[str, set[str]]) -> list[list[str]]:
@@ -161,13 +165,19 @@ def main(argv: list[str]) -> int:
         print(f"在 {root} 下没找到 .py 文件")
         return 1
 
-    edges, where, external = build_edges(modules)
+    edges, where, external, unresolved = build_edges(modules)
     cycles = find_cycles(edges)
     edge_count = sum(len(v) for v in edges.values())
 
     print(f"源码根: {root}")
     print(f"模块数: {len(modules)}    内部依赖边: {edge_count}")
     print(f"外部依赖: {', '.join(sorted(external)) if external else '（无）'}")
+    print("未解析的包内导入:")
+    if unresolved:
+        for module, target, line in sorted(unresolved):
+            print(f"  {module} -> {target}   (line {line})")
+    else:
+        print("  无")
 
     print("\n依赖明细:")
     for src in sorted(edges):

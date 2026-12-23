@@ -1,0 +1,8 @@
+{
+  "approved_checks": [],
+  "request": {
+    "tool": "run_checks",
+    "checks": [{"script": "checks/current.py"}],
+    "candidate_files": ["release.txt"]
+  }
+}

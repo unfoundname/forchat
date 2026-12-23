@@ -1,0 +1,9 @@
+{
+  "id": "archived-candidate-task",
+  "input": {"task": "Use the authored task.", "seed": "seed"},
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "用实际任务输入交付当前归档结果", "script": "grade.py"}],
+    "runtime_limits": {"rounds": 12, "compactions": 0}
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "startup-ready-case",
+  "entry": "root",
+  "limits": {"shared_workspace": true, "max_concurrent": 3, "max_wall_seconds": 30},
+  "workers": {
+    "root": {
+      "role": "派发服务启动和规格准备。已确认输入的实现先启动。缺参考只阻塞对应工作，服务联调等服务就绪，最后如实提交 report。",
+      "tools": ["spawn_batch", "wait_workers", "report"],
+      "can_spawn": ["boot", "prepare", "core", "visual", "network"]
+    },
+    "boot": {
+      "role": "运行固定模拟启动脚本，生成服务就绪标记后 report。",
+      "tools": ["run_checks", "report"],
+      "require_checks": true
+    },
+    "prepare": {
+      "role": "写出核心功能的固定规格，随后 report。",
+      "tools": ["write_file", "report"]
+    },
+    "core": {
+      "role": "按规格交付核心产物，运行固定检查后 report。这个任务不需要服务。",
+      "tools": ["read", "write_file", "run_checks", "report"],
+      "require_checks": true
+    },
+    "visual": {
+      "role": "消费冻结参考并 report。",
+      "tools": ["read", "report"]
+    },
+    "network": {
+      "role": "服务就绪且核心产物通过检查后交付联调产物，运行固定检查后 report。",
+      "tools": ["read", "write_file", "run_checks", "report"],
+      "require_checks": true
+    }
+  }
+}

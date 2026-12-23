@@ -1,0 +1,18 @@
+{
+  "description": "数据审计：核验已有数据的完整性、格式和集合隔离，按任务获取 DCASE 数据，交付清单及审计报告。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "bash",
+    "run_checks",
+    "write_plan",
+    "write_artifact",
+    "report"
+  ],
+  "budget": {"wall_seconds": 86400},
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

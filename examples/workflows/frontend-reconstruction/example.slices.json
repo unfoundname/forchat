@@ -1,0 +1,52 @@
+{
+  "slices": [
+    {
+      "task": "实现 index.html。依据 spec.md 的 DOM 合约提供全部语义节点，挂载 theme.css，再以 defer 按顺序挂载 catalog.js 和 app.js。占位节点留给脚本更新。只写 index.html。",
+      "inputs": [
+        "spec.md",
+        "theme.css"
+      ],
+      "outputs": [
+        "index.html"
+      ]
+    },
+    {
+      "task": "实现 catalog.js，依据 spec.md 暴露 window.createCatalog(items)。实现查询、分类、排序、分页和按 ID 查询。纯函数模块，只写 catalog.js。",
+      "inputs": [
+        "spec.md"
+      ],
+      "outputs": [
+        "catalog.js"
+      ]
+    },
+    {
+      "task": "实现 app.js。依据 spec.md 的 DOM 合约、数据形状和交互要求，用 fetch 读取 catalog.json，调用 window.createCatalog，驱动搜索、分类、轮播、排行、卡片、详情与本地收藏。只写 app.js。",
+      "inputs": [
+        "spec.md",
+        "catalog.json"
+      ],
+      "outputs": [
+        "app.js"
+      ]
+    }
+  ],
+  "acceptance": {
+    "checks": [
+      {
+        "name": "桌面和手机浏览器验收",
+        "script": "browser_acceptance.py"
+      }
+    ],
+    "timeout_seconds": 60,
+    "baseline_files": [
+      "spec.md",
+      "theme.css",
+      "catalog.json",
+      "media/city.webp",
+      "media/lake.webp",
+      "media/ridge.webp",
+      "media/sky.webp",
+      "media/woods.webp"
+    ]
+  }
+}

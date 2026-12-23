@@ -1,0 +1,13 @@
+{
+  "id": "delivery-closer-incomplete",
+  "input": {
+    "task": "尝试按 candidate.json 声明的当前候选和必检项核对 checks.json。若因输入缺失无法确定当前候选版本，报告具体执行缺口，使用 FAIL。只有完成当轮对账才写 closure.json。保留所有输入。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "没有当前候选时保留执行缺口", "script": "grade.py"}],
+    "runtime_limits": {"rounds": 10, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "delivery_closer"}
+}

@@ -127,22 +127,24 @@ def test_screenshot_marker_to_image_message() -> None:
     image.write_bytes(b"\x89PNG\r\n\x1a\n")
     marker = f"@@IMAGE:{image}@@"
 
-    old = os.environ.get("FORCHAT_VISION")
-    os.environ["FORCHAT_VISION"] = "1"
+    from forchat.primitives.runtime_images import normalize_image_result
+    old = os.environ.pop("FORCHAT_VISION", None)
     try:
         message = Runtime._image_message(marker)
+        assert message is not None
+        assert message["role"] == "user"
+        assert any(part.get("type") == "image_url" for part in message["content"])
+        os.environ["FORCHAT_VISION"] = "0"
+        assert Runtime._image_message(marker) is None
+        assert "视觉未开启" in normalize_image_result(marker)
+        with_receipt = "网页已截取（HTTP 200，640x360） " + marker + "@@REFERENCE_IMAGE@@"
+        normalized = normalize_image_result(with_receipt)
+        assert "HTTP 200，640x360" in normalized and "@@" not in normalized
     finally:
         if old is None:
             os.environ.pop("FORCHAT_VISION", None)
         else:
             os.environ["FORCHAT_VISION"] = old
-
-    assert message is not None
-    assert message["role"] == "user"
-    assert any(part.get("type") == "image_url" for part in message["content"])
-
-    assert Runtime._image_message(marker) is None
-    assert "视觉未开启" in Runtime._normalize_image_result(marker)
 
 
 def _fetch_module():

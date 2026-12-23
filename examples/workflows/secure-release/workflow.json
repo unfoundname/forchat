@@ -1,0 +1,35 @@
+{
+  "name": "secure-release",
+  "version": 2,
+  "entry": "lead",
+  "limits": {
+    "shared_workspace": true,
+    "max_depth": 1,
+    "max_concurrent": 1,
+    "max_workers": 3,
+    "max_total_workers": 3,
+    "max_wall_seconds": 1200
+  },
+  "workers": {
+    "lead": {
+      "role_file": "lead.md",
+      "can_spawn": ["review", "integration"],
+      "tools": ["read", "spawn", "read_worker_report", "report"],
+      "max_rounds": 22
+    },
+    "review": {
+      "use": "security_reviewer",
+      "require_checks": true,
+      "check_scope_source": {"path": "intake.json", "key": "security_acceptance"},
+      "max_rounds": 20
+    },
+    "integration": {
+      "role_file": "integrate.md",
+      "tools": ["write_delivery_manifest", "report"],
+      "require_check_receipt": true,
+      "check_scope_source": {"path": "intake.json", "key": "security_acceptance"},
+      "min_writes": 1,
+      "max_rounds": 6
+    }
+  }
+}

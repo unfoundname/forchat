@@ -1,0 +1,3 @@
+Release checklist
+We exported the queue snapshot before restart.
+Use the approved return path.

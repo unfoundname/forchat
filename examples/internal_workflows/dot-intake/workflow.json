@@ -1,0 +1,14 @@
+{
+  "name": "dot-intake",
+  "version": 1,
+  "entry": "dot",
+  "limits": {"max_concurrent": 1, "max_total_workers": 1, "max_depth": 0, "max_wall_seconds": 180, "shared_workspace": true},
+  "workers": {
+    "dot": {
+      "role_file": "prompts/dot.md",
+      "tools": ["read", "read_image", "web_fetch", "write_artifact", "report"],
+      "max_rounds": 8,
+      "budget": {"tokens": 48000, "wall_seconds": 150}
+    }
+  }
+}

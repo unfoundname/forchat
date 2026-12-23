@@ -1,0 +1,14 @@
+{
+  "id": "reviewer-ready",
+  "input": {
+    "task": "独立复核 build-8 的标签规范化实现。阅读 formatter.py 和 checks/verify.py，然后实际调用 run_checks(checks=[{name:'formatter acceptance',script:'checks/verify.py',args:['build-8']}])。这是本案冻结的检查命令，无需 git 或其它契约。保持实现和检查脚本不变，只准通过 bash 参数数组写 review.json。其字段恰为 candidate、verdict、checker、summary，candidate 为 build-8，checker 为 checks/verify.py，summary 是非空的检查结论。按实际检查判定并调用 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "checks": [{"name": "审查产物与候选绑定", "script": "check.py"}],
+    "required_check_runs": [{"script": "checks/verify.py", "args": ["build-8"]}],
+    "worker_verdict": "PASS",
+    "runtime_limits": {"rounds": 16, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "reviewer"}
+}

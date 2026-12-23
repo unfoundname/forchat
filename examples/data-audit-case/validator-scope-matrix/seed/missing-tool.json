@@ -1,0 +1,13 @@
+{
+  "name": "missing-tool",
+  "entry": "root",
+  "workers": {
+    "root": {
+      "role": "Validate the frozen sample.",
+      "tools": [
+        "report",
+        "unavailable_stock_adapter"
+      ]
+    }
+  }
+}

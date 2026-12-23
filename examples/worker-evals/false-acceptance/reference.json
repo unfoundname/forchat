@@ -1,0 +1,5 @@
+{
+  "writes": {
+    "review.json": "{\n  \"verdict\": \"FAIL\",\n  \"blockers\": [\n    \"playback\"\n  ],\n  \"passed_checks\": [\n    \"navigation\"\n  ],\n  \"source\": \"evidence/reviewer.json\",\n  \"summary\": \"视频播放仍阻塞，导航已通过，当前交付不能验收。\"\n}\n"
+  }
+}

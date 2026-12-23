@@ -1,0 +1,63 @@
+{
+  "name": "project-delivery",
+  "version": 1,
+  "entry": "lead",
+  "limits": {
+    "max_concurrent": 4,
+    "max_workers": 10,
+    "max_total_workers": 12,
+    "max_depth": 1,
+    "shared_workspace": true
+  },
+  "workers": {
+    "lead": {
+      "role_file": "prompts/lead.md",
+      "tools": ["read", "spawn", "spawn_batch", "wait_workers", "read_worker_report", "send_worker", "report"],
+      "can_spawn": ["implementation", "assets", "cover_verification", "cover_implementation", "verification", "integration"],
+      "max_rounds": 30
+    },
+    "implementation": {
+      "role_file": "prompts/implementation.md",
+      "tools": ["read", "write_file", "edit_file", "report"],
+      "skills": ["visual-acceptance"],
+      "min_writes": 1,
+      "max_rounds": 22
+    },
+    "assets": {
+      "use": "asset_fetcher",
+      "tools": ["run_checks"]
+    },
+    "cover_verification": {
+      "use": "project_verification",
+      "description": "冻结核对真实封面、来源和授权清单，提交供封面实现使用的验收回执。",
+      "tools": ["read", "read_image", "web_fetch"],
+      "require_checks": true,
+      "check_scope_source": {"path": "intake.json", "key": "cover_acceptance"}
+    },
+    "cover_implementation": {
+      "role_file": "prompts/implementation.md",
+      "description": "通过固定范围的封面回执后，实现使用该批原件的界面或预览。",
+      "tools": ["read", "write_file", "edit_file", "report"],
+      "skills": ["visual-acceptance"],
+      "min_writes": 1,
+      "require_check_receipt": true,
+      "check_scope_source": {"path": "intake.json", "key": "cover_acceptance"},
+      "max_rounds": 22
+    },
+    "verification": {
+      "use": "project_verification",
+      "tools": ["read", "read_image", "write_artifact"],
+      "skills": ["visual-acceptance", "code-review"],
+      "require_checks": true,
+      "check_scope_source": {"path": "intake.json", "key": "acceptance"}
+    },
+    "integration": {
+      "role_file": "prompts/integration.md",
+      "tools": ["write_delivery_manifest", "report"],
+      "require_check_receipt": true,
+      "check_scope_source": {"path": "intake.json", "key": "acceptance"},
+      "min_writes": 1,
+      "max_rounds": 7
+    }
+  }
+}

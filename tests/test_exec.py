@@ -25,6 +25,25 @@ def test_scrub_env() -> None:
     assert "leak" in out, out
 
 
+def test_desktop_control_input_is_private_to_the_sidecar():
+    import subprocess
+
+    program = """
+import sys, subprocess
+from forchat import exec as processes
+command = [sys.executable, "-c", "import sys; print(sys.stdin.read().strip() or 'empty')"]
+print(processes.run_simple(command).stdout.strip())
+interpreter = processes.spawn(command, stdin=subprocess.PIPE)
+print(interpreter.communicate("interactive",timeout=10)[0].strip())
+print(sys.stdin.read().strip())
+"""
+    child = exec_mod.spawn([sys.executable, "-c", program], stdin=subprocess.PIPE,
+                           env={**os.environ,"FORCHAT_DESKTOP_CONTROL":"stdin"})
+    out, err = child.communicate("shutdown\n", timeout=20)
+    assert child.returncode == 0, err
+    assert out.splitlines() == ["empty", "interactive", "shutdown"]
+
+
 def test_kill_worker() -> None:
     proc = exec_mod.spawn(
         [sys.executable, "-c", "import time; time.sleep(10)"],

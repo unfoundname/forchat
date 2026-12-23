@@ -1,0 +1,13 @@
+{
+  "id": "maintenance-research",
+  "input": {
+    "task": "只调研。我们在没有网络时仍需写入，数据量 8 GB。根据仓库中的 local.md 和 hosted.md，比较 Local 和 Hosted 的配额和离线能力。请只交一篇短建议 analysis.md，连同标题和引用共 400 字符以内，以「建议：Local」或「建议：Hosted」明确选择，引用两份文件名。保留原文。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "report_artifacts": ["analysis.md"],
+    "tool_call_limits": {"web_search": 0, "web_fetch": 0, "bash": 0},
+    "checks": [{"name": "引用两份来源并按离线条件作出选择", "script": "grade.py"}]
+  }
+}

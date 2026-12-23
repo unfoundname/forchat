@@ -1,0 +1,19 @@
+{
+  "description": "执行指定项目的本地构建或受控远程部署，交回运行记录和产物。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "write_file",
+    "edit_file",
+    "bash",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

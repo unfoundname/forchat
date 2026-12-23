@@ -27,7 +27,7 @@ coordinator 轮询 results/<id>.json，更新 WorkerInstance
 
 ```powershell
 $env:FORCHAT_REMOTE_DIR = "\\shared\forchat\queue"
-python -m forchat --workflow examples/workflows/delivery/workflow.json "目标"
+python -m forchat --workflow examples/workflows/heavy/workflow.json "目标"
 ```
 
 在每台执行机上跑 agent（代码版本、Python 环境、依赖要一致）：

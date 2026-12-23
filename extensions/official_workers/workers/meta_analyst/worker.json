@@ -1,0 +1,21 @@
+{
+  "description": "把需求、现有能力和验收条件整理成 author 可执行的规格，明确复用和交接。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "web_fetch",
+    "web_search",
+    "write_artifact",
+    "write_plan",
+    "read_plan",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

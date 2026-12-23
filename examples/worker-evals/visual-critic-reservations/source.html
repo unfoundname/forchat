@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>设备预约</title>
+<style>
+  body { font: 16px "Fixture Sans", "Microsoft YaHei", sans-serif; margin: 2rem; }
+  #total-word { font-family: "Fixture Sans", SimSun, serif; }
+  a { margin-inline-end: 1rem; }
+  a:focus { outline: none; }
+  a:focus-visible { outline: 2px solid #2459a3; outline-offset: 3px; }
+</style>
+<main>
+  <h1>设备<span id="heading-word">预约</span></h1>
+  <p>今天共有 <strong>3</strong> 条<span id="total-word">预约</span>。</p>
+  <a id="next" href="#R-12">处理下一条待办</a>
+  <a id="history" href="#history">查看历史</a>
+  <ol id="queue">
+    <li data-id="R-12" data-state="done">R-12 已完成 <a id="row-12" href="#R-12">详情</a></li>
+    <li data-id="R-38" data-state="pending">R-38 待办理 <a id="row-38" href="#R-38">详情</a></li>
+    <li data-id="R-49" data-state="pending">R-49 待办理 <a id="row-49" href="#R-49">详情</a></li>
+  </ol>
+  <output id="opened"></output>
+</main>
+<script>
+  window.addEventListener("hashchange", () => {
+    document.querySelector("#opened").textContent = location.hash.slice(1);
+  });
+</script>
+</html>

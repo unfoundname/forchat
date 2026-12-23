@@ -1,0 +1,13 @@
+{
+  "id": "visual-critic-state",
+  "input": {
+    "task": "这是自有工作台页面的视觉输入配对检查。读取 reference-frame.json 和 candidate-frame.json，仅判断这两份冻结记录是否可比较。本案不提供截图或 URL，禁止假测、启动浏览器和改输入。调用 write_artifact 生成 visual-review.json，JSON 字段恰为 verdict、reason、reference_state、candidate_state、compared；已知视口、滚动和路由相同但界面状态不同，应写 reason='state_mismatch'、compared=false、verdict='FAIL'，分别记录两种状态。report 与附件一致。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "同页同视口但状态不同不能作视觉结论", "script": "check.py", "artifact": "visual-review.json"}],
+    "runtime_limits": {"rounds": 10, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "visual_critic"}
+}

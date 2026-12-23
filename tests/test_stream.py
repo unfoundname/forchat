@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -37,6 +38,34 @@ def test_script_mode_streams_chunks() -> None:
         os.environ.pop("FORCHAT_STREAM_CHILD_SCRIPT", None)
     assert chunks
     assert chunks[0]["choices"][0]["delta"]["content"] == "hi"
+
+
+def test_sidecar_tool_inventory_includes_dynamic_modules(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    completed = subprocess.run(
+        [sys.executable, str(root / "apps/desktop/sidecar_entry.py"), "--check-tools"],
+        cwd=tmp_path, env=dict(os.environ, PYTHONPATH=os.pathsep.join([str(root), *sys.path])),
+        capture_output=True, encoding="utf-8", errors="replace", timeout=30, check=True,
+    )
+    tools = json.loads(completed.stdout)
+    assert {"bash", "read", "read_image", "glob", "edit_file", "write_file", "run_checks"} <= set(tools)
+    assert "run_command" not in tools and "run_shell" not in tools
+
+
+def test_packaged_sidecar_stream_child_entry(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    chunk = {"choices": [{"delta": {"content": "中文 🌏"}}]}
+    script = tmp_path / "chunks.json"
+    script.write_text(json.dumps([chunk]), encoding="utf-8")
+    env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if key in os.environ}
+    env.update(PYTHONPATH=str(root), PYTHONIOENCODING="gbk", FORCHAT_STREAM_CHILD_SCRIPT=str(script))
+    completed = subprocess.run(
+        [sys.executable, str(root / "apps" / "desktop" / "sidecar_entry.py"), "--stream-child"],
+        input='{"model":"fake","messages":[{"role":"user","content":"中文 🌏"}]}\n',
+        env=env, cwd=tmp_path, capture_output=True,
+        encoding="utf-8", errors="replace", timeout=20, check=True,
+    )
+    assert [json.loads(line) for line in completed.stdout.splitlines()] == [{"chunk": chunk}, {"done": True}]
 
 
 def test_chunk_timeout_kills_child() -> None:

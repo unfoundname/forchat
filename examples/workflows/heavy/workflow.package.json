@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "id": "heavy",
+  "name": "Heavy · 重型项目开发",
+  "version": "11.0.0",
+  "entry": "workflow.json",
+  "description": "主控冻结总体契约，前后端统筹并行交付，整合后独立验收功能、视觉和交付物。",
+  "category": "development",
+  "inputs": {
+    "goal": {"type": "string", "required": true, "description": "冻结的本轮项目要求、验收条件和参考资料"}
+  },
+  "permissions": ["filesystem", "process", "browser", "network"]
+}

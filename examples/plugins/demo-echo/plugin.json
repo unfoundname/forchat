@@ -1,0 +1,12 @@
+{
+  "manifest_version": "2",
+  "id": "demo-echo",
+  "name": "Demo Echo",
+  "version": "1.0.0",
+  "api_version": "2",
+  "description": "示例插件，在独立进程中注册一个回显工具。",
+  "runtime": "process",
+  "entry": "plugin.py",
+  "capabilities": ["tools"],
+  "permissions": ["process"]
+}

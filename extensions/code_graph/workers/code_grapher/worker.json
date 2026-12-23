@@ -1,0 +1,23 @@
+{
+  "description": "代码图谱：符号、import 与影响面分析，给重构/合并提供证据。",
+  "role_file": "role.md",
+  "can_spawn": [],
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "write_artifact",
+    "mcp__code_graph__symbols",
+    "mcp__code_graph__imports",
+    "mcp__code_graph__find_symbol",
+    "report"
+  ],
+  "budget": {
+    "wall_seconds": 86400
+  },
+  "skills": [
+    "code-graph"
+  ],
+  "max_rounds": 1000,
+  "max_steps": 10000
+}

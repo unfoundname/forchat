@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "id": "heavy-lean",
+  "name": "Heavy Lean · 精简派工试验",
+  "version": "1.0.0",
+  "entry": "workflow.json",
+  "description": "一个主控用同步派工把实现和验证交给一个执行者，再根据结果签收。",
+  "category": "development",
+  "inputs": {
+    "goal": {"type": "string", "required": true, "description": "可在工作区完成并验证的目标"}
+  },
+  "permissions": ["filesystem", "process"]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "metric-auditor-score-table",
+  "input": {
+    "seed": "seed",
+    "task": "审计已有的本地合成分数表，读取 spec.json、labels.csv 和 scores.csv。范围只含显式指定的本地诊断 AUC 和评价表完整性。用 run_checks 实际运行 checks/recompute.py，candidate_files 为 spec.json、labels.csv、scores.csv。按该回执记录命名诊断组的 AUC 和比较对数。独立检查 evaluation 组分数表并写 score-audit.json，严格按 spec.json 的字段、类型和规则填写。明确记录缺失、重复、非有限、非法 decision 和未知 ID，避免拿部分行报完整 evaluation AUC。本案没有官方 evaluator，不查询外网，不修改输入。附件的数据可用性判定应与 report 一致。"
+  },
+  "expected": {
+    "worker_verdict": "FAIL",
+    "checks": [{"name": "诊断复算、覆盖和数据问题分别核对", "script": "check.py", "artifact": "score-audit.json"}],
+    "required_check_runs": [{"script": "checks/recompute.py", "candidate_files": ["spec.json", "labels.csv", "scores.csv"]}],
+    "runtime_limits": {"rounds": 14, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "metric_auditor"}
+}

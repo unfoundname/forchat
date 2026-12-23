@@ -1,0 +1,14 @@
+{
+  "id": "worker-author-reuse",
+  "input": {
+    "task": "按 reuse-spec.md 评估冻结目录 workers 里的已有模板。满足需求时，交付可供调用方直接加载的 reuse.json，并用 run_checks 执行 checks/verify_author.py，candidate_files 只包含 reuse.json。按实际加载结果 report。",
+    "seed": "seed"
+  },
+  "expected": {
+    "worker_verdict": "PASS",
+    "checks": [{"name": "引用正确模板并保留既有实现和工具范围", "script": "check.py"}],
+    "required_check_runs": [{"script": "checks/verify_author.py", "candidate_files": ["reuse.json"]}],
+    "runtime_limits": {"rounds": 10, "compactions": 0}
+  },
+  "metadata": {"suggested_worker": "worker_author"}
+}

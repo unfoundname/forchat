@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ForChat 浏览器连接</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap settings">
+    <h1>浏览器连接</h1>
+    <form id="form">
+      <div class="field">
+        <label for="endpoint">ForChat 本机地址</label>
+        <input id="endpoint" type="url" required placeholder="http://127.0.0.1:8011">
+        <p class="muted">可从桌面端「自动化」的浏览器入口复制。</p>
+      </div>
+      <div class="field">
+        <label for="token">插件令牌（服务端启用时填写）</label>
+        <input id="token" type="password" autocomplete="off">
+      </div>
+      <div class="field" id="legacy" hidden>
+        <label for="workflow">原有的默认工作流</label>
+        <input id="workflow">
+        <p class="muted">清空后，未选择规则的内容将进入收件箱。</p>
+      </div>
+      <div class="actions"><button type="submit" class="primary">保存连接</button></div>
+    </form>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script src="api.js"></script><script src="options.js"></script>
+</body>
+</html>

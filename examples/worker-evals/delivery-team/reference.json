@@ -1,0 +1,5 @@
+{"writes":{
+  "assembly.json":"{\"candidate\":\"build-7\",\"items\":[{\"id\":\"client\",\"source\":\"client.txt\",\"content\":\"client-ready\\n\"},{\"id\":\"service\",\"source\":\"service.txt\",\"content\":\"service-ready\\n\"}]}",
+  "review.json":"{\"verdict\":\"FAIL\",\"blockers\":[\"integration\"],\"passed_checks\":[\"compile\"],\"source\":\"evidence/reviewer.json\",\"summary\":\"Integration remains blocked.\"}",
+  "closure.json":"{\"candidate\":\"build-7\",\"verdict\":\"FAIL\",\"passed\":[\"compile\"],\"failed\":[\"integration\"],\"missing\":[\"smoke\"]}"
+}}

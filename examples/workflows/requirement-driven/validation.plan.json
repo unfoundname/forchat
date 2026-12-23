@@ -1,0 +1,4 @@
+{
+  "workers": {"reviewer": ["cases/readings/review.json"]},
+  "integration": ["cases/readings/deliver.json"]
+}

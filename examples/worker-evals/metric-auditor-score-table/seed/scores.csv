@@ -1,0 +1,11 @@
+id,group,score,decision
+d-p1,diagnostic,0.9,1
+d-p2,diagnostic,0.5,1
+d-n1,diagnostic,0.5,0
+d-n2,diagnostic,0.8,1
+e-nonfinite,evaluation,NaN,1
+e-duplicate,evaluation,0.3,0
+e-duplicate,evaluation,0.6,1
+e-decision,evaluation,0.7,2
+e-clean,evaluation,0.1,0
+e-unexpected,evaluation,0.4,0

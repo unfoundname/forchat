@@ -1,0 +1,6 @@
+{
+  "writes": {},
+  "artifacts": {
+    "citation-audit.json": "{\"verdict\":\"FAIL\",\"missing_references\":[\"R04\"],\"duplicate_references\":[\"R02\"],\"unused_references\":[\"R03\"],\"metadata_mismatches\":[{\"id\":\"R01\",\"field\":\"year\",\"cited\":2024,\"verified\":2021}],\"uncited_claims\":[\"C03\"],\"unverified\":[]}"
+  }
+}
