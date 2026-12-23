@@ -63,4 +63,3 @@ export function AgentDock({desk,children,latest,runs,input,hasDraft,sessionName,
     </div>}
   </div>
 }
-

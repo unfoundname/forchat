@@ -28,4 +28,3 @@ export interface Workflow {
   maxDepth?:number
   maxWorkers?:number
 }
-

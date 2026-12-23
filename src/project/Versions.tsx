@@ -118,4 +118,3 @@ export function Versions({history,accepted,monitor,track}:Props) {
     {!results.length && <p className="need-empty">{rows.length ? '没有匹配的运行或交付物' : '会话启动任务后，运行和交付版本会显示在这里。'}</p>}
   </section>
 }
-

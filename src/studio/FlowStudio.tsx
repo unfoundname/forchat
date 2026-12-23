@@ -352,4 +352,3 @@ export function FlowStudio({catalog,monitor,dots,store,track}:Props) {
   </section>
   return <Workspace header={header} panels={[{id:'workflow',content}]} companion={side}/>
 }
-

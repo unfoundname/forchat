@@ -69,4 +69,3 @@ export function WorkerInspector({monitor,store}:{monitor:Monitor;store:Conversat
     </div>)}
   </div>
 }
-

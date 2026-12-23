@@ -133,4 +133,3 @@ export function useRepository(source:Repository, view:ProjectView) {
   return {...state, save, undo, canUndo, query, setQuery, normalized, ...tree, commits,matchesPatch,mode,setMode}
 }
 export type RepositoryState = ReturnType<typeof useRepository>
-

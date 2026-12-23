@@ -91,4 +91,3 @@ details[open]>summary>.fc-disclosure path+path,
 .fc-archive { font-size:14px; color:var(--secondary); }
 .fc-archive summary { cursor:pointer; padding:8px 0; }
 .fc-archive>div { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:5px; }
-

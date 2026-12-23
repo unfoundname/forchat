@@ -65,4 +65,3 @@ export function assist(flow:Workflow,workers:Definition[],raw:string,selected?:s
     return {reply:target.name+'尚未加入。说明由谁派发它即可。'}
   return {reply:target.description,select:target.id}
 }
-

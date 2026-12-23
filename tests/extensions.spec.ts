@@ -31,4 +31,3 @@ test('停用插件阻止规则，新增的触发器保存在本机',async({page}
   await page.reload()
   await expect(page.locator('.ext-rule').first()).toContainText('按主题整理')
 })
-

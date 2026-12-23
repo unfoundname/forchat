@@ -179,4 +179,3 @@ export function Project(props:Props) {
         siblings={{index:files.indexOf(review.patch),total:files.length,
           switchFile:index => monitor.browse({...view,file:files[index].path})}}/>}/>
 }
-

@@ -191,4 +191,3 @@ export function usePreviewTabs(sessionId:string,runs:Run[],initial:Run|undefined
     openRun,openDiff,viewFile,reveal,onSent,removeFile,select,add,reorder,launch,route,update,closeMany,closeContent,close,hide }
 }
 export type PreviewTabs=ReturnType<typeof usePreviewTabs>
-

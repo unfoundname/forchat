@@ -68,4 +68,3 @@ export function CommitDialog({branch,close,save}:{
     </form>
   </Dialog>
 }
-

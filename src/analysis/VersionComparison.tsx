@@ -276,4 +276,3 @@ export function VersionComparison({versions,heading,tabs,showStats,runs,track}:P
   </div>
   return <Workspace header={header} panels={[{id:'versions',content}]}/>
 }
-

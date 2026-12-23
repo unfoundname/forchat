@@ -19,4 +19,3 @@ export function ToolsView({ monitor, store, catalog, dots, memory, track }: {
     default: return null
   }
 }
-

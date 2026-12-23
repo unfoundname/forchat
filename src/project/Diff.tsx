@@ -169,4 +169,3 @@ export function Diff({ review, run, close, siblings, discuss, locate }: Props) {
     </footer>
   </section>
 }
-

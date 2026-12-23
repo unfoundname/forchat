@@ -360,4 +360,3 @@ export function useProjectFiles({repo,store,branch,active,openSession,track}:Pro
     preview,
   }
 }
-

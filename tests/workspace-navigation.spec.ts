@@ -82,4 +82,3 @@ test('小窗口下三个工作流功能均可访问',async({page})=>{
     expect(await page.locator('.wf-header').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
   }
 })
-

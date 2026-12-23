@@ -82,4 +82,3 @@ export function FileList({files,open,remove}:Props) {
     {error && <p className="attachment-error" role="alert">{error}</p>}
   </div>
 }
-

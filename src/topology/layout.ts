@@ -60,4 +60,3 @@ export function layout(workers: Worker[], size: Point, compact: boolean) {
   })
   return { vertices, wires, width, height, vertical, icon }
 }
-

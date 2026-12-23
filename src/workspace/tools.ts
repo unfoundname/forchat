@@ -42,4 +42,3 @@ export function toolHash({tool,item,workflowView,definition,comparison}:ToolLoca
   const section=definition??comparison
   return base + '/' + workflowView + (section ? '/' + section : '')
 }
-

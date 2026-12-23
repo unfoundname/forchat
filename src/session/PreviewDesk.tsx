@@ -23,7 +23,7 @@ function NewPage({desk,store,runs,turns}:{desk:PreviewTabs;store:ConversationSto
   for(const t of [...turns].reverse())for(const file of t.attachments??[])files.set(file.id,file)
   for(const r of [...runs].reverse())for(const f of store.filesFor(r.id))files.set(f.id,f)
   const listed=[...files.values()].filter(f=>match(f.name))
-  const routes=active?destinations(active).filter(p=>match(p.title)):[] 
+  const routes=active?destinations(active).filter(p=>match(p.title)):[]
   const sources=runs.filter(r=>r!==active&&match(r.title+' '+sampleOf(r).artifactTitle))
   const matches=desk.closed.map(page=>describePage(page,runs)).filter(tab=>match(tab.title))
   return <div className="desk-start" data-scroll>
@@ -112,4 +112,3 @@ export function PreviewDesk({desk,store,runs,turns,track,started,revise,quote,qu
     {desk.expanded&&dock}
   </div>
 }
-

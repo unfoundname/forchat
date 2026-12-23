@@ -68,4 +68,3 @@ export function planFor({turn,session,catalog,records,accepted,inputs,defer,edit
     prepared:defer?run:undefined,execution:defer?undefined:run,runId:defer?undefined:run.id,
     attachments:turn.attachments?.map(f=>({...f,messageId:turn.id,runId:!defer&&attachmentIds.includes(f.id)?run.id:undefined}))}
 }
-

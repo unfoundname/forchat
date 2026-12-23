@@ -62,4 +62,3 @@ export function VersionRuns({runs,version,track}:Props) {
     </Dialog>}
   </>
 }
-

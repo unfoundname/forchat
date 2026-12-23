@@ -331,4 +331,3 @@ async function encode(file:FileItem,item:Checked):Promise<HandoffAttachment> {
   return item.kind==='audio' ? {kind:'audio',name,data,media_type:item.media_type}
     : {kind:'image',name,data,media_type:item.media_type}
 }
-

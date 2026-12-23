@@ -55,4 +55,3 @@ test('切换规则开关不会触发提交，取消不保留修改',async({page}
   await button(page,'取消').click()
   await expect(page.locator('.ext-rule [role=switch]').first()).toHaveAttribute('aria-checked','true')
 })
-

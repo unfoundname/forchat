@@ -110,4 +110,3 @@ export function DraftFiles({input,open,hide}:{input:ReturnType<typeof useAttachm
     <AttachmentList files={input.files} open={open} remove={f=>{hide(f);input.remove(f)}}/>
   </>
 }
-

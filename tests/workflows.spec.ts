@@ -46,4 +46,3 @@ test('新建工作流可添加派发对象，检查结构，修改 hooks 并保�
   await button(page,'调试').click()
   await expect(page.locator('.wf-pass')).toContainText('2 个定义')
 })
-

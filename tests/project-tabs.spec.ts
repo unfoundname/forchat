@@ -122,4 +122,3 @@ test('会话附件与交付文件共用标签栏，支持恢复关闭项与回�
   await action(p,'打开来源会话')
   await expect(p.locator('.session-head')).toContainText('语音通话功能接入')
 })
-

@@ -258,4 +258,3 @@ function Plane({ flow, workers, selected, onSelect, dots, nodeActions, linkActio
     </div>
   </section>
 }
-

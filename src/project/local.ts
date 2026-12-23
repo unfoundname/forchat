@@ -170,4 +170,3 @@ export function fileError(reason:unknown) {
   if (name === 'NotFoundError' || name === 'NotReadableError') return '文件可能已移动或删除。请刷新目录，或重新关联文件夹。'
   return reason instanceof Error && name === 'Error' ? reason.message : '暂时无法读取，请重新选择文件夹。'
 }
-

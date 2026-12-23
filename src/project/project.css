@@ -308,4 +308,3 @@
   .branch-map { min-height: 117px; }
   .file-row,.commit-row { min-height: calc(38px - 4 * var(--trim)); }
 }
-

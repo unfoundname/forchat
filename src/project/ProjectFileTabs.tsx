@@ -173,4 +173,3 @@ export function useFileTabs({store,projectId,branch,active,openSession,track}:Op
     </div>,
   }
 }
-

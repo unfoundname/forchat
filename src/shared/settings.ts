@@ -19,4 +19,3 @@ export const defaults: Preferences = {
   previewZoom:100, model:'通用模型', reduceMotion:false, shortcutSearch:true,
 }
 export const SettingsContext = createContext<Preferences>(defaults)
-

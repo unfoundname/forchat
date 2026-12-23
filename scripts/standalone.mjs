@@ -19,5 +19,3 @@ for (const [tag,path] of html.matchAll(/<(?:script[^>]*src|link[^>]*href)="\.\/(
     : '<script type="module">' + entry.code.replaceAll('</script', '<\\/script') + '</script>')
 }
 await writeFile('dist/workbench.html', html)
-
-

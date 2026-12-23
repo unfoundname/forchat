@@ -134,4 +134,3 @@ test('树与详情在不同宽度和暗色下可看清并选中',async ({page})=
     ),String(width)).toEqual([])
   }
 })
-

@@ -269,4 +269,3 @@ export function Workers({catalog,go,id,flow,heading}:Props & {flow:Workflow;head
     }} close={()=>setModal(undefined)} source={modal==='new'?undefined:modal}/>}
   </>
 }
-

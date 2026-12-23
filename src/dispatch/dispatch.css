@@ -167,4 +167,3 @@ h1 { font-size: 22px; line-height: 32px; font-weight: 600; }
   .graph-head .task-session-link span { display:none; }
   .run-section[data-list-only=true][data-controls=true] { --tools-width:49px; }
 }
-

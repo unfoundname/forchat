@@ -111,5 +111,3 @@ export function FolderPicker({store,text,open,reconnect,connected}:Props) {
     </div>}
   </>
 }
-
-

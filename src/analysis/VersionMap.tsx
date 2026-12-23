@@ -54,4 +54,3 @@ export function VersionMap({snapshot,changes,pick}:Props) {
     })}
   </div>
 }
-

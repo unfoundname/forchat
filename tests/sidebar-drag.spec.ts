@@ -70,4 +70,3 @@ test('侧栏右键、中键与 Ctrl 点击在新页打开，项目右键可直�
   await nav.getByRole('button',{name:'搜索',exact:true}).click({button:'right'})
   await expect(page.getByRole('menu')).toHaveCount(0)
 })
-

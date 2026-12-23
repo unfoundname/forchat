@@ -115,4 +115,3 @@ export function changeWorker(data:CatalogData, worker:Definition, at:string) {
   })
   return { ...data, flows, workers, versions }
 }
-

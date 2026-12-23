@@ -247,4 +247,3 @@
 @container primary (max-width: 410px) {
   .branched .legend:has(> span:nth-child(5)) .mark { display:none; }
 }
-

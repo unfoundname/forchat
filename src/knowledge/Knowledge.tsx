@@ -186,4 +186,3 @@ export function Knowledge({memory,monitor,store}:Props) {
     </Dialog>}
   </>
 }
-

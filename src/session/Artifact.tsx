@@ -228,5 +228,3 @@ export function Artifact({ run, picking, toggle, quote, close, accept, accepted,
     }}
   </Browser>
 }
-
-

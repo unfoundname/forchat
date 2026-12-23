@@ -293,4 +293,3 @@ export function StaticPage(props:Props) {
     </div>
   </>
 }
-

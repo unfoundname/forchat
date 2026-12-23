@@ -69,4 +69,3 @@ button.mod-row[aria-pressed=true] { color:var(--ink); }
 @media(max-height:560px) {
   .sidebar .navigation { max-height:43%; overflow:auto; flex-shrink:0; }
 }
-

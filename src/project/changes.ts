@@ -102,4 +102,3 @@ export type Review = { patch: Patch; branch: string; commit?: string }
 export function cite(review: Review) {
   return (review.commit ?? review.branch) + ' / ' + review.patch.path
 }
-

@@ -36,4 +36,3 @@ export function MetricTable({columns,children}:{columns:number;children:ReactNod
     </div>
   </>
 }
-

@@ -330,4 +330,3 @@ export function WorkerFields(props:Props) {
       <Choices {...props} field={section} key={props.worker.id + section}/>}
   </div>
 }
-

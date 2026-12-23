@@ -120,5 +120,3 @@ test('阅读位置、验收状态和预览历史在放大切换时保持独立',
   await button(page,'还原预览').click()
   await expect(page.locator('.preview-bar')).toContainText('已验收')
 })
-
-

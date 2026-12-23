@@ -183,4 +183,3 @@ export async function downloadFile(file:FileItem, direct?:Blob) {
     window.setTimeout(() => URL.revokeObjectURL(url),30000)
   }
 }
-

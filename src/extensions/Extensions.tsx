@@ -307,4 +307,3 @@ export function Extensions({catalog,memory,monitor}:Props) {
         setActive(item.id);open(undefined);choose('rules')
       }}/>}</>
 }
-

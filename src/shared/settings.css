@@ -42,4 +42,3 @@
  .settings-content .setting:has(.switcher) .switcher { align-self:stretch; }
  .settings-content .switcher button { flex:1; justify-content:center; }
 }
-

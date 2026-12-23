@@ -197,4 +197,3 @@ export function filterForest(forest:Forest, text:string, status:string, owner:st
   }
   return {matched,visible}
 }
-

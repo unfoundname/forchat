@@ -272,4 +272,3 @@ export function GitPanel({monitor,store,git,onRequirement}:Props) {
     </div>}
   </section>
 }
-

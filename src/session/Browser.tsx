@@ -267,4 +267,3 @@ export function Browser({host,pages,tools,children,close,picking,toggle,quote,ac
     </div>
   </section>
 }
-

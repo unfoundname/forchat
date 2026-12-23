@@ -208,4 +208,3 @@ test('刷新后的草稿若缺失文件内容，不能派发残缺需求',async(
   await button(page,'发送需求').click()
   await expect(page.locator('.turn .dispatch-event')).toHaveCount(1)
 })
-

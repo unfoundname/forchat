@@ -25,4 +25,3 @@ export function FolderArt({ id }: { id: string }) {
     </g>
   </svg>
 }
-

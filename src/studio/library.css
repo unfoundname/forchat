@@ -39,4 +39,3 @@
  .workspace.preview:has(.worker-edit) .primary-pane { display:none; }
  .workspace.preview:has(.worker-edit) .companion { height:100%; margin:0; }
 }
-

@@ -328,7 +328,7 @@ function Viewer({file,close,initialWeb=false,blob,sourceLabel,onQuote,reveal,edi
         {web&&<ElementPicker picking={picking} copy={!quote} choose={()=>setPicking(!picking)}/>}
         {report && <IconButton label={reading?'查看 Markdown 原文':'阅读模式'} icon={reading?CodeXml:BookOpen} size={15}
           onClick={()=>setSource(!source)}/>}
-        {!reading && !web && <IconButton label="自动换行" icon={WrapText} size={15} aria-pressed={wrap} onClick={()=>changeWrap(!wrap)}/>} 
+        {!reading && !web && <IconButton label="自动换行" icon={WrapText} size={15} aria-pressed={wrap} onClick={()=>changeWrap(!wrap)}/>}
         <IconButton label={copied?'已复制':content.truncated?'复制预览内容':'复制文本'} icon={copied?Check:Copy}
           size={15} onClick={copy}/>
       </>}
@@ -362,4 +362,3 @@ function Viewer({file,close,initialWeb=false,blob,sourceLabel,onQuote,reveal,edi
     </>}
   </section>
 }
-

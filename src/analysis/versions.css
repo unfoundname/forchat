@@ -135,4 +135,3 @@ button.version-point:hover .glyph { transform:translateY(-2px); }
   .version-filters { gap:8px; flex-wrap:wrap; }
   .version-filters .icon-button { width:20px; }
 }
-

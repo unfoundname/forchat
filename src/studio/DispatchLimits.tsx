@@ -62,4 +62,3 @@ function LimitsForm({flow,save}:Props) {
       <p>主控深度为 0，达到上限后停止向下拆分。</p>}
   </form>
 }
-

@@ -68,4 +68,3 @@ export const Landscape = memo(function Landscape() {
     <rect width="720" height="300" opacity=".25" filter={`url(#${uid}grain)`} style={{ mixBlendMode: 'multiply' }}/>
   </svg>
 })
-

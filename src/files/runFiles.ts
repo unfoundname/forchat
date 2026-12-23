@@ -115,4 +115,3 @@ export function runFiles(run:Run, attachments:FileItem[]=[], workerId?:string):F
   }
   return rows
 }
-

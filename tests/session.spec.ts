@@ -136,4 +136,3 @@ test('桌面和窄屏的分支入口均位于会话输入框上方，可直达�
     await expect(page.locator('.branch-options')).toContainText('fix/unread-count')
   }
 })
-

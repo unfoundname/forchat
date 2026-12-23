@@ -150,4 +150,3 @@ export function Trend({series, labels, format, unit, percent, actions=[]}:Props)
     </div>}
   </div>
 }
-

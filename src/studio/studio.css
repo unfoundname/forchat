@@ -56,4 +56,3 @@
  .workspace:has([data-panel=workflow]) .companion { height:38%; }
  .workspace-panel[data-panel=workflow] .mod-chat { padding:7px 9px 7px 12px; }
 }
-

@@ -292,4 +292,3 @@ export function Compare({catalog,store,monitor,track,flow,heading,kind,mode}:{
   </section>
   return <><Workspace header={header} panels={[{id:'analysis',content}]} companion={side}/>{pickerDialog}</>
 }
-

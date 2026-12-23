@@ -310,5 +310,3 @@ export function useConversations(catalog:Catalog) {
     forRun:(run:Run)=>list.find(item=>item.runIds.includes(run.id))!}
 }
 export type ConversationStore = ReturnType<typeof useConversations>
-
-

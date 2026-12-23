@@ -132,4 +132,3 @@ export function Branches({repo,active,selected,choose}: Props) {
     })}
   </div>
 }
-

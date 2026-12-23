@@ -72,4 +72,3 @@ test('跨会话从同一基线派生两个版本，编号不随会话列表反�
     expect(h.children.get(base.id)?.map(item=>item.id)).toEqual([left.id,right.id,revision.id,retry.id])
   }
 })
-

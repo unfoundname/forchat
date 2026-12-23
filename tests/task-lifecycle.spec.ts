@@ -124,4 +124,3 @@ test('机器检查失败没有交付按钮，重试与人工修改分别保留�
   await button(page,'需求').click()
   await expect(page.locator('.root-need')).toHaveCount(2)
 })
-

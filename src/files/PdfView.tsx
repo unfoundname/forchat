@@ -129,4 +129,3 @@ export function PdfView({blob,name,active,actions,quote,reveal}:Props) {
     </div>
   </div>
 }
-

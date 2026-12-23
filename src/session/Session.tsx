@@ -369,7 +369,7 @@ export function Session({ pageId, floating,session, store, focusId, focusTurnId,
       {requirements ? <MessageSquare size={16}/> : <ListChecks size={17}/>}{requirements ? '对话' : '需求'}
     </button>
     {collapsed && (desk.activeTab||run) && <IconButton label="打开交付物" icon={PanelRightOpen}
-      onClick={()=>desk.activeTab?desk.select(desk.active):run&&open(run)}/>} 
+      onClick={()=>desk.activeTab?desk.select(desk.active):run&&open(run)}/>}
   </div>
   const footer = <div className="compose-footer">
       {(branch||reader.controls) && <div className="session-meta">
@@ -495,4 +495,3 @@ export function Session({ pageId, floating,session, store, focusId, focusTurnId,
     companion={desk.pages.length>0&&<PreviewDesk desk={desk} runs={runs} store={store} turns={turns}
       track={track} started={started} revise={revise} quote={quote} quoteFile={quoteFile} dock={dock}/>}/>
 }
-

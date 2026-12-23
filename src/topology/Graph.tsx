@@ -343,4 +343,3 @@ function Canvas({ monitor, expanded, live, onExpand, dots, problemIds=noProblems
       }}/>}
   </section>
 }
-

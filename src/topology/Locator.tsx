@@ -32,4 +32,3 @@ export function Locator({workers, names, status, choose, dismiss}: {
     </div>
   </Dialog>
 }
-

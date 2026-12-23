@@ -232,4 +232,3 @@ export function RequirementTree({forest,scopeKey,selected,select,inline}:Props) 
     </div>
   </section>
 }
-

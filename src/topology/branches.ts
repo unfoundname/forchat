@@ -132,4 +132,3 @@ export function branchLayout(tree:Tree, size:Point, expanded:Set<string>, dynami
   })
   return { vertices,wires,width,height,vertical:false }
 }
-
